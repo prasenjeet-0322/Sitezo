@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sitezo - Multi-Tenant Website Platform
 
-## Getting Started
+Sitezo is a proof-of-concept (POC) multi-tenant website platform built with Next.js (App Router), Firebase (Firestore & Authentication), Tailwind CSS, and Framer Motion. 
 
-First, run the development server:
+It allows business owners to instantly generate, preview, and manage a beautiful, animated website for their business without writing any code.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🚀 Features
+
+- **Instant Site Generation**: Business owners fill out a simple form to dynamically generate a fully-featured, animated landing page.
+- **Dynamic File-based Routing**: Client sites are served dynamically at `/site/[slug]`.
+- **Firebase Authentication**: Integrated secure signup and login flows for business owners.
+- **Protected Client Dashboard**: A dedicated `/dashboard` where owners can securely edit their content (services, images, contact info, theme colors).
+- **Server-Side Rendering (SSR)**: Dynamic client sites are server-rendered for optimal performance and SEO using Next.js Server Components.
+- **Resilient Templates**: The UI gracefully hides sections if the business owner hasn't provided content for them yet.
+- **Image Optimization**: Uses `next/image` to automatically serve optimized, responsive imagery.
+
+## 🛠 Tech Stack
+
+- **Framework**: Next.js 15 (App Router)
+- **Styling**: Tailwind CSS v4
+- **Animations**: Framer Motion
+- **Icons**: Lucide React
+- **Database & Auth**: Firebase (Firestore, Authentication)
+
+## 📦 Getting Started
+
+### 1. Prerequisites
+You will need a Firebase project set up with the following enabled:
+- **Firestore Database** (started in Test Mode or with proper Security Rules)
+- **Authentication** (Email/Password Sign-in Method enabled)
+
+### 2. Environment Variables
+Create a `.env.local` file in the root of the project and add your Firebase configuration:
+
+```env
+NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Installation & Setup
+Run the following commands to install dependencies and start the development server:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Security Rules (Important)
+Before deploying to production, secure your Firestore database so clients can only edit their own sites. Go to the Rules tab in Firestore and apply:
 
-## Learn More
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /clients/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🌐 Usage
+1. Go to `http://localhost:3000/create` to create an account and generate a test site.
+2. Visit `http://localhost:3000/login` to access the dashboard of an existing site.
+3. Visit `http://localhost:3000/site/[your-slug]` to view the generated live site.
