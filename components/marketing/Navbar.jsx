@@ -1,0 +1,86 @@
+"use client";
+
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X } from 'lucide-react';
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <>
+      <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-4xl transition-all duration-300">
+        <div className={`rounded-2xl px-6 py-3 flex items-center justify-between border transition-all duration-300 ${
+          scrolled ? 'bg-white/60 backdrop-blur-md border-slate-200/80 shadow-lg' : 'bg-white/20 backdrop-blur-[2px] border-slate-200/50 shadow-sm'
+        }`}>
+          {/* Logo */}
+          <Link href="/" className="text-2xl font-black tracking-tighter text-indigo-600 z-10">
+            Sitezo
+          </Link>
+
+          {/* Desktop Nav & CTA - Right aligned */}
+          <div className="hidden md:flex items-center gap-8 z-10">
+            <Link href="/" className="text-sm font-semibold text-slate-700 hover:text-indigo-600 transition-colors">
+              Home
+            </Link>
+            <Link href="/plans" className="text-sm font-semibold text-slate-700 hover:text-indigo-600 transition-colors">
+              Plans
+            </Link>
+            <Link 
+              href="/create" 
+              className="px-6 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 hover:scale-105 transition-all shadow-sm hover:shadow-indigo-200 hover:shadow-lg"
+            >
+              Get Started
+            </Link>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button 
+            className="md:hidden text-slate-900 z-10"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
+
+        {/* Mobile Nav Dropdown */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="absolute top-full mt-2 left-0 right-0 bg-white/95 backdrop-blur-xl border border-slate-200 shadow-xl rounded-2xl p-4 md:hidden flex flex-col gap-2"
+            >
+              <Link href="/" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">
+                Home
+              </Link>
+              <Link href="/plans" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">
+                Plans
+              </Link>
+              <div className="pt-2 mt-2 border-t border-slate-100">
+                <Link 
+                  href="/create" 
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-4 py-3 bg-indigo-600 text-white text-center font-semibold rounded-xl shadow-md"
+                >
+                  Get Started
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </nav>
+    </>
+  );
+}

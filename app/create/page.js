@@ -5,12 +5,18 @@ import { useRouter } from 'next/navigation';
 import { db, auth } from '../../lib/firebase';
 import { collection, doc, setDoc, query, where, getDocs } from 'firebase/firestore';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { Loader2, Plus, Trash2, Eye, X } from 'lucide-react';
 import Link from 'next/link';
+
+import ModernMinimal from '../../components/templates/ModernMinimal';
+import BoldVibrant from '../../components/templates/BoldVibrant';
+import ElegantClassic from '../../components/templates/ElegantClassic';
 
 export default function CreateSite() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState(1);
+  const [previewTemplate, setPreviewTemplate] = useState(null); // holds templateId to preview
   
   // Auth state
   const [email, setEmail] = useState('');
@@ -18,6 +24,7 @@ export default function CreateSite() {
 
   // Site state
   const [formData, setFormData] = useState({
+    templateId: 'modern-minimal',
     business_name: '',
     tagline: '',
     about_text: '',
@@ -87,8 +94,38 @@ export default function CreateSite() {
     setFormData({ ...formData, images: newImages });
   };
 
+  const renderPreview = () => {
+    if (!previewTemplate) return null;
+    let TemplateComponent;
+    if (previewTemplate === 'modern-minimal') TemplateComponent = ModernMinimal;
+    if (previewTemplate === 'bold-vibrant') TemplateComponent = BoldVibrant;
+    if (previewTemplate === 'elegant-classic') TemplateComponent = ElegantClassic;
+
+    return (
+      <div className="fixed inset-0 z-[100] bg-white flex flex-col">
+        <div className="flex items-center justify-between p-4 bg-slate-900 text-white shadow-md z-[110]">
+          <div className="font-medium flex items-center gap-2">
+            <Eye className="w-5 h-5" /> Live Preview
+          </div>
+          <button 
+            onClick={() => setPreviewTemplate(null)}
+            className="flex items-center gap-1 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-colors text-sm font-bold"
+          >
+            <X className="w-4 h-4" /> Close Preview
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto relative bg-slate-100">
+          <div className="w-full bg-white shadow-2xl origin-top">
+            <TemplateComponent data={formData} />
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+      {renderPreview()}
       <div className="max-w-3xl mx-auto flex justify-end mb-4">
         <Link href="/login" className="text-sm font-medium text-blue-600 hover:text-blue-500">
           Already have an account? Log in
@@ -97,11 +134,66 @@ export default function CreateSite() {
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-10">
           <h1 className="text-4xl font-extrabold tracking-tight">Create Your Website</h1>
-          <p className="mt-4 text-lg text-slate-600">Create an account and fill in your business details.</p>
+          <p className="mt-4 text-lg text-slate-600">
+            {step === 1 ? "Step 1: Fill in your business details" : "Step 2: Choose your template"}
+          </p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
-          <form onSubmit={handleSubmit} className="p-8 space-y-8">
+        <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100 p-8">
+          {step === 2 ? (
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {[
+                  { id: 'modern-minimal', name: 'Modern Minimal', desc: 'Clean, spacious, professional. Ideal for consultants.', color: 'bg-blue-100' },
+                  { id: 'bold-vibrant', name: 'Bold & Vibrant', desc: 'High energy, gradients, animations. Ideal for creatives.', color: 'bg-pink-100' },
+                  { id: 'elegant-classic', name: 'Elegant Classic', desc: 'Refined, sophisticated, serif fonts. Ideal for boutiques.', color: 'bg-amber-100' },
+                ].map((tpl) => (
+                  <div 
+                    key={tpl.id} 
+                    onClick={() => setFormData({...formData, templateId: tpl.id})}
+                    className={`cursor-pointer rounded-2xl border-2 transition-all p-6 ${formData.templateId === tpl.id ? 'border-blue-600 bg-blue-50 shadow-md' : 'border-slate-200 hover:border-blue-300'}`}
+                  >
+                    <div className={`w-full aspect-[4/3] rounded-xl mb-4 ${tpl.color}`} />
+                    <h3 className="font-bold text-lg text-slate-900 mb-2">{tpl.name}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed mb-4">{tpl.desc}</p>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${formData.templateId === tpl.id ? 'border-blue-600 bg-blue-600' : 'border-slate-300'}`}>
+                          {formData.templateId === tpl.id && <div className="w-2 h-2 bg-white rounded-full" />}
+                        </div>
+                        <span className="text-sm font-medium text-slate-700">Select</span>
+                      </div>
+                      <button 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPreviewTemplate(tpl.id);
+                        }}
+                        className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm font-medium bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
+                      >
+                        <Eye className="w-4 h-4" /> Preview
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex justify-between pt-4 border-t border-slate-100">
+                <button 
+                  onClick={() => setStep(1)}
+                  className="px-6 py-4 border border-slate-300 text-slate-700 rounded-xl font-bold hover:bg-slate-50 transition-colors"
+                >
+                  &larr; Back
+                </button>
+                <button 
+                  onClick={handleSubmit}
+                  disabled={loading}
+                  className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50"
+                >
+                  {loading ? <Loader2 className="w-6 h-6 animate-spin inline" /> : "Sign Up & Generate Website"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={(e) => { e.preventDefault(); setStep(2); }} className="space-y-8">
             
             {/* Account Info */}
             <div className="space-y-6">
@@ -219,11 +311,12 @@ export default function CreateSite() {
             </div>
 
             <div className="pt-6">
-              <button disabled={loading} type="submit" className="w-full flex justify-center py-4 px-4 border border-transparent rounded-xl shadow-sm text-lg font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition-all">
-                {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Sign Up & Generate Website"}
+              <button type="submit" className="w-full flex justify-center py-4 px-4 border border-transparent rounded-xl shadow-sm text-lg font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all">
+                Next Step &rarr;
               </button>
             </div>
           </form>
+          )}
         </div>
       </div>
     </div>

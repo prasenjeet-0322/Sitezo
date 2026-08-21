@@ -23,7 +23,8 @@ export default function Dashboard() {
     theme_color: '#3b82f6',
     images: [],
     services: [],
-    slug: ''
+    slug: '',
+    templateId: 'modern-minimal'
   });
 
   useEffect(() => {

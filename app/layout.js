@@ -1,4 +1,7 @@
+import { Outfit } from "next/font/google";
 import "./globals.css";
+
+const outfit = Outfit({ subsets: ["latin"] });
 
 export const metadata = {
   title: "Tenant Platform POC",
@@ -8,7 +11,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className="bg-slate-50 text-slate-900 antialiased font-sans">
+      <body className={`${outfit.className} bg-slate-50 text-slate-900 antialiased`}>
         {children}
       </body>
     </html>

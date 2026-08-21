@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Phone, Mail, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 
-export default function TemplateOne({ data }) {
+export default function ModernMinimal({ data }) {
   const {
     business_name,
     tagline,
