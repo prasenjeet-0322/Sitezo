@@ -25,7 +25,7 @@ export default async function DynamicSitePage({ params }) {
     const querySnapshot = await getDocs(q);
     
     if (querySnapshot.empty) {
-      notFound();
+      return <div className="p-8 text-red-500">Error: No document found for slug: {slug}</div>;
     }
     
     const doc = querySnapshot.docs[0];
@@ -48,7 +48,7 @@ export default async function DynamicSitePage({ params }) {
     const currentPage = data.pages.find(p => p.id === currentPageId);
 
     if (!currentPage) {
-      notFound();
+      return <div className="p-8 text-red-500">Error: Page not found in pages array for id: {currentPageId}</div>;
     }
 
     return (
@@ -101,6 +101,6 @@ export default async function DynamicSitePage({ params }) {
 
   } catch (error) {
     console.error("Error fetching data on server:", error);
-    notFound();
+    return <div className="p-8 text-red-500 font-mono break-words">Firebase Server Error: {error.message}</div>;
   }
 }
