@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { db } from '../lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import SectionRenderer from './SectionRenderer';
-import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate } from 'lucide-react';
+import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function VisualEditor({ initialData }) {
@@ -12,6 +12,7 @@ export default function VisualEditor({ initialData }) {
   const [data, setData] = useState(initialData);
   const [saving, setSaving] = useState(false);
   const [currentPageId, setCurrentPageId] = useState(data.pages[0]?.id || 'home');
+  const [editingSectionIndex, setEditingSectionIndex] = useState(null);
 
   // Debounced save
   useEffect(() => {
@@ -33,7 +34,21 @@ export default function VisualEditor({ initialData }) {
     return () => clearTimeout(timeout);
   }, [data]);
 
+  const hasPlaceholders = () => {
+    let placeholdersExist = false;
+    data.pages.forEach(p => {
+      p.sections.forEach(s => {
+        if (s.data?._isPlaceholder) placeholdersExist = true;
+      });
+    });
+    return placeholdersExist;
+  };
+
   const handlePublish = async () => {
+    if (hasPlaceholders()) {
+      const confirmPublish = window.confirm("Some sections still have example content. Are you sure you want to publish?");
+      if (!confirmPublish) return;
+    }
     setSaving(true);
     try {
       await updateDoc(doc(db, 'clients', data.id), { published: true });
@@ -44,62 +59,209 @@ export default function VisualEditor({ initialData }) {
     }
   };
 
+  const currentPageIndex = data.pages.findIndex(p => p.id === currentPageId);
+  const currentPage = data.pages[currentPageIndex];
+
   const updateVariant = (pageIndex, sectionIndex, newVariant) => {
     const newPages = [...data.pages];
     newPages[pageIndex].sections[sectionIndex].variant = newVariant;
     setData({ ...data, pages: newPages });
   };
 
-  const currentPageIndex = data.pages.findIndex(p => p.id === currentPageId);
-  const currentPage = data.pages[currentPageIndex];
+  const updateSectionData = (field, value) => {
+    if (editingSectionIndex === null) return;
+    const newPages = [...data.pages];
+    const sectionData = newPages[currentPageIndex].sections[editingSectionIndex].data;
+    
+    sectionData[field] = value;
+    if (sectionData._isPlaceholder) delete sectionData._isPlaceholder; // Remove placeholder flag on edit
+
+    setData({ ...data, pages: newPages });
+  };
+
+  // ARRAY HELPERS
+  const updateArrayData = (arrayField, index, objectField, value) => {
+    if (editingSectionIndex === null) return;
+    const newPages = [...data.pages];
+    const sectionData = newPages[currentPageIndex].sections[editingSectionIndex].data;
+    
+    if (objectField === null) {
+      sectionData[arrayField][index] = value;
+    } else {
+      sectionData[arrayField][index][objectField] = value;
+    }
+    
+    if (sectionData._isPlaceholder) delete sectionData._isPlaceholder;
+    setData({ ...data, pages: newPages });
+  };
+
+  const addArrayItem = (arrayField, emptyObject) => {
+    if (editingSectionIndex === null) return;
+    const newPages = [...data.pages];
+    const sectionData = newPages[currentPageIndex].sections[editingSectionIndex].data;
+    sectionData[arrayField] = [...(sectionData[arrayField] || []), emptyObject];
+    if (sectionData._isPlaceholder) delete sectionData._isPlaceholder;
+    setData({ ...data, pages: newPages });
+  };
+
+  const removeArrayItem = (arrayField, index) => {
+    if (editingSectionIndex === null) return;
+    const newPages = [...data.pages];
+    const sectionData = newPages[currentPageIndex].sections[editingSectionIndex].data;
+    sectionData[arrayField].splice(index, 1);
+    if (sectionData._isPlaceholder) delete sectionData._isPlaceholder;
+    setData({ ...data, pages: newPages });
+  };
+
+  // Form Renderer for active section
+  const renderEditForm = () => {
+    if (editingSectionIndex === null) return null;
+    const section = currentPage.sections[editingSectionIndex];
+    const sd = section.data || {};
+
+    return (
+      <div className="space-y-6">
+        {section.type === 'hero' && (
+          <>
+            <div><label className="text-xs font-bold text-slate-500 uppercase">Business Name</label><input type="text" value={sd.business_name || ''} onChange={e => updateSectionData('business_name', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
+            <div><label className="text-xs font-bold text-slate-500 uppercase">Tagline</label><textarea value={sd.tagline || ''} onChange={e => updateSectionData('tagline', e.target.value)} rows={3} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
+          </>
+        )}
+        
+        {section.type === 'about' && (
+          <div><label className="text-xs font-bold text-slate-500 uppercase">About Text</label><textarea value={sd.about_text || ''} onChange={e => updateSectionData('about_text', e.target.value)} rows={6} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
+        )}
+
+        {section.type === 'services' && (
+          <div>
+            <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Services List</label>
+            {(sd.services || []).map((srv, i) => (
+              <div key={i} className="mb-4 p-3 bg-slate-800 rounded border border-slate-700 relative">
+                <button onClick={() => removeArrayItem('services', i)} className="absolute top-2 right-2 text-red-400"><Trash2 className="w-4 h-4"/></button>
+                <input type="text" placeholder="Name" value={srv.name || ''} onChange={e => updateArrayData('services', i, 'name', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
+                <input type="text" placeholder="Description" value={srv.description || ''} onChange={e => updateArrayData('services', i, 'description', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
+                <input type="text" placeholder="Price" value={srv.price || ''} onChange={e => updateArrayData('services', i, 'price', e.target.value)} className="w-full p-2 bg-slate-900 text-white rounded text-sm border-0" />
+              </div>
+            ))}
+            <button onClick={() => addArrayItem('services', {name:'', description:'', price:''})} className="text-xs font-bold text-blue-400 flex items-center gap-1"><Plus className="w-4 h-4"/> Add Service</button>
+          </div>
+        )}
+
+        {section.type === 'gallery' && (
+          <div>
+            <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Image URLs</label>
+            {(sd.images || []).map((img, i) => (
+              <div key={i} className="flex gap-2 mb-2">
+                <input type="url" value={img || ''} onChange={e => updateArrayData('images', i, null, e.target.value)} className="flex-1 p-2 bg-slate-800 text-white rounded text-sm border border-slate-700" />
+                <button onClick={() => removeArrayItem('images', i)} className="text-red-400"><Trash2 className="w-4 h-4"/></button>
+              </div>
+            ))}
+            <button onClick={() => addArrayItem('images', '')} className="text-xs font-bold text-blue-400 flex items-center gap-1 mt-2"><Plus className="w-4 h-4"/> Add Image</button>
+          </div>
+        )}
+
+        {section.type === 'testimonials' && (
+          <div>
+            <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Testimonials</label>
+            {(sd.testimonials || []).map((t, i) => (
+              <div key={i} className="mb-4 p-3 bg-slate-800 rounded border border-slate-700 relative">
+                <button onClick={() => removeArrayItem('testimonials', i)} className="absolute top-2 right-2 text-red-400"><Trash2 className="w-4 h-4"/></button>
+                <input type="text" placeholder="Client Name" value={t.name || ''} onChange={e => updateArrayData('testimonials', i, 'name', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
+                <textarea placeholder="Quote" value={t.quote || ''} onChange={e => updateArrayData('testimonials', i, 'quote', e.target.value)} rows={3} className="w-full p-2 bg-slate-900 text-white rounded text-sm border-0" />
+              </div>
+            ))}
+            <button onClick={() => addArrayItem('testimonials', {name:'', quote:''})} className="text-xs font-bold text-blue-400 flex items-center gap-1"><Plus className="w-4 h-4"/> Add Testimonial</button>
+          </div>
+        )}
+
+        {section.type === 'contact' && (
+          <>
+            <div><label className="text-xs font-bold text-slate-500 uppercase">Phone</label><input type="tel" value={sd.contact_phone || ''} onChange={e => updateSectionData('contact_phone', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
+            <div><label className="text-xs font-bold text-slate-500 uppercase">Email</label><input type="email" value={sd.contact_email || ''} onChange={e => updateSectionData('contact_email', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
+          </>
+        )}
+
+        {section.type === 'cta' && (
+          <>
+            <div><label className="text-xs font-bold text-slate-500 uppercase">Heading</label><input type="text" value={sd.text || ''} onChange={e => updateSectionData('text', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
+            <div><label className="text-xs font-bold text-slate-500 uppercase">Button Text</label><input type="text" value={sd.button_text || ''} onChange={e => updateSectionData('button_text', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
+          </>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-900">
       
       {/* SIDEBAR / TOOLBAR */}
-      <div className="w-64 flex-shrink-0 bg-slate-900 text-white flex flex-col border-r border-slate-800">
-        <div className="p-4 border-b border-slate-800">
-          <div className="flex items-center gap-2 font-bold text-lg">
-            <Monitor className="w-5 h-5 text-blue-500" /> Sitezo Builder
+      <div className="w-72 flex-shrink-0 bg-slate-900 text-white flex flex-col border-r border-slate-800 overflow-y-auto">
+        <div className="p-4 border-b border-slate-800 sticky top-0 bg-slate-900 z-10">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 font-bold text-lg">
+              <Monitor className="w-5 h-5 text-blue-500" /> Site Builder
+            </div>
+            {editingSectionIndex !== null && (
+              <button onClick={() => setEditingSectionIndex(null)} className="p-1 hover:bg-slate-800 rounded"><X className="w-5 h-5"/></button>
+            )}
           </div>
-          <div className="text-xs text-slate-400 mt-1 flex items-center gap-2">
+          <div className="text-xs text-slate-400 mt-2 flex items-center gap-2">
             {saving ? <><Loader2 className="w-3 h-3 animate-spin" /> Saving...</> : <><CheckCircle className="w-3 h-3 text-green-500" /> Saved</>}
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-8">
-          
-          {/* Pages Nav */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><LayoutTemplate className="w-4 h-4"/> Pages</h3>
-            <div className="space-y-1">
-              {data.pages.map(page => (
-                <button 
-                  key={page.id}
-                  onClick={() => setCurrentPageId(page.id)}
-                  className={\`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors \${currentPageId === page.id ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800'}\`}
-                >
-                  {page.title}
-                </button>
-              ))}
+        <div className="flex-1 p-4">
+          {editingSectionIndex !== null ? (
+            // CONTENT EDITOR MODE
+            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-300 mb-6 flex items-center gap-2">
+                <Edit3 className="w-4 h-4"/> Edit {currentPage.sections[editingSectionIndex].type}
+              </h3>
+              {renderEditForm()}
             </div>
-          </div>
+          ) : (
+            // GLOBAL CONTROLS MODE
+            <div className="space-y-8 animate-in fade-in duration-300">
+              
+              {/* Pages Nav */}
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><LayoutTemplate className="w-4 h-4"/> Navigate Pages</h3>
+                <div className="space-y-1">
+                  {data.pages.map(page => (
+                    <button 
+                      key={page.id}
+                      onClick={() => setCurrentPageId(page.id)}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors ${currentPageId === page.id ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800'}`}
+                    >
+                      {page.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          {/* Theme Color */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><Palette className="w-4 h-4"/> Global Theme</h3>
-            <input 
-              type="color" 
-              value={data.theme_color || '#3b82f6'}
-              onChange={e => setData({...data, theme_color: e.target.value})}
-              className="w-full h-10 p-0 rounded cursor-pointer border-0"
-            />
-            <div className="text-center text-xs font-mono mt-1 text-slate-400 uppercase">{data.theme_color || '#3b82f6'}</div>
-          </div>
-
+              {/* Theme Color */}
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><Palette className="w-4 h-4"/> Global Theme</h3>
+                <input 
+                  type="color" 
+                  value={data.theme_color || '#3b82f6'}
+                  onChange={e => setData({...data, theme_color: e.target.value})}
+                  className="w-full h-10 p-0 rounded cursor-pointer border-0"
+                />
+                <div className="text-center text-xs font-mono mt-1 text-slate-400 uppercase">{data.theme_color || '#3b82f6'}</div>
+              </div>
+              
+              {hasPlaceholders() && (
+                <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-amber-400">Your site contains dummy content. Hover over sections and click 'Edit Content' to add your real details.</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="p-4 border-t border-slate-800">
+        <div className="p-4 border-t border-slate-800 sticky bottom-0 bg-slate-900">
           <button 
             onClick={handlePublish}
             className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2"
@@ -119,13 +281,13 @@ export default function VisualEditor({ initialData }) {
               <div className="max-w-7xl mx-auto px-4">
                 <div className="flex justify-between items-center h-16">
                   <div className="font-extrabold text-xl tracking-tight" style={{ color: data.theme_color }}>
-                    {data.business_name}
+                    {data.pages[0].sections.find(s=>s.type==='hero')?.data?.business_name || 'My Business'}
                   </div>
                   <div className="flex gap-6">
                     {data.pages.map((page) => (
                       <span 
                         key={page.id} 
-                        className={\`text-sm font-medium transition-colors \${currentPageId === page.id ? 'opacity-100' : 'text-slate-500'}\`}
+                        className={`text-sm font-medium transition-colors ${currentPageId === page.id ? 'opacity-100' : 'text-slate-500'}`}
                         style={currentPageId === page.id ? { color: data.theme_color } : {}}
                       >
                         {page.title}
@@ -140,28 +302,43 @@ export default function VisualEditor({ initialData }) {
           {/* Interactive Sections */}
           <main>
             {currentPage?.sections.map((section, sectionIndex) => (
-              <div key={sectionIndex} className="group relative border-b border-transparent hover:border-blue-300 transition-colors">
+              <div 
+                key={sectionIndex} 
+                className={`group relative border-2 transition-colors ${editingSectionIndex === sectionIndex ? 'border-blue-500 z-30 shadow-2xl' : 'border-transparent hover:border-blue-300'}`}
+              >
                 
-                {/* Variant Switcher Overlay */}
-                <div className="absolute top-4 right-4 z-50 opacity-0 group-hover:opacity-100 transition-opacity bg-white p-1 rounded-lg shadow-xl border border-slate-200 flex gap-1">
-                  <span className="text-xs font-bold text-slate-400 py-1.5 px-2">Design:</span>
-                  {['A', 'B', 'C'].map(v => (
-                    <button
-                      key={v}
-                      onClick={() => updateVariant(currentPageIndex, sectionIndex, v)}
-                      className={\`w-8 h-8 rounded-md font-bold text-sm transition-colors \${section.variant === v ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}\`}
-                    >
-                      {v}
-                    </button>
-                  ))}
+                {/* Editing Overlays */}
+                <div className="absolute top-4 right-4 z-50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2 items-end">
+                  
+                  {/* Variant Switcher */}
+                  <div className="bg-white p-1 rounded-lg shadow-xl border border-slate-200 flex gap-1 items-center">
+                    <span className="text-xs font-bold text-slate-400 py-1.5 px-2">Design:</span>
+                    {['A', 'B', 'C'].map(v => (
+                      <button
+                        key={v}
+                        onClick={() => updateVariant(currentPageIndex, sectionIndex, v)}
+                        className={`w-8 h-8 rounded-md font-bold text-sm transition-colors ${section.variant === v ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Edit Content Button */}
+                  <button 
+                    onClick={() => setEditingSectionIndex(sectionIndex)}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-blue-700 flex items-center gap-2"
+                  >
+                    <Edit3 className="w-4 h-4" /> Edit Content
+                  </button>
                 </div>
 
                 {/* Render Section */}
-                <div className={\`transition-all \${section.variant ? 'opacity-100' : 'opacity-0'}\`}>
+                <div className={`transition-all ${section.variant ? 'opacity-100' : 'opacity-0'} ${editingSectionIndex !== null && editingSectionIndex !== sectionIndex ? 'opacity-50 grayscale' : ''}`}>
                   <SectionRenderer 
                     type={section.type}
                     variant={section.variant}
-                    data={data}
+                    data={section.data || {}}
                     themeColor={data.theme_color}
                   />
                 </div>
@@ -170,7 +347,7 @@ export default function VisualEditor({ initialData }) {
           </main>
           
           <footer className="bg-slate-900 text-slate-400 py-8 text-center text-sm">
-            <p>&copy; {new Date().getFullYear()} {data.business_name}. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()}. All rights reserved.</p>
           </footer>
         </div>
       </div>

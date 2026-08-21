@@ -66,8 +66,8 @@ export default async function DynamicSitePage({ params }) {
                   {data.pages.map((page) => (
                     <Link 
                       key={page.id} 
-                      href={\`/site/\${slug}\${page.id === 'home' ? '' : \`/\${page.id}\`}\`}
-                      className={\`text-sm font-medium transition-colors hover:opacity-70 \${currentPageId === page.id ? 'opacity-100' : 'text-slate-500'}\`}
+                      href={`/site/${slug}${page.id === 'home' ? '' : `/${page.id}`}`}
+                      className={`text-sm font-medium transition-colors hover:opacity-70 ${currentPageId === page.id ? 'opacity-100' : 'text-slate-500'}`}
                       style={currentPageId === page.id ? { color: data.theme_color } : {}}
                     >
                       {page.title}
@@ -86,7 +86,7 @@ export default async function DynamicSitePage({ params }) {
               key={index}
               type={section.type}
               variant={section.variant}
-              data={data}
+              data={section.data || {}}
               themeColor={data.theme_color}
             />
           ))}

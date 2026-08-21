@@ -136,8 +136,25 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
-          <form onSubmit={handleSave} className="p-8 space-y-8">
+        {formData.pages ? (
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-12 text-center">
+            <div className="w-20 h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+              <ExternalLink className="w-10 h-10" />
+            </div>
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">Design & Content Editor</h2>
+            <p className="text-slate-500 mb-8 max-w-md mx-auto">
+              Your website uses the new modular builder. All content editing, layout changes, and color selections happen in the live Visual Editor.
+            </p>
+            <a 
+              href={\`/preview/\${formData.slug}\`}
+              className="inline-flex items-center gap-2 px-8 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-bold shadow-lg"
+            >
+              Open Visual Editor
+            </a>
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
+            <form onSubmit={handleSave} className="p-8 space-y-8">
             
             {/* Basic Info */}
             <div className="space-y-6">
@@ -253,6 +270,7 @@ export default function Dashboard() {
             </div>
           </form>
         </div>
+        )}
       </div>
     </div>
   );

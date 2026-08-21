@@ -14,7 +14,7 @@ export default function HeroVariantA({ data, themeColor }) {
         >
           <span 
             className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold tracking-wider uppercase mb-4 shadow-sm"
-            style={{ color: themeColor, backgroundColor: \`\${themeColor}15\` }}
+            style={{ color: themeColor, backgroundColor: `${themeColor}15` }}
           >
             Welcome to
           </span>
