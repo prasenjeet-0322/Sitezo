@@ -93,7 +93,13 @@ export default function CreateSite() {
         });
       };
 
-      if (selectedPages.home) addPage('home', 'Home', ['hero', 'cta']);
+      const homeSections = ['hero'];
+      if (customRequirements.toLowerCase().includes('product') || customRequirements.toLowerCase().includes('sell')) {
+        homeSections.push('products');
+      }
+      homeSections.push('services', 'testimonials', 'cta');
+      
+      if (selectedPages.home) addPage('home', 'Home', homeSections);
       if (selectedPages.about) addPage('about', 'About Us', ['about']);
       if (selectedPages.services) addPage('services', 'Services', ['services']);
       if (selectedPages.gallery) addPage('gallery', 'Gallery', ['gallery']);

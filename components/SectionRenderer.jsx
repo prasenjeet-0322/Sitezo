@@ -36,6 +36,11 @@ const components = {
     B: dynamic(() => import('./sections/Cta/VariantB')),
     C: dynamic(() => import('./sections/Cta/VariantC')),
   },
+  products: {
+    A: dynamic(() => import('./sections/Products/VariantA')),
+    B: dynamic(() => import('./sections/Products/VariantB')),
+    C: dynamic(() => import('./sections/Products/VariantC')),
+  },
 };
 
 export default function SectionRenderer({ type, variant = 'A', data, themeColor }) {

@@ -147,6 +147,22 @@ export default function VisualEditor({ initialData }) {
           </div>
         )}
 
+        {section.type === 'products' && (
+          <div>
+            <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Products List</label>
+            {(sd.products || []).map((prod, i) => (
+              <div key={i} className="mb-4 p-3 bg-slate-800 rounded border border-slate-700 relative">
+                <button onClick={() => removeArrayItem('products', i)} className="absolute top-2 right-2 text-red-400"><Trash2 className="w-4 h-4"/></button>
+                <input type="text" placeholder="Product Name" value={prod.name || ''} onChange={e => updateArrayData('products', i, 'name', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
+                <input type="text" placeholder="Price" value={prod.price || ''} onChange={e => updateArrayData('products', i, 'price', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
+                <input type="text" placeholder="Description" value={prod.description || ''} onChange={e => updateArrayData('products', i, 'description', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
+                <input type="url" placeholder="Image URL" value={prod.image || ''} onChange={e => updateArrayData('products', i, 'image', e.target.value)} className="w-full p-2 bg-slate-900 text-white rounded text-sm border-0" />
+              </div>
+            ))}
+            <button onClick={() => addArrayItem('products', {name:'', price:'', description:'', image:''})} className="text-xs font-bold text-blue-400 flex items-center gap-1"><Plus className="w-4 h-4"/> Add Product</button>
+          </div>
+        )}
+
         {section.type === 'gallery' && (
           <div>
             <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Image URLs</label>
