@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { db, auth } from '../../lib/firebase';
 import { doc, setDoc, query, collection, where, getDocs } from 'firebase/firestore';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store } from 'lucide-react';
 import Link from 'next/link';
 import { businessTypes, getPlaceholderData } from '../../lib/businessTypes';
@@ -112,9 +112,19 @@ export default function CreateSite() {
         addPage('products', 'Products', ['products']);
       }
 
-      // 3. Create Firebase Auth User
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
+      // 3. Create or SignIn Firebase Auth User
+      let user;
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        user = userCredential.user;
+      } catch (authErr) {
+        if (authErr.code === 'auth/email-already-in-use') {
+          const userCredential = await signInWithEmailAndPassword(auth, email, password);
+          user = userCredential.user;
+        } else {
+          throw authErr;
+        }
+      }
 
       // 4. Save to Firestore
       const clientData = {
