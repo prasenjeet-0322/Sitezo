@@ -1,0 +1,105 @@
+"use client";
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth, db } from '../../../lib/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { Loader2, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+
+export default function AdminLogin() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      
+      // Verify admin status via Firestore
+      const adminDocRef = doc(db, 'admins', userCredential.user.uid);
+      const adminDoc = await getDoc(adminDocRef);
+
+      if (adminDoc.exists()) {
+        router.push('/admin');
+      } else {
+        // Not an admin
+        await auth.signOut();
+        setError('Access denied. You do not have admin privileges.');
+      }
+    } catch (err) {
+      console.error(err);
+      setError('Invalid credentials or error logging in.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-2xl shadow-xl border border-slate-100">
+        <div className="text-center flex flex-col items-center">
+          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+            <ShieldCheck className="w-8 h-8 text-blue-600" />
+          </div>
+          <h2 className="text-3xl font-extrabold text-slate-900">Admin Portal</h2>
+          <p className="mt-2 text-sm text-slate-600">Restricted access only.</p>
+        </div>
+        
+        <form className="mt-8 space-y-6" onSubmit={handleLogin}>
+          <div className="rounded-md shadow-sm space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700">Email address</label>
+              <input
+                type="email"
+                required
+                className="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-3 text-sm"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700">Password</label>
+              <input
+                type="password"
+                required
+                className="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-3 text-sm"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {error && (
+            <div className="text-red-500 text-sm font-medium p-3 bg-red-50 rounded-lg border border-red-100">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 disabled:opacity-50 transition-colors"
+            >
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Log In to Admin'}
+            </button>
+          </div>
+        </form>
+        
+        <div className="text-center mt-4">
+          <Link href="/" className="text-sm font-medium text-blue-600 hover:text-blue-500">
+            &larr; Back to main site
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
