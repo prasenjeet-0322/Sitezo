@@ -21,20 +21,26 @@ export default function HeroVariantB({ data, themeColor }) {
             {data.tagline || 'Experience the difference.'}
           </p>
           <div className="pt-4 flex gap-4">
-            <SpecularButton 
-              size="lg"
-              baseColor={themeColor}
-              textColor="#ffffff"
-              lineColor="#ffffff"
-              intensity={2}
-              autoAnimate={true}
-              onClick={() => {
-                const el = document.getElementById('services');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              Explore Services
-            </SpecularButton>
+            {data.buttonEffect === 'specular' ? (
+              <SpecularButton 
+                size="lg"
+                baseColor={themeColor}
+                textColor="#ffffff"
+                lineColor="#ffffff"
+                intensity={2}
+                autoAnimate={true}
+                onClick={() => {
+                  const el = document.getElementById('services');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                Explore Services
+              </SpecularButton>
+            ) : (
+              <a href="#services" className="px-8 py-4 rounded-full font-bold text-white shadow-lg transition-transform hover:scale-105" style={{ backgroundColor: themeColor }}>
+                Explore Services
+              </a>
+            )}
           </div>
         </motion.div>
         

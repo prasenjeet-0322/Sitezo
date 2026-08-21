@@ -149,6 +149,31 @@ export default function VisualEditor({ initialData }) {
                 <option value="split">Split Text</option>
               </select>
             </div>
+            <div>
+              <label className="text-[10px] uppercase font-bold text-slate-500">Button Style</label>
+              <select value={sd.buttonEffect || 'none'} onChange={e => updateSectionData('buttonEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+                <option value="none">Default</option>
+                <option value="specular">Specular Glow Button</option>
+              </select>
+            </div>
+            {(section.type === 'about' || section.type === 'gallery') && (
+              <div>
+                <label className="text-[10px] uppercase font-bold text-slate-500">Image Gallery Style</label>
+                <select value={sd.imageEffect || 'none'} onChange={e => updateSectionData('imageEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+                  <option value="none">Default Grid</option>
+                  <option value="orbit">Orbiting Images</option>
+                </select>
+              </div>
+            )}
+            {(section.type === 'services' || section.type === 'products') && (
+              <div>
+                <label className="text-[10px] uppercase font-bold text-slate-500">List/Grid Style</label>
+                <select value={sd.listEffect || 'none'} onChange={e => updateSectionData('listEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+                  <option value="none">Default Grid</option>
+                  <option value="bento">Magic Bento Boxes</option>
+                </select>
+              </div>
+            )}
           </div>
         </div>
 

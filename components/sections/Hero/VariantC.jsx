@@ -23,20 +23,26 @@ export default function HeroVariantC({ data, themeColor }) {
             {data.tagline || 'Farm to table dining.'}
           </p>
           <div className="pt-8">
-            <SpecularButton 
-              size="lg"
-              baseColor={themeColor}
-              textColor="#ffffff"
-              lineColor="#ffffff"
-              intensity={2}
-              autoAnimate={true}
-              onClick={() => {
-                const el = document.getElementById('services');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              View Menu
-            </SpecularButton>
+            {data.buttonEffect === 'specular' ? (
+              <SpecularButton 
+                size="lg"
+                baseColor={themeColor}
+                textColor="#ffffff"
+                lineColor="#ffffff"
+                intensity={2}
+                autoAnimate={true}
+                onClick={() => {
+                  const el = document.getElementById('services');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                View Menu
+              </SpecularButton>
+            ) : (
+              <a href="#services" className="px-10 py-4 rounded font-bold text-white border-2 hover:bg-white hover:text-black transition-colors" style={{ borderColor: themeColor }}>
+                View Menu
+              </a>
+            )}
           </div>
         </motion.div>
       </div>
