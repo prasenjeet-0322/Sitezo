@@ -210,6 +210,10 @@ export default function AdminDashboard() {
                                     <div className="text-sm font-medium mt-1">{client.tagline || 'N/A'}</div>
                                   </div>
                                   <div>
+                                    <span className="text-xs font-bold text-slate-400 uppercase">Custom Requirements</span>
+                                    <div className="text-sm font-medium mt-1">{client.customRequirements || 'None'}</div>
+                                  </div>
+                                  <div>
                                     <span className="text-xs font-bold text-slate-400 uppercase">Contact Phone</span>
                                     <div className="text-sm font-medium mt-1">{client.contact_phone || 'N/A'}</div>
                                   </div>

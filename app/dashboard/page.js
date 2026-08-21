@@ -146,7 +146,7 @@ export default function Dashboard() {
               Your website uses the new modular builder. All content editing, layout changes, and color selections happen in the live Visual Editor.
             </p>
             <a 
-              href={\`/preview/\${formData.slug}\`}
+              href={`/preview/${formData.slug}`}
               className="inline-flex items-center gap-2 px-8 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-bold shadow-lg"
             >
               Open Visual Editor

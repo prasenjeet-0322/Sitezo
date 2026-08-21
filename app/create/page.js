@@ -22,7 +22,7 @@ export default function CreateSite() {
   // Step 1: Business Type
   const [selectedType, setSelectedType] = useState('');
 
-  // Step 2: Pages
+  // Step 2: Pages & Custom Requirements
   const [selectedPages, setSelectedPages] = useState({
     home: true,
     about: false,
@@ -31,6 +31,7 @@ export default function CreateSite() {
     testimonials: false,
     contact: false,
   });
+  const [customRequirements, setCustomRequirements] = useState('');
 
   // Step 3: Auth & Setup
   const [email, setEmail] = useState('');
@@ -106,6 +107,7 @@ export default function CreateSite() {
       // 4. Save to Firestore
       const clientData = {
         businessType: selectedType,
+        customRequirements: customRequirements,
         theme_color: typeConfig.themeColor,
         slug,
         ownerEmail: user.email,
@@ -209,6 +211,17 @@ export default function CreateSite() {
                   </div>
                 </div>
               ))}
+            </div>
+
+            <div className="max-w-3xl mx-auto mt-8">
+              <label className="block text-sm font-bold text-slate-700 mb-2">Need something else? (Optional)</label>
+              <textarea 
+                placeholder="e.g. I want to sell products online, write a blog, or take booking appointments..." 
+                value={customRequirements} 
+                onChange={e => setCustomRequirements(e.target.value)} 
+                rows={3}
+                className="w-full rounded-xl border-slate-300 border p-4 text-sm focus:ring-2 focus:ring-blue-600 outline-none resize-none" 
+              />
             </div>
 
             <div className="pt-8 flex justify-between border-t border-slate-100 max-w-3xl mx-auto">
