@@ -4,7 +4,7 @@ export default function ProductsVariantB({ data, themeColor }) {
   if (!products.length) return null;
   return (
     <section className="py-24 bg-slate-900 text-white" id="products">
-      <div className="max-w-7xl mx-auto px-4">
+      <div className="w-full px-4 md:px-8 lg:px-12">
         <div className="flex justify-between items-end mb-16 border-b border-slate-800 pb-8">
           <h2 className="text-5xl font-black">Our Collection</h2>
           <a href="#" className="font-bold hidden md:block hover:underline" style={{ color: themeColor }}>View All Products &rarr;</a>
