@@ -1,4 +1,8 @@
 "use client";
+import dynamic from 'next/dynamic';
+
+const OrbitImages = dynamic(() => import('../../reactbits/OrbitImages'), { ssr: false });
+
 export default function AboutVariantC({ data, themeColor }) {
   return (
     <section id="about" className="py-24 bg-slate-900 text-white">
@@ -9,9 +13,19 @@ export default function AboutVariantC({ data, themeColor }) {
             {data.about_text || 'A legacy of quality and tradition.'}
           </p>
         </div>
-        <div className="flex-1 grid grid-cols-2 gap-4">
-           <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=80" alt="Detail 1" className="w-full h-48 object-cover rounded" />
-           <img src="https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=400&q=80" alt="Detail 2" className="w-full h-48 object-cover rounded mt-8" />
+        <div className="flex-1 flex justify-center items-center h-[500px]">
+          <OrbitImages 
+            images={[
+              "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=80",
+              "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=400&q=80",
+              "https://images.unsplash.com/photo-1581235720704-06d3acfcb36f?auto=format&fit=crop&w=400&q=80",
+              "https://images.unsplash.com/photo-1590846406792-0adc7f928a18?auto=format&fit=crop&w=400&q=80",
+              "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80"
+            ]}
+            radius={200}
+            itemSize={90}
+            responsive={true}
+          />
         </div>
       </div>
     </section>

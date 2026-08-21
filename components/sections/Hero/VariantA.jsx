@@ -1,6 +1,9 @@
 "use client";
 import { motion } from 'framer-motion';
 import AnimatedText from '../../ui/AnimatedText';
+import dynamic from 'next/dynamic';
+
+const SpecularButton = dynamic(() => import('../../reactbits/SpecularButton'), { ssr: false });
 
 export default function HeroVariantA({ data, themeColor }) {
   return (
@@ -27,13 +30,20 @@ export default function HeroVariantA({ data, themeColor }) {
             {data.tagline || 'Your catchy tagline goes here.'}
           </p>
           <div className="pt-8 flex flex-col sm:flex-row gap-4 justify-center">
-            <a 
-              href="#contact" 
-              className="px-8 py-4 rounded-xl text-white font-bold text-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1"
-              style={{ backgroundColor: themeColor }}
+            <SpecularButton 
+              size="lg"
+              baseColor={themeColor}
+              textColor="#ffffff"
+              lineColor="#ffffff"
+              intensity={2}
+              autoAnimate={true}
+              onClick={() => {
+                const el = document.getElementById('contact');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
             >
               Get in Touch
-            </a>
+            </SpecularButton>
           </div>
         </motion.div>
       </div>

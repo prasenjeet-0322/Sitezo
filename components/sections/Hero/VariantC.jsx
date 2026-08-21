@@ -1,6 +1,9 @@
 "use client";
 import { motion } from 'framer-motion';
 import AnimatedText from '../../ui/AnimatedText';
+import dynamic from 'next/dynamic';
+
+const SpecularButton = dynamic(() => import('../../reactbits/SpecularButton'), { ssr: false });
 
 export default function HeroVariantC({ data, themeColor }) {
   return (
@@ -20,9 +23,20 @@ export default function HeroVariantC({ data, themeColor }) {
             {data.tagline || 'Farm to table dining.'}
           </p>
           <div className="pt-8">
-            <a href="#services" className="px-10 py-4 rounded font-bold text-white border-2 hover:bg-white hover:text-black transition-colors" style={{ borderColor: themeColor }}>
+            <SpecularButton 
+              size="lg"
+              baseColor={themeColor}
+              textColor="#ffffff"
+              lineColor="#ffffff"
+              intensity={2}
+              autoAnimate={true}
+              onClick={() => {
+                const el = document.getElementById('services');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
               View Menu
-            </a>
+            </SpecularButton>
           </div>
         </motion.div>
       </div>
