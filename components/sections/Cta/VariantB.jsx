@@ -1,3 +1,4 @@
+"use client";
 export default function CtaVariantB({ data, themeColor }) {
   return (
     <section className="py-32 bg-slate-900 relative overflow-hidden">

@@ -1,3 +1,4 @@
+"use client";
 export default function ContactVariantC({ data, themeColor }) {
   return (
     <section id="contact" className="py-24 bg-[#f8f5f2]">

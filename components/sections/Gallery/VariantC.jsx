@@ -1,3 +1,4 @@
+"use client";
 export default function GalleryVariantC({ data }) {
   const images = data.images || [];
   if (!images.length) return null;

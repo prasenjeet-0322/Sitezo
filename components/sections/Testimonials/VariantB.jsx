@@ -1,3 +1,4 @@
+"use client";
 export default function TestimonialsVariantB({ data, themeColor }) {
   const testimonials = data.testimonials || [];
   if (!testimonials.length) return null;

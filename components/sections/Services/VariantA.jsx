@@ -1,3 +1,4 @@
+"use client";
 export default function ServicesVariantA({ data, themeColor }) {
   const services = data.services || [];
   return (

@@ -1,3 +1,4 @@
+"use client";
 export default function CtaVariantC({ data, themeColor }) {
   return (
     <section className="py-24 bg-white border-y border-slate-100">

@@ -1,3 +1,4 @@
+"use client";
 export default function CtaVariantA({ data, themeColor }) {
   return (
     <section className="py-24 text-center" style={{ backgroundColor: themeColor }}>

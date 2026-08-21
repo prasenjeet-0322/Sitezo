@@ -1,3 +1,4 @@
+"use client";
 export default function AboutVariantB({ data, themeColor }) {
   return (
     <section id="about" className="py-32 bg-slate-50">

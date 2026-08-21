@@ -1,3 +1,4 @@
+"use client";
 export default function ProductsVariantC({ data, themeColor }) {
   const products = data.products || [];
   if (!products.length) return null;
