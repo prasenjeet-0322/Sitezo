@@ -250,6 +250,17 @@ export default function VisualEditor({ initialData }) {
                 />
                 <div className="text-center text-xs font-mono mt-1 text-slate-400 uppercase">{data.theme_color || '#3b82f6'}</div>
               </div>
+
+              {/* Custom Requirements */}
+              {data.customRequirements && (
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><Edit3 className="w-4 h-4"/> Custom Requests</h3>
+                  <div className="p-3 bg-slate-800 rounded-lg border border-slate-700 text-sm text-slate-300 italic">
+                    "{data.customRequirements}"
+                  </div>
+                  <p className="text-[10px] text-slate-500 mt-2 leading-tight">These requests are saved to your profile for future custom development.</p>
+                </div>
+              )}
               
               {hasPlaceholders() && (
                 <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-start gap-3">

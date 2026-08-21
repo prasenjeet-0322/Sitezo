@@ -1,12 +1,17 @@
-export default function GalleryVariantC({ data, themeColor }) {
+export default function GalleryVariantC({ data }) {
+  const images = data.images || [];
+  if (!images.length) return null;
   return (
-    <div className="py-24 px-4 bg-white">
-      <div className="max-w-7xl mx-auto text-center">
-        <h2 className="text-3xl font-bold mb-4" style={{ color: themeColor }}>
-          Gallery Variant C
-        </h2>
-        <p className="text-slate-600">Placeholder for Gallery content.</p>
+    <section id="gallery" className="py-24 bg-white">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8">
+          {images.map((img, i) => (
+            <div key={i} className="break-inside-avoid">
+              <img src={img} alt="Gallery" className="w-full rounded shadow-lg" />
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

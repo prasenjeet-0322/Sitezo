@@ -1,12 +1,19 @@
 export default function TestimonialsVariantB({ data, themeColor }) {
+  const testimonials = data.testimonials || [];
+  if (!testimonials.length) return null;
   return (
-    <div className="py-24 px-4 bg-white">
-      <div className="max-w-7xl mx-auto text-center">
-        <h2 className="text-3xl font-bold mb-4" style={{ color: themeColor }}>
-          Testimonials Variant B
-        </h2>
-        <p className="text-slate-600">Placeholder for Testimonials content.</p>
+    <section id="testimonials" className="py-24 bg-slate-900 text-white">
+      <div className="max-w-5xl mx-auto px-4 text-center">
+        <h2 className="text-sm font-bold tracking-widest uppercase mb-16" style={{ color: themeColor }}>Reviews</h2>
+        <div className="space-y-16">
+          {testimonials.map((t, i) => (
+            <div key={i}>
+              <p className="text-2xl md:text-4xl font-light leading-relaxed mb-6">"{t.quote}"</p>
+              <div className="text-lg font-bold" style={{ color: themeColor }}>— {t.name}</div>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

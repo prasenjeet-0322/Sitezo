@@ -1,12 +1,12 @@
 export default function CtaVariantC({ data, themeColor }) {
   return (
-    <div className="py-24 px-4 bg-white">
-      <div className="max-w-7xl mx-auto text-center">
-        <h2 className="text-3xl font-bold mb-4" style={{ color: themeColor }}>
-          Cta Variant C
-        </h2>
-        <p className="text-slate-600">Placeholder for Cta content.</p>
+    <section className="py-24 bg-white border-y border-slate-100">
+      <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between">
+        <h2 className="text-4xl font-serif text-slate-900 mb-8 md:mb-0">{data.text}</h2>
+        <a href={data.link} className="px-10 py-4 font-bold text-white shadow-xl hover:shadow-2xl transition-all" style={{ backgroundColor: themeColor }}>
+          {data.button_text}
+        </a>
       </div>
-    </div>
+    </section>
   );
 }
