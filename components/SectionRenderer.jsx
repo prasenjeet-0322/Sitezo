@@ -63,23 +63,19 @@ export default function SectionRenderer({ type, variant = 'A', data, themeColor 
   const BackgroundEffect = data.backgroundEffect === 'particles' ? Particles : data.backgroundEffect === 'aurora' ? SoftAurora : null;
   const hasCursor = data.cursorEffect === 'splash' || data.cursorEffect === 'glare';
   
-  let content = <Component data={data} themeColor={themeColor} />;
+  let content = <Component key={`${variant}-${data.backgroundEffect}-${data.textEffect}-${data.buttonEffect}-${data.imageEffect}-${data.listEffect}`} data={data} themeColor={themeColor} />;
   
-  if (data.cursorEffect === 'glare') {
-     content = <GlareHover>{content}</GlareHover>;
-  }
-
   return (
-    <div className={`relative ${hasBackground ? 'overflow-hidden' : ''}`}>
+    <div className={`relative group/section ${hasBackground ? 'overflow-hidden' : ''}`}>
+      <div className="relative z-10">
+        {content}
+      </div>
       {BackgroundEffect && (
-        <div className="absolute inset-0 z-0 pointer-events-none opacity-50">
+        <div className={`absolute inset-0 z-20 pointer-events-none ${data.backgroundEffect === 'particles' ? 'mix-blend-difference opacity-100' : 'mix-blend-screen opacity-50'}`}>
           <BackgroundEffect />
         </div>
       )}
       {data.cursorEffect === 'splash' && <div className="absolute inset-0 z-50 pointer-events-none"><SplashCursor /></div>}
-      <div className="relative z-10">
-        {content}
-      </div>
     </div>
   );
 }
