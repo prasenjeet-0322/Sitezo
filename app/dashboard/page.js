@@ -112,6 +112,14 @@ export default function Dashboard() {
             <p className="text-slate-600 mt-1">Manage your website content here.</p>
           </div>
           <div className="flex items-center gap-4">
+            {formData.pages && (
+              <a 
+                href={`/preview/${formData.slug}`} 
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-bold shadow-sm"
+              >
+                Design Editor
+              </a>
+            )}
             {formData.slug && (
               <a 
                 href={`/site/${formData.slug}`} 

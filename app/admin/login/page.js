@@ -35,8 +35,9 @@ export default function AdminLogin() {
         setError('Access denied. You do not have admin privileges.');
       }
     } catch (err) {
-      console.error(err);
-      setError('Invalid credentials or error logging in.');
+      console.error("Login error:", err);
+      // Show the exact error message so we know if it's an auth issue or a database issue
+      setError(err.message || 'Invalid credentials or error logging in.');
     } finally {
       setLoading(false);
     }

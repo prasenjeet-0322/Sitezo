@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Fragment } from 'react';
 import { db, auth } from '../../lib/firebase';
 import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
@@ -155,7 +155,7 @@ export default function AdminDashboard() {
                     const date = client.created_at ? new Date(client.created_at).toLocaleDateString() : 'N/A';
                     
                     return (
-                      <React.Fragment key={client.id}>
+                      <Fragment key={client.id}>
                         <tr className={`hover:bg-slate-50 transition-colors cursor-pointer ${isExpanded ? 'bg-slate-50' : 'bg-white'}`} onClick={() => setExpandedId(isExpanded ? null : client.id)}>
                           <td className="px-6 py-4">
                             <div className="font-bold text-slate-900 text-lg">{client.business_name}</div>
@@ -163,7 +163,7 @@ export default function AdminDashboard() {
                           </td>
                           <td className="px-6 py-4">
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
-                              {client.templateId || 'modern-minimal'}
+                              {client.pages ? 'Modular Builder' : (client.templateId || 'modern-minimal')}
                             </span>
                           </td>
                           <td className="px-6 py-4">
@@ -265,7 +265,7 @@ export default function AdminDashboard() {
                             </td>
                           </tr>
                         )}
-                      </React.Fragment>
+                      </Fragment>
                     );
                   })
                 )}
