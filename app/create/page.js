@@ -106,6 +106,12 @@ export default function CreateSite() {
       if (selectedPages.testimonials) addPage('testimonials', 'Testimonials', ['testimonials']);
       if (selectedPages.contact) addPage('contact', 'Contact', ['contact']);
 
+      // Dynamic custom pages based on requirements
+      const req = customRequirements.toLowerCase();
+      if (req.includes('product') || req.includes('sell') || req.includes('shop') || req.includes('store')) {
+        addPage('products', 'Products', ['products']);
+      }
+
       // 3. Create Firebase Auth User
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
