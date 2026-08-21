@@ -121,6 +121,37 @@ export default function VisualEditor({ initialData }) {
 
     return (
       <div className="space-y-6">
+        {/* Global Section Effects */}
+        <div className="p-3 bg-slate-800 rounded border border-slate-700 mb-2">
+          <h4 className="text-xs font-bold text-blue-400 uppercase mb-3">✨ Effects & Animations</h4>
+          <div className="space-y-3">
+            <div>
+              <label className="text-[10px] uppercase font-bold text-slate-500">Background Effect</label>
+              <select value={sd.backgroundEffect || 'none'} onChange={e => updateSectionData('backgroundEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+                <option value="none">None</option>
+                <option value="particles">Particles</option>
+                <option value="aurora">Soft Aurora</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] uppercase font-bold text-slate-500">Interactive Cursor/Hover</label>
+              <select value={sd.cursorEffect || 'none'} onChange={e => updateSectionData('cursorEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+                <option value="none">None</option>
+                <option value="splash">Splash Cursor (Click & Drag)</option>
+                <option value="glare">Glare Hover</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] uppercase font-bold text-slate-500">Text Animation</label>
+              <select value={sd.textEffect || 'none'} onChange={e => updateSectionData('textEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+                <option value="none">None</option>
+                <option value="shiny">Shiny Text</option>
+                <option value="split">Split Text</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         {section.type === 'hero' && (
           <>
             <div><label className="text-xs font-bold text-slate-500 uppercase">Business Name</label><input type="text" value={sd.business_name || ''} onChange={e => updateSectionData('business_name', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>

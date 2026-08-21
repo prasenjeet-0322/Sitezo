@@ -1,5 +1,6 @@
 "use client";
 import { motion } from 'framer-motion';
+import AnimatedText from '../../ui/AnimatedText';
 
 export default function HeroVariantA({ data, themeColor }) {
   return (
@@ -20,7 +21,7 @@ export default function HeroVariantA({ data, themeColor }) {
             Welcome to
           </span>
           <h1 className="text-5xl md:text-7xl font-black text-slate-900 tracking-tight leading-tight">
-            {data.business_name || 'Your Business Name'}
+            <AnimatedText text={data.business_name || 'Your Business Name'} effect={data.textEffect} />
           </h1>
           <p className="mt-6 max-w-2xl mx-auto text-xl text-slate-600 leading-relaxed font-light">
             {data.tagline || 'Your catchy tagline goes here.'}

@@ -43,13 +43,42 @@ const components = {
   },
 };
 
+// Dynamic imports for Effects
+const Particles = dynamic(() => import('./reactbits/Particles'), { ssr: false });
+const SoftAurora = dynamic(() => import('./reactbits/SoftAurora'), { ssr: false });
+const SplashCursor = dynamic(() => import('./reactbits/SplashCursor'), { ssr: false });
+const GlareHover = dynamic(() => import('./reactbits/GlareHover'), { ssr: false });
+
 export default function SectionRenderer({ type, variant = 'A', data, themeColor }) {
   const ComponentType = type.charAt(0).toUpperCase() + type.slice(1);
-  const TargetComponent = components[ComponentType]?.[variant];
+  const Component = components[ComponentType]?.[variant];
 
-  if (!TargetComponent) {
-    return <div className="p-8 text-center text-red-500 bg-red-50">Component ${ComponentType} Variant ${variant} not found</div>;
+  if (!Component) {
+    return <div className="p-8 text-red-500">Section variant not found: {type} - {variant}</div>;
   }
 
-  return <TargetComponent data={data} themeColor={themeColor} />;
+  // Determine wrappers based on data
+  const hasBackground = data.backgroundEffect === 'particles' || data.backgroundEffect === 'aurora';
+  const BackgroundEffect = data.backgroundEffect === 'particles' ? Particles : data.backgroundEffect === 'aurora' ? SoftAurora : null;
+  const hasCursor = data.cursorEffect === 'splash' || data.cursorEffect === 'glare';
+  
+  let content = <Component data={data} themeColor={themeColor} />;
+  
+  if (data.cursorEffect === 'glare') {
+     content = <GlareHover>{content}</GlareHover>;
+  }
+
+  return (
+    <div className={`relative ${hasBackground ? 'overflow-hidden' : ''}`}>
+      {BackgroundEffect && (
+        <div className="absolute inset-0 z-0 pointer-events-none opacity-50">
+          <BackgroundEffect />
+        </div>
+      )}
+      {data.cursorEffect === 'splash' && <div className="absolute inset-0 z-50 pointer-events-none"><SplashCursor /></div>}
+      <div className="relative z-10">
+        {content}
+      </div>
+    </div>
+  );
 }

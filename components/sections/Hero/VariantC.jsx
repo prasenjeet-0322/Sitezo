@@ -1,5 +1,6 @@
 "use client";
 import { motion } from 'framer-motion';
+import AnimatedText from '../../ui/AnimatedText';
 
 export default function HeroVariantC({ data, themeColor }) {
   return (
@@ -12,7 +13,7 @@ export default function HeroVariantC({ data, themeColor }) {
       <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
         <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }} className="space-y-8">
           <h1 className="text-5xl md:text-7xl font-serif font-bold text-white tracking-wide" style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.5)' }}>
-            {data.business_name || 'The Rustic Fork'}
+            <AnimatedText text={data.business_name || 'The Rustic Fork'} effect={data.textEffect} />
           </h1>
           <div className="w-24 h-1 mx-auto" style={{ backgroundColor: themeColor }} />
           <p className="text-2xl text-slate-200 font-light italic">
