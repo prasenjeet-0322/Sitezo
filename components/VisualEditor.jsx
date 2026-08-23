@@ -68,6 +68,18 @@ export default function VisualEditor({ initialData }) {
     setData({ ...data, pages: newPages });
   };
 
+  const setGlobalVariant = (newVariant) => {
+    if (!window.confirm(`Are you sure you want to change all sections across the entire site to Style ${newVariant}?`)) return;
+    const newPages = data.pages.map(page => ({
+      ...page,
+      sections: page.sections.map(section => ({
+        ...section,
+        variant: newVariant
+      }))
+    }));
+    setData({ ...data, pages: newPages });
+  };
+
   const updateSectionData = (field, value) => {
     if (editingSectionIndex === null) return;
     const newPages = [...data.pages];
@@ -309,6 +321,23 @@ export default function VisualEditor({ initialData }) {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Global Template */}
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><LayoutTemplate className="w-4 h-4"/> Global Template</h3>
+                <div className="flex gap-2">
+                  {['A', 'B', 'C'].map(v => (
+                    <button
+                      key={v}
+                      onClick={() => setGlobalVariant(v)}
+                      className={`flex-1 py-2 rounded-lg font-bold text-sm transition-colors bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white border border-slate-700`}
+                    >
+                      Style {v}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-slate-500 mt-2 leading-tight">This will change the design variant for all sections across all pages instantly.</p>
               </div>
 
               {/* Theme Color */}
