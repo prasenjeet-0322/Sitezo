@@ -326,18 +326,23 @@ export default function VisualEditor({ initialData }) {
               {/* Global Template */}
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><LayoutTemplate className="w-4 h-4"/> Global Template</h3>
-                <div className="flex gap-2">
-                  {['A', 'B', 'C'].map(v => (
+                <div className="flex flex-col gap-2">
+                  {[
+                    { id: 'A', name: 'Modern Minimal' },
+                    { id: 'B', name: 'Bold & Vibrant' },
+                    { id: 'C', name: 'Classic Elegance' }
+                  ].map(template => (
                     <button
-                      key={v}
-                      onClick={() => setGlobalVariant(v)}
-                      className={`flex-1 py-2 rounded-lg font-bold text-sm transition-colors bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white border border-slate-700`}
+                      key={template.id}
+                      onClick={() => setGlobalVariant(template.id)}
+                      className="w-full py-3 rounded-lg font-bold text-sm transition-colors bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700 text-left px-4 flex justify-between items-center"
                     >
-                      Style {v}
+                      <span>{template.name}</span>
+                      <span className="text-[10px] text-slate-500 font-normal border border-slate-600 px-2 py-0.5 rounded">Apply</span>
                     </button>
                   ))}
                 </div>
-                <p className="text-[10px] text-slate-500 mt-2 leading-tight">This will change the design variant for all sections across all pages instantly.</p>
+                <p className="text-[10px] text-slate-500 mt-2 leading-tight">Selecting a template will instantly update the design of every section across your entire website.</p>
               </div>
 
               {/* Theme Color */}
@@ -397,13 +402,14 @@ export default function VisualEditor({ initialData }) {
                   </div>
                   <div className="flex gap-6">
                     {data.pages.map((page) => (
-                      <span 
+                      <button 
                         key={page.id} 
-                        className={`text-sm font-medium transition-colors ${currentPageId === page.id ? 'opacity-100' : 'text-slate-500'}`}
+                        onClick={() => setCurrentPageId(page.id)}
+                        className={`text-sm font-medium transition-colors hover:opacity-80 cursor-pointer ${currentPageId === page.id ? 'opacity-100' : 'text-slate-500'}`}
                         style={currentPageId === page.id ? { color: data.theme_color } : {}}
                       >
                         {page.title}
-                      </span>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -422,20 +428,6 @@ export default function VisualEditor({ initialData }) {
                 {/* Editing Overlays */}
                 <div className="absolute top-4 right-4 z-50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2 items-end">
                   
-                  {/* Variant Switcher */}
-                  <div className="bg-white p-1 rounded-lg shadow-xl border border-slate-200 flex gap-1 items-center">
-                    <span className="text-xs font-bold text-slate-400 py-1.5 px-2">Design:</span>
-                    {['A', 'B', 'C'].map(v => (
-                      <button
-                        key={v}
-                        onClick={() => updateVariant(currentPageIndex, sectionIndex, v)}
-                        className={`w-8 h-8 rounded-md font-bold text-sm transition-colors ${section.variant === v ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-                      >
-                        {v}
-                      </button>
-                    ))}
-                  </div>
-
                   {/* Edit Content Button */}
                   <button 
                     onClick={() => setEditingSectionIndex(sectionIndex)}
