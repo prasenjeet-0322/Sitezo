@@ -13,6 +13,7 @@ export default function VisualEditor({ initialData }) {
   const [saving, setSaving] = useState(false);
   const [currentPageId, setCurrentPageId] = useState(data.pages[0]?.id || 'home');
   const [editingSectionIndex, setEditingSectionIndex] = useState(null);
+  const [showAiReasoning, setShowAiReasoning] = useState(true);
 
   // Debounced save
   useEffect(() => {
@@ -450,6 +451,21 @@ export default function VisualEditor({ initialData }) {
             ))}
           </main>
           
+          {data.aiReasoning && showAiReasoning && (
+            <div className="fixed bottom-6 right-6 z-50 max-w-sm bg-white rounded-xl shadow-2xl border border-blue-200 p-5 animate-in slide-in-from-bottom-8 fade-in duration-500">
+              <div className="flex justify-between items-start mb-2">
+                <h4 className="font-bold text-blue-600 flex items-center gap-2">
+                  <span className="text-xl">✨</span> AI Setup Complete
+                </h4>
+                <button onClick={() => setShowAiReasoning(false)} className="text-slate-400 hover:text-slate-600 p-1">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-sm font-medium text-slate-800 mb-2">Based on your description, we've set up your site — feel free to customize anything!</p>
+              <p className="text-xs text-slate-500 italic leading-relaxed">"{data.aiReasoning}"</p>
+            </div>
+          )}
+
           <footer className="bg-slate-900 text-slate-400 py-8 text-center text-sm">
             <p>&copy; {new Date().getFullYear()}. All rights reserved.</p>
           </footer>

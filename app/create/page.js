@@ -21,6 +21,8 @@ export default function CreateSite() {
 
   // Step 1: Business Type
   const [selectedType, setSelectedType] = useState('');
+  const [businessDescription, setBusinessDescription] = useState('');
+  const [isGeneratingAi, setIsGeneratingAi] = useState(false);
 
   // Step 2: Pages & Custom Requirements
   const [selectedPages, setSelectedPages] = useState({
@@ -81,13 +83,49 @@ export default function CreateSite() {
         isUnique = await checkSlugUnique(slug);
       }
 
+      // 1.5. Call AI if description provided
+      let aiRecommendations = null;
+      if (businessDescription.trim()) {
+        setIsGeneratingAi(true);
+        try {
+          const aiRes = await fetch('/api/ai-recommend', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              description: businessDescription,
+              businessType: typeConfig.name,
+              pages: selectedPages
+            })
+          });
+          if (aiRes.ok) {
+            aiRecommendations = await aiRes.json();
+          }
+        } catch (e) {
+          console.error("AI Recommendation failed, falling back to defaults", e);
+        }
+        setIsGeneratingAi(false);
+      }
+
       // 2. Build Modular Data Structure with Placeholder Data
       const pagesArray = [];
       const addPage = (id, title, sections) => {
         pagesArray.push({
           id, title, 
           sections: sections.map(secType => {
-            const { variant, data } = getPlaceholderData(selectedType, secType);
+            const { variant: defaultVariant, data } = getPlaceholderData(selectedType, secType);
+            
+            let variant = defaultVariant;
+            if (aiRecommendations?.recommendedSections?.[secType]) {
+              variant = aiRecommendations.recommendedSections[secType];
+            }
+            
+            if (secType === 'hero' && aiRecommendations?.suggestedTagline) {
+              data.tagline = aiRecommendations.suggestedTagline;
+            }
+            if (secType === 'about' && aiRecommendations?.suggestedAboutText) {
+              data.about_text = aiRecommendations.suggestedAboutText;
+            }
+
             return { type: secType, variant, data };
           })
         });
@@ -130,13 +168,17 @@ export default function CreateSite() {
       const clientData = {
         businessType: selectedType,
         customRequirements: customRequirements,
-        theme_color: typeConfig.themeColor,
+        theme_color: aiRecommendations?.recommendedThemeColor || typeConfig.themeColor,
         slug,
         ownerEmail: user.email,
         created_at: new Date().toISOString(),
         pages: pagesArray,
         published: false
       };
+      
+      if (aiRecommendations?.reasoning) {
+        clientData.aiReasoning = aiRecommendations.reasoning;
+      }
 
       await setDoc(doc(db, 'clients', user.uid), clientData);
       
@@ -194,7 +236,7 @@ export default function CreateSite() {
                 return (
                   <div 
                     key={type.id}
-                    onClick={() => { setSelectedType(type.id); setStep(2); }}
+                    onClick={() => { setSelectedType(type.id); }}
                     className={`p-6 rounded-2xl border-2 cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg ${selectedType === type.id ? 'border-blue-600 bg-blue-50' : 'border-slate-100 hover:border-blue-200'}`}
                   >
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${selectedType === type.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
@@ -206,6 +248,26 @@ export default function CreateSite() {
                 );
               })}
             </div>
+            
+            {selectedType && (
+              <div className="max-w-2xl mx-auto mt-8 p-6 bg-blue-50/50 rounded-2xl border border-blue-100 animate-in fade-in">
+                <label className="block text-sm font-bold text-slate-700 mb-2">Describe your business and the style you want (Optional)</label>
+                <textarea 
+                  placeholder="e.g. I run a small bakery, I want something warm and elegant with pastel colors..." 
+                  value={businessDescription} 
+                  onChange={e => setBusinessDescription(e.target.value)} 
+                  rows={3}
+                  className="w-full rounded-xl border-slate-300 border p-4 text-sm focus:ring-2 focus:ring-blue-600 outline-none resize-none" 
+                />
+                <p className="text-xs text-slate-500 mt-2">If provided, our AI will automatically select the best templates, colors, and generate introductory text for you.</p>
+                
+                <div className="mt-6 flex justify-end">
+                  <button onClick={() => setStep(2)} className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl flex items-center gap-2 hover:bg-blue-700 transition-colors">
+                    Continue <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -287,7 +349,12 @@ export default function CreateSite() {
                   disabled={loading}
                   className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
-                  {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Generate My Site'}
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" /> 
+                      {isGeneratingAi ? 'Setting up your site using AI...' : 'Generating My Site...'}
+                    </>
+                  ) : 'Generate My Site'}
                 </button>
               </div>
             </form>
