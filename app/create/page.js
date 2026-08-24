@@ -20,6 +20,7 @@ export default function CreateSite() {
   const [error, setError] = useState('');
 
   // Step 1: Business Type
+  const [creationMode, setCreationMode] = useState(null); // 'ai' or 'manual'
   const [selectedType, setSelectedType] = useState('');
   const [businessDescription, setBusinessDescription] = useState('');
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
@@ -226,43 +227,69 @@ export default function CreateSite() {
         {step === 1 && (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-slate-900">What kind of business are you building for?</h2>
-              <p className="text-slate-500 mt-2 text-lg">We'll tailor the initial design and content based on your industry.</p>
+              <h2 className="text-3xl font-bold text-slate-900">How do you want to build your site?</h2>
+              <p className="text-slate-500 mt-2 text-lg">Choose between AI magic or manual template selection.</p>
             </div>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {businessTypes.map((type) => {
-                const IconComponent = IconMap[type.icon] || Store;
-                return (
-                  <div 
-                    key={type.id}
-                    onClick={() => { setSelectedType(type.id); }}
-                    className={`p-6 rounded-2xl border-2 cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg ${selectedType === type.id ? 'border-blue-600 bg-blue-50' : 'border-slate-100 hover:border-blue-200'}`}
-                  >
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${selectedType === type.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                      <IconComponent className="w-6 h-6" />
+            <div className="flex justify-center gap-4 mb-8">
+              <button 
+                onClick={() => setCreationMode('ai')}
+                className={`px-6 py-4 rounded-xl font-bold text-sm transition-all flex flex-col items-center justify-center gap-2 w-48 ${creationMode === 'ai' ? 'bg-blue-600 text-white shadow-md border-blue-600' : 'bg-white text-slate-600 border-2 border-slate-200 hover:border-blue-200'}`}
+              >
+                <span className="text-2xl">✨</span>
+                Generate with AI
+              </button>
+              <button 
+                onClick={() => setCreationMode('manual')}
+                className={`px-6 py-4 rounded-xl font-bold text-sm transition-all flex flex-col items-center justify-center gap-2 w-48 ${creationMode === 'manual' ? 'bg-blue-600 text-white shadow-md border-blue-600' : 'bg-white text-slate-600 border-2 border-slate-200 hover:border-blue-200'}`}
+              >
+                <span className="text-2xl">📋</span>
+                Manual Selection
+              </button>
+            </div>
+
+            {creationMode === 'manual' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4">
+                {businessTypes.map((type) => {
+                  const IconComponent = IconMap[type.icon] || Store;
+                  return (
+                    <div 
+                      key={type.id}
+                      onClick={() => { setSelectedType(type.id); setBusinessDescription(''); setStep(2); }}
+                      className={`p-6 rounded-2xl border-2 cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg ${selectedType === type.id ? 'border-blue-600 bg-blue-50' : 'border-slate-100 hover:border-blue-200'}`}
+                    >
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${selectedType === type.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                        <IconComponent className="w-6 h-6" />
+                      </div>
+                      <h3 className="font-bold text-lg text-slate-900">{type.name}</h3>
+                      <p className="text-sm text-slate-500 mt-2">{type.description}</p>
                     </div>
-                    <h3 className="font-bold text-lg text-slate-900">{type.name}</h3>
-                    <p className="text-sm text-slate-500 mt-2">{type.description}</p>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
             
-            {selectedType && (
-              <div className="max-w-2xl mx-auto mt-8 p-6 bg-blue-50/50 rounded-2xl border border-blue-100 animate-in fade-in">
-                <label className="block text-sm font-bold text-slate-700 mb-2">Describe your business and the style you want (Optional)</label>
+            {creationMode === 'ai' && (
+              <div className="max-w-2xl mx-auto p-8 bg-blue-50/50 rounded-2xl border border-blue-100 animate-in fade-in slide-in-from-bottom-4">
+                <label className="block text-lg font-bold text-slate-900 mb-2">Describe your business</label>
                 <textarea 
-                  placeholder="e.g. I run a small bakery, I want something warm and elegant with pastel colors..." 
+                  placeholder="e.g. I run a modern luxury watch store. I want dark, elegant colors and sleek layouts..." 
                   value={businessDescription} 
                   onChange={e => setBusinessDescription(e.target.value)} 
-                  rows={3}
+                  rows={4}
                   className="w-full rounded-xl border-slate-300 border p-4 text-sm focus:ring-2 focus:ring-blue-600 outline-none resize-none" 
                 />
-                <p className="text-xs text-slate-500 mt-2">If provided, our AI will automatically select the best templates, colors, and generate introductory text for you.</p>
+                <p className="text-sm text-slate-500 mt-2">Our AI will automatically select the best templates, colors, and generate introductory text for you.</p>
                 
                 <div className="mt-6 flex justify-end">
-                  <button onClick={() => setStep(2)} className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl flex items-center gap-2 hover:bg-blue-700 transition-colors">
+                  <button 
+                    disabled={!businessDescription.trim()}
+                    onClick={() => {
+                      if (!selectedType) setSelectedType('other');
+                      setStep(2);
+                    }} 
+                    className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl flex items-center gap-2 hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  >
                     Continue <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
