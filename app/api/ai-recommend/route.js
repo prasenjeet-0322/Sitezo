@@ -18,11 +18,10 @@ export async function POST(req) {
     });
 
     const prompt = `
-You are an expert web design assistant. Your job is to select the best website section variants, color theme, and generate introductory text based on a business owner's plain-language description.
+You are an expert web design assistant. Your job is to select the best website section variants, color theme, generate introductory text, and recommend pages based on a business owner's plain-language description.
 
 Business Description: "${description}"
 Selected Business Type: ${businessType}
-Selected Pages: ${JSON.stringify(pages)}
 
 Based on the description, recommend exactly one variant for each of the following section types from the available options below. Do NOT invent new variants.
 
@@ -62,6 +61,13 @@ Available Variants:
 
 Return exactly this JSON structure and nothing else:
 {
+  "recommendedPages": {
+    "about": true,
+    "services": true,
+    "gallery": false,
+    "testimonials": true,
+    "contact": true
+  },
   "recommendedSections": {
     "hero": "A" | "B" | "C",
     "about": "A" | "B" | "C",

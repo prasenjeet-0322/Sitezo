@@ -86,6 +86,7 @@ export default function CreateSite() {
 
       // 1.5. Call AI if description provided
       let aiRecommendations = null;
+      let finalPages = { ...selectedPages };
       if (businessDescription.trim()) {
         setIsGeneratingAi(true);
         try {
@@ -94,12 +95,14 @@ export default function CreateSite() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               description: businessDescription,
-              businessType: typeConfig.name,
-              pages: selectedPages
+              businessType: typeConfig.name
             })
           });
           if (aiRes.ok) {
             aiRecommendations = await aiRes.json();
+            if (aiRecommendations.recommendedPages) {
+              finalPages = { ...finalPages, ...aiRecommendations.recommendedPages, home: true }; // ensure home is always true
+            }
           }
         } catch (e) {
           console.error("AI Recommendation failed, falling back to defaults", e);
@@ -138,12 +141,12 @@ export default function CreateSite() {
       }
       homeSections.push('services', 'testimonials', 'cta');
       
-      if (selectedPages.home) addPage('home', 'Home', homeSections);
-      if (selectedPages.about) addPage('about', 'About Us', ['about']);
-      if (selectedPages.services) addPage('services', 'Services', ['services']);
-      if (selectedPages.gallery) addPage('gallery', 'Gallery', ['gallery']);
-      if (selectedPages.testimonials) addPage('testimonials', 'Testimonials', ['testimonials']);
-      if (selectedPages.contact) addPage('contact', 'Contact', ['contact']);
+      if (finalPages.home) addPage('home', 'Home', homeSections);
+      if (finalPages.about) addPage('about', 'About Us', ['about']);
+      if (finalPages.services) addPage('services', 'Services', ['services']);
+      if (finalPages.gallery) addPage('gallery', 'Gallery', ['gallery']);
+      if (finalPages.testimonials) addPage('testimonials', 'Testimonials', ['testimonials']);
+      if (finalPages.contact) addPage('contact', 'Contact', ['contact']);
 
       // Dynamic custom pages based on requirements
       const req = customRequirements.toLowerCase();
@@ -203,21 +206,6 @@ export default function CreateSite() {
 
       <div className="max-w-4xl mx-auto mb-10">
         <h1 className="text-4xl font-extrabold tracking-tight text-center text-slate-900">Website Builder</h1>
-        
-        {/* Progress Bar */}
-        <div className="mt-8 flex items-center justify-between relative max-w-2xl mx-auto">
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-200 -z-10" />
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-blue-600 -z-10 transition-all duration-300" style={{ width: `${((step - 1) / 2) * 100}%` }} />
-          
-          {['Business Type', 'Pages', 'Launch Demo'].map((label, i) => (
-            <div key={i} className="flex flex-col items-center gap-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${step >= i + 1 ? 'bg-blue-600 text-white shadow-md' : 'bg-white text-slate-400 border-2 border-slate-200'}`}>
-                {step > i + 1 ? <CheckCircle2 className="w-5 h-5" /> : i + 1}
-              </div>
-              <span className={`text-xs font-semibold uppercase tracking-wider ${step >= i + 1 ? 'text-blue-600' : 'text-slate-400'}`}>{label}</span>
-            </div>
-          ))}
-        </div>
       </div>
 
       <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100 p-8">
@@ -286,7 +274,7 @@ export default function CreateSite() {
                     disabled={!businessDescription.trim()}
                     onClick={() => {
                       if (!selectedType) setSelectedType('other');
-                      setStep(2);
+                      setStep(3); // Skip manual page selection for AI mode
                     }} 
                     className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl flex items-center gap-2 hover:bg-blue-700 transition-colors disabled:opacity-50"
                   >
@@ -368,7 +356,7 @@ export default function CreateSite() {
               </div>
 
               <div className="pt-4 flex gap-4">
-                <button type="button" onClick={() => setStep(2)} className="px-4 py-3 text-slate-500 font-bold hover:bg-slate-100 rounded-xl transition-colors">
+                <button type="button" onClick={() => setStep(creationMode === 'ai' ? 1 : 2)} className="px-4 py-3 text-slate-500 font-bold hover:bg-slate-100 rounded-xl transition-colors">
                   Back
                 </button>
                 <button 
