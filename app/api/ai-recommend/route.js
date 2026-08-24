@@ -104,16 +104,16 @@ Return exactly this JSON structure and nothing else:
 
     let result;
     try {
-      const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+      const model = genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
       result = await model.generateContent(prompt);
     } catch (e1) {
-      console.warn("Primary model failed, trying fallback model...", e1.message);
+      console.warn("gemini-flash-latest failed, trying 2.5-flash...", e1.message);
       try {
-        const fallbackModel = genAI.getGenerativeModel({ model: 'gemini-1.5-pro' });
+        const fallbackModel = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
         result = await fallbackModel.generateContent(prompt);
       } catch (e2) {
-        console.warn("Secondary model failed, trying oldest model...", e2.message);
-        const oldestModel = genAI.getGenerativeModel({ model: 'gemini-pro' });
+        console.warn("2.5-flash failed, trying 1.5-flash...", e2.message);
+        const oldestModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
         result = await oldestModel.generateContent(prompt);
       }
     }
