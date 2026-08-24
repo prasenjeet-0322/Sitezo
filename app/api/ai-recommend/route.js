@@ -10,12 +10,6 @@ export async function POST(req) {
     }
 
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-1.5-flash',
-      generationConfig: {
-        responseMimeType: "application/json",
-      }
-    });
 
     const prompt = `
 You are an expert web design assistant and professional copywriter. Your job is to:
@@ -108,7 +102,22 @@ Return exactly this JSON structure and nothing else:
 }
 `;
 
-    const result = await model.generateContent(prompt);
+    let result;
+    try {
+      const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+      result = await model.generateContent(prompt);
+    } catch (e1) {
+      console.warn("Primary model failed, trying fallback model...", e1.message);
+      try {
+        const fallbackModel = genAI.getGenerativeModel({ model: 'gemini-1.5-pro' });
+        result = await fallbackModel.generateContent(prompt);
+      } catch (e2) {
+        console.warn("Secondary model failed, trying oldest model...", e2.message);
+        const oldestModel = genAI.getGenerativeModel({ model: 'gemini-pro' });
+        result = await oldestModel.generateContent(prompt);
+      }
+    }
+    
     const response = await result.response;
     const text = response.text();
     
