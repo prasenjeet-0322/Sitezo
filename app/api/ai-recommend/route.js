@@ -18,10 +18,12 @@ export async function POST(req) {
     });
 
     const prompt = `
-You are an expert web design assistant. Your job is to select the best website section variants, color theme, generate introductory text, and recommend pages based on a business owner's plain-language description.
+You are an expert web design assistant and professional copywriter. Your job is to:
+1. Select the best website section variants and color theme.
+2. Recommend which pages to include based on the user's needs.
+3. Write highly tailored, custom content (business name, taglines, services, testimonials, products) that perfectly matches the user's business description.
 
 Business Description: "${description}"
-Selected Business Type: ${businessType}
 
 Based on the description, recommend exactly one variant for each of the following section types from the available options below. Do NOT invent new variants.
 
@@ -79,9 +81,30 @@ Return exactly this JSON structure and nothing else:
     "cta": "A" | "B" | "C"
   },
   "recommendedThemeColor": "#hexcode",
-  "suggestedTagline": "short tagline text based on their description",
-  "suggestedAboutText": "1-2 sentence about text based on their description",
-  "reasoning": "short explanation of why these choices fit their business"
+  "reasoning": "short explanation of why these choices fit their business",
+  "generatedContent": {
+    "hero": {
+      "business_name": "A catchy business name if not provided",
+      "tagline": "A powerful, relevant tagline"
+    },
+    "about": {
+      "about_text": "2-3 sentences of a compelling about us story"
+    },
+    "services": [
+      { "name": "Service 1", "description": "Short description", "price": "$XX" },
+      { "name": "Service 2", "description": "Short description", "price": "$XX" },
+      { "name": "Service 3", "description": "Short description", "price": "$XX" }
+    ],
+    "testimonials": [
+      { "name": "John D.", "quote": "A realistic, positive review related to the business" },
+      { "name": "Sarah M.", "quote": "Another realistic review" }
+    ],
+    "products": [
+      { "name": "Product 1", "description": "Product details", "price": "$XX" },
+      { "name": "Product 2", "description": "Product details", "price": "$XX" },
+      { "name": "Product 3", "description": "Product details", "price": "$XX" }
+    ]
+  }
 }
 `;
 

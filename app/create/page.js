@@ -123,11 +123,27 @@ export default function CreateSite() {
               variant = aiRecommendations.recommendedSections[secType];
             }
             
-            if (secType === 'hero' && aiRecommendations?.suggestedTagline) {
-              data.tagline = aiRecommendations.suggestedTagline;
-            }
-            if (secType === 'about' && aiRecommendations?.suggestedAboutText) {
-              data.about_text = aiRecommendations.suggestedAboutText;
+            if (aiRecommendations?.generatedContent) {
+              const gc = aiRecommendations.generatedContent;
+              if (secType === 'hero' && gc.hero) {
+                if (gc.hero.business_name) data.business_name = gc.hero.business_name;
+                if (gc.hero.tagline) data.tagline = gc.hero.tagline;
+              }
+              if (secType === 'about' && gc.about?.about_text) {
+                data.about_text = gc.about.about_text;
+              }
+              if (secType === 'services' && gc.services) {
+                data.services = gc.services;
+              }
+              if (secType === 'testimonials' && gc.testimonials) {
+                data.testimonials = gc.testimonials;
+              }
+              if (secType === 'products' && gc.products) {
+                data.products = gc.products.map((p, i) => ({
+                   ...p,
+                   image: data.products?.[i]?.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80'
+                }));
+              }
             }
 
             return { type: secType, variant, data };
