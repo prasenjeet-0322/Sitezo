@@ -414,27 +414,7 @@ export default function VisualEditor({ initialData }) {
                 </div>
               )}
 
-              {/* Iterative AI Edit */}
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><Wand2 className="w-4 h-4"/> Ask AI to Modify</h3>
-                <div className="flex flex-col gap-2 relative">
-                  <textarea 
-                    value={aiPrompt}
-                    onChange={e => setAiPrompt(e.target.value)}
-                    placeholder="E.g. Make the hero section darker, or add a pricing page..."
-                    className="w-full bg-slate-800 border border-slate-700 focus:border-blue-500 outline-none rounded-lg p-3 pr-10 text-sm text-white resize-none transition-colors"
-                    rows={3}
-                  />
-                  <button 
-                    onClick={handleAiModify}
-                    disabled={isModifyingAi || !aiPrompt.trim()}
-                    className="absolute bottom-2 right-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded p-1.5 transition-colors"
-                  >
-                    {isModifyingAi ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
-                  </button>
-                </div>
-                {isModifyingAi && <p className="text-[10px] text-blue-400 mt-2 animate-pulse">AI is rewriting your site, please wait...</p>}
-              </div>
+
             </div>
           )}
         </div>
@@ -526,9 +506,45 @@ export default function VisualEditor({ initialData }) {
             </div>
           )}
 
-          <footer className="bg-slate-900 text-slate-400 py-8 text-center text-sm">
+          <footer className="bg-slate-900 text-slate-400 py-8 text-center text-sm pb-32">
             <p>&copy; {new Date().getFullYear()}. All rights reserved.</p>
           </footer>
+        </div>
+
+        {/* Floating Iterative AI Edit */}
+        <div className="fixed bottom-6 left-[calc(50%+144px)] -translate-x-1/2 z-50 w-full max-w-2xl px-4 animate-in slide-in-from-bottom-8 duration-500">
+          <div className="bg-slate-900/95 backdrop-blur-xl border border-slate-700 shadow-[0_20px_50px_rgba(0,0,0,0.5)] rounded-2xl p-2 flex flex-col">
+            <div className="w-full relative flex items-center">
+              <Wand2 className="w-5 h-5 text-blue-400 absolute left-4 pointer-events-none" />
+              <input 
+                type="text"
+                value={aiPrompt}
+                onChange={e => setAiPrompt(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleAiModify();
+                  }
+                }}
+                placeholder="Ask AI to modify your site..."
+                className="w-full bg-transparent border-0 focus:ring-0 outline-none pl-12 pr-16 py-4 text-white placeholder:text-slate-500 text-base"
+              />
+              <button 
+                onClick={handleAiModify}
+                disabled={isModifyingAi || !aiPrompt.trim()}
+                className="absolute right-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-xl p-2 transition-colors flex items-center justify-center shadow-lg"
+              >
+                {isModifyingAi ? <Loader2 className="w-5 h-5 animate-spin" /> : <Wand2 className="w-5 h-5" />}
+              </button>
+            </div>
+            {isModifyingAi && (
+              <div className="w-full text-center pb-2 pt-1 border-t border-slate-800">
+                <span className="text-xs font-medium text-blue-400 animate-pulse flex items-center justify-center gap-2">
+                  <Loader2 className="w-3 h-3 animate-spin" /> AI is magically updating your site...
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
