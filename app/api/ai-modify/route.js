@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 
 export async function POST(req) {
   try {
-    const { currentData, prompt } = await req.json();
+    const { currentData, prompt, targetSection } = await req.json();
 
     if (!currentData || !prompt) {
       return NextResponse.json({ error: 'currentData and prompt are required' }, { status: 400 });
@@ -19,6 +19,7 @@ export async function POST(req) {
     const systemInstruction = `
 You are an expert web developer and designer assistant. Your job is to modify a JSON website structure based on user instructions.
 The user might ask you to change the theme color, modify text, add new pages, remove pages, or change the visual variant of a section.
+${targetSection ? `\nIMPORTANT TARGETING: The user has explicitly selected the '${targetSection}' section. Please focus your modifications strictly on that section, unless the prompt specifically asks for global changes.` : ''}
 
 Current Site JSON:
 ${JSON.stringify(currentData, null, 2)}

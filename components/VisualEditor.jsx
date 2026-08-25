@@ -16,6 +16,7 @@ export default function VisualEditor({ initialData }) {
   const [showAiReasoning, setShowAiReasoning] = useState(true);
   const [aiPrompt, setAiPrompt] = useState("");
   const [isModifyingAi, setIsModifyingAi] = useState(false);
+  const [aiTargetSection, setAiTargetSection] = useState(null);
 
   // Debounced save
   useEffect(() => {
@@ -71,7 +72,8 @@ export default function VisualEditor({ initialData }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           currentData: { pages: data.pages, theme_color: data.theme_color },
-          prompt: aiPrompt
+          prompt: aiPrompt,
+          targetSection: aiTargetSection
         })
       });
       if (res.ok) {
@@ -463,7 +465,8 @@ export default function VisualEditor({ initialData }) {
             {currentPage?.sections.map((section, sectionIndex) => (
               <div 
                 key={sectionIndex} 
-                className={`group relative border-2 transition-colors ${editingSectionIndex === sectionIndex ? 'border-blue-500 z-30 shadow-2xl' : 'border-transparent hover:border-blue-300'}`}
+                onClick={() => setAiTargetSection(section.type)}
+                className={`group relative border-2 transition-all cursor-pointer ${editingSectionIndex === sectionIndex ? 'border-blue-500 z-30 shadow-2xl' : aiTargetSection === section.type ? 'border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.3)] z-20' : 'border-transparent hover:border-blue-300'}`}
               >
                 
                 {/* Editing Overlays */}
@@ -471,7 +474,7 @@ export default function VisualEditor({ initialData }) {
                   
                   {/* Edit Content Button */}
                   <button 
-                    onClick={() => setEditingSectionIndex(sectionIndex)}
+                    onClick={(e) => { e.stopPropagation(); setEditingSectionIndex(sectionIndex); }}
                     className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-blue-700 flex items-center gap-2"
                   >
                     <Edit3 className="w-4 h-4" /> Edit Content
@@ -514,6 +517,17 @@ export default function VisualEditor({ initialData }) {
         {/* Floating Iterative AI Edit */}
         <div className="fixed bottom-6 left-[calc(50%+144px)] -translate-x-1/2 z-50 w-full max-w-2xl px-4 animate-in slide-in-from-bottom-8 duration-500">
           <div className="bg-slate-900/95 backdrop-blur-xl border border-slate-700 shadow-[0_20px_50px_rgba(0,0,0,0.5)] rounded-2xl p-2 flex flex-col">
+            
+            {aiTargetSection && (
+              <div className="w-full px-3 pt-2 pb-2 border-b border-slate-800 flex items-center gap-2">
+                <span className="text-[10px] uppercase font-bold text-slate-500">Targeting:</span>
+                <div className="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs font-bold px-2 py-0.5 rounded flex items-center gap-1 uppercase tracking-wider">
+                  {aiTargetSection}
+                  <button onClick={() => setAiTargetSection(null)} className="hover:text-white transition-colors ml-1 p-0.5"><X className="w-3 h-3" /></button>
+                </div>
+              </div>
+            )}
+
             <div className="w-full relative flex items-center">
               <Wand2 className="w-5 h-5 text-blue-400 absolute left-4 pointer-events-none" />
               <input 
