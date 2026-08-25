@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { db } from '../lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import SectionRenderer from './SectionRenderer';
-import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle } from 'lucide-react';
+import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function VisualEditor({ initialData }) {
@@ -135,9 +135,12 @@ export default function VisualEditor({ initialData }) {
     return (
       <div className="space-y-6">
         {/* Global Section Effects */}
-        <div className="p-3 bg-slate-800 rounded border border-slate-700 mb-2">
-          <h4 className="text-xs font-bold text-blue-400 uppercase mb-3">✨ Effects & Animations</h4>
-          <div className="space-y-3">
+        <details className="group p-3 bg-slate-800 rounded border border-slate-700 mb-4 [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex justify-between items-center cursor-pointer list-none">
+            <h4 className="text-xs font-bold text-blue-400 uppercase">✨ Effects & Animations</h4>
+            <ChevronDown className="w-4 h-4 text-blue-400 transition-transform duration-300 group-open:rotate-180" />
+          </summary>
+          <div className="space-y-3 mt-4 border-t border-slate-700 pt-3">
             <div>
               <label className="text-[10px] uppercase font-bold text-slate-500">Background Effect</label>
               <select value={sd.backgroundEffect || 'none'} onChange={e => updateSectionData('backgroundEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
@@ -188,7 +191,7 @@ export default function VisualEditor({ initialData }) {
               </div>
             )}
           </div>
-        </div>
+        </details>
 
         {section.type === 'hero' && (
           <>
