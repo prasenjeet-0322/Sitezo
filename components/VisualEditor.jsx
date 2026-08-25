@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { db } from '../lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import SectionRenderer from './SectionRenderer';
-import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown } from 'lucide-react';
+import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function VisualEditor({ initialData }) {
@@ -14,6 +14,8 @@ export default function VisualEditor({ initialData }) {
   const [currentPageId, setCurrentPageId] = useState(data.pages[0]?.id || 'home');
   const [editingSectionIndex, setEditingSectionIndex] = useState(null);
   const [showAiReasoning, setShowAiReasoning] = useState(true);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [isModifyingAi, setIsModifyingAi] = useState(false);
 
   // Debounced save
   useEffect(() => {
@@ -57,6 +59,39 @@ export default function VisualEditor({ initialData }) {
     } catch (err) {
       console.error(err);
       setSaving(false);
+    }
+  };
+
+  const handleAiModify = async () => {
+    if (!aiPrompt.trim() || isModifyingAi) return;
+    setIsModifyingAi(true);
+    try {
+      const res = await fetch('/api/ai-modify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentData: { pages: data.pages, theme_color: data.theme_color },
+          prompt: aiPrompt
+        })
+      });
+      if (res.ok) {
+        const modifiedData = await res.json();
+        // Determine if we need to reset the currentPageId if the current page was removed by AI
+        let nextCurrentPageId = currentPageId;
+        if (!modifiedData.pages.find(p => p.id === currentPageId)) {
+          nextCurrentPageId = modifiedData.pages[0]?.id || 'home';
+        }
+        setData({ ...data, pages: modifiedData.pages, theme_color: modifiedData.theme_color });
+        setCurrentPageId(nextCurrentPageId);
+        setAiPrompt("");
+      } else {
+        alert("AI Modification failed. Please try again.");
+      }
+    } catch (e) {
+      console.error(e);
+      alert("Error reaching AI service.");
+    } finally {
+      setIsModifyingAi(false);
     }
   };
 
@@ -378,6 +413,28 @@ export default function VisualEditor({ initialData }) {
                   <p className="text-xs text-amber-400">Your site contains dummy content. Hover over sections and click 'Edit Content' to add your real details.</p>
                 </div>
               )}
+
+              {/* Iterative AI Edit */}
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><Wand2 className="w-4 h-4"/> Ask AI to Modify</h3>
+                <div className="flex flex-col gap-2 relative">
+                  <textarea 
+                    value={aiPrompt}
+                    onChange={e => setAiPrompt(e.target.value)}
+                    placeholder="E.g. Make the hero section darker, or add a pricing page..."
+                    className="w-full bg-slate-800 border border-slate-700 focus:border-blue-500 outline-none rounded-lg p-3 pr-10 text-sm text-white resize-none transition-colors"
+                    rows={3}
+                  />
+                  <button 
+                    onClick={handleAiModify}
+                    disabled={isModifyingAi || !aiPrompt.trim()}
+                    className="absolute bottom-2 right-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded p-1.5 transition-colors"
+                  >
+                    {isModifyingAi ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
+                  </button>
+                </div>
+                {isModifyingAi && <p className="text-[10px] text-blue-400 mt-2 animate-pulse">AI is rewriting your site, please wait...</p>}
+              </div>
             </div>
           )}
         </div>
