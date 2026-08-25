@@ -65,8 +65,29 @@ export default function SectionRenderer({ type, variant = 'A', data, themeColor 
   
   let content = <Component key={`${variant}-${data.backgroundEffect}-${data.textEffect}-${data.buttonEffect}-${data.imageEffect}-${data.listEffect}`} data={data} themeColor={themeColor} />;
   
+  // Unique ID to scope custom CSS overrides
+  const sectionId = `section-${type}-${Math.random().toString(36).substr(2, 9)}`;
+  
   return (
-    <div className={`relative group/section ${hasBackground ? 'overflow-hidden' : ''}`}>
+    <div id={sectionId} className={`relative group/section ${hasBackground ? 'overflow-hidden' : ''}`}>
+      {data.customColors && (
+        <style dangerouslySetInnerHTML={{ __html: `
+          #${sectionId} > .relative > section {
+            ${data.customColors.background ? `background-color: ${data.customColors.background} !important;` : ''}
+            ${data.customColors.text ? `color: ${data.customColors.text} !important;` : ''}
+          }
+          ${data.customColors.text ? `
+            #${sectionId} h1, #${sectionId} h2, #${sectionId} h3, #${sectionId} p, #${sectionId} span:not([style*="color"]) {
+              color: ${data.customColors.text} !important;
+            }
+          ` : ''}
+          ${data.customColors.cardBackground ? `
+            #${sectionId} [class*="bg-slate-50"], #${sectionId} [class*="bg-white"], #${sectionId} [class*="bg-slate-100"], #${sectionId} [class*="bg-slate-800"], #${sectionId} [class*="bg-slate-900"] {
+              background-color: ${data.customColors.cardBackground} !important;
+            }
+          ` : ''}
+        `}} />
+      )}
       <div className="relative z-10">
         {content}
       </div>

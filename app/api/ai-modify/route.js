@@ -40,8 +40,10 @@ INSTRUCTIONS:
 1. Apply the user's requested changes to the JSON structure.
 2. If they ask to add a new page, add it to the "pages" array with a unique "id" (e.g. "pricing") and an array of "sections". Generate appropriate section data for it.
 3. If they ask to remove a page, remove it from the "pages" array.
-4. Keep the exact same JSON structure, returning the FULL, complete, modified JSON.
-5. Do not include any markdown formatting, only return valid JSON.
+4. If they ask to change the color of a specific section, its text, or its cards, you MUST inject a "customColors" object into that section's data. 
+   Example: "customColors": { "background": "#1e293b", "text": "#ffffff", "cardBackground": "#334155" }. This is the ONLY way to change a section's color.
+5. Keep the exact same JSON structure, returning the FULL, complete, modified JSON.
+6. Do not include any markdown formatting, only return valid JSON.
 
 Return exactly this structure:
 {
