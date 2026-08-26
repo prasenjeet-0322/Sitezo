@@ -23,6 +23,9 @@ Based on the description, recommend EXACTLY which pages to create and which sect
 You MUST only use the following section types: 'hero', 'about', 'services', 'gallery', 'testimonials', 'contact', 'products', 'cta'.
 If the user explicitly asks for a certain number of pages (e.g. "only two pages"), you MUST strictly follow their request.
 
+You also have full permission to automatically generate stunning custom designs for these sections. 
+Feel free to inject beautiful CSS gradients, custom layouts, and interactive effects if it matches the business vibe!
+
 Available Variants for Sections:
 - hero: 
   A (Minimal with side accent, CTA buttons)
@@ -93,12 +96,29 @@ Return exactly this JSON structure and nothing else:
       { "name": "Sarah M.", "quote": "Another realistic review" }
     ],
     "products": [
-      { "name": "Product 1", "description": "Product details", "price": "$XX" },
-      { "name": "Product 2", "description": "Product details", "price": "$XX" },
-      { "name": "Product 3", "description": "Product details", "price": "$XX" }
-    ]
+      { "name": "Product 1", "description": "Product details", "price": "$XX" }
+    ],
+    "hero_design": {
+      "customColors": { "background": "linear-gradient(135deg, #000000, #434343)", "text": "#ffffff", "headingColor": "linear-gradient(to right, #f8cdda, #1d2b64)" },
+      "backgroundEffect": "aurora",
+      "textEffect": "shiny"
+    },
+    "services_design": {
+      "customLayout": { "columns": 4 },
+      "listEffect": "bento",
+      "cardBackground": "#1e293b"
+    }
   }
 }
+
+Note: For any section type "X", you can optionally provide an "X_design" object in generatedContent to style it.
+Allowed Effects:
+- backgroundEffect: 'particles', 'aurora'
+- cursorEffect: 'splash', 'glare'
+- textEffect: 'shiny', 'split'
+- buttonEffect: 'specular'
+- imageEffect: 'orbit' (only for about/gallery)
+- listEffect: 'bento' (only for services/products)
 `;
 
     let result;

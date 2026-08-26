@@ -141,6 +141,18 @@ export default function CreateSite() {
                    image: data.products?.[i]?.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80'
                 }));
               }
+              
+              const design = gc[`${secType}_design`];
+              if (design) {
+                if (design.customColors) data.customColors = design.customColors;
+                if (design.customLayout) data.customLayout = design.customLayout;
+                if (design.backgroundEffect) data.backgroundEffect = design.backgroundEffect;
+                if (design.cursorEffect) data.cursorEffect = design.cursorEffect;
+                if (design.textEffect) data.textEffect = design.textEffect;
+                if (design.buttonEffect) data.buttonEffect = design.buttonEffect;
+                if (design.imageEffect) data.imageEffect = design.imageEffect;
+                if (design.listEffect) data.listEffect = design.listEffect;
+              }
             }
 
             return { type: secType, variant, data };
