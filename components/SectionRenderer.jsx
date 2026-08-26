@@ -73,17 +73,24 @@ export default function SectionRenderer({ type, variant = 'A', data, themeColor 
       {data.customColors && (
         <style dangerouslySetInnerHTML={{ __html: `
           #${sectionId} > .relative > section {
-            ${data.customColors.background ? `background-color: ${data.customColors.background} !important;` : ''}
+            ${data.customColors.background ? `background: ${data.customColors.background} !important;` : ''}
             ${data.customColors.text ? `color: ${data.customColors.text} !important;` : ''}
           }
           ${data.customColors.text ? `
-            #${sectionId} h1, #${sectionId} h2, #${sectionId} h3, #${sectionId} p, #${sectionId} span:not([style*="color"]) {
+            #${sectionId} p, #${sectionId} span:not([style*="color"]), #${sectionId} div:not([class*="bg-"]) {
               color: ${data.customColors.text} !important;
+            }
+          ` : ''}
+          ${data.customColors.headingColor || data.customColors.text ? `
+            #${sectionId} h1, #${sectionId} h2, #${sectionId} h3, #${sectionId} h4 {
+              ${data.customColors.headingColor?.includes('gradient') ? 
+                `background: ${data.customColors.headingColor} !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important;` 
+                : `color: ${data.customColors.headingColor || data.customColors.text} !important;`}
             }
           ` : ''}
           ${data.customColors.cardBackground ? `
             #${sectionId} [class*="bg-slate-50"], #${sectionId} [class*="bg-white"], #${sectionId} [class*="bg-slate-100"], #${sectionId} [class*="bg-slate-800"], #${sectionId} [class*="bg-slate-900"] {
-              background-color: ${data.customColors.cardBackground} !important;
+              background: ${data.customColors.cardBackground} !important;
             }
           ` : ''}
         `}} />

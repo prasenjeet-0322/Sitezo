@@ -40,8 +40,10 @@ INSTRUCTIONS:
 1. Apply the user's requested changes to the JSON structure.
 2. If they ask to add a new page, add it to the "pages" array with a unique "id" (e.g. "pricing") and an array of "sections". Generate appropriate section data for it.
 3. If they ask to remove a page, remove it from the "pages" array.
-4. If they ask to change the color of a specific section, its text, or its cards, you MUST inject a "customColors" object into that section's data. 
-   Example: "customColors": { "background": "#1e293b", "text": "#ffffff", "cardBackground": "#334155" }. This is the ONLY way to change a section's color.
+4. If they ask to change the color of a specific section, its text, headings, or cards, you MUST inject a "customColors" object into that section's data. 
+   Supported keys: "background", "text", "headingColor", "cardBackground".
+   Gradients are FULLY supported for all of these! If they ask for a gradient, provide a standard CSS gradient (e.g. "linear-gradient(to right, #ff7e5f, #feb47b)").
+   Example: "customColors": { "background": "linear-gradient(45deg, #000, #333)", "text": "#ffffff", "headingColor": "linear-gradient(to right, #ff0, #f0f)", "cardBackground": "#334155" }. This is the ONLY way to change a section's color.
 5. Keep the exact same JSON structure, returning the FULL, complete, modified JSON.
 6. Do not include any markdown formatting, only return valid JSON.
 
