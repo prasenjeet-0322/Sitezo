@@ -44,8 +44,10 @@ INSTRUCTIONS:
    Supported keys: "background", "text", "headingColor", "cardBackground".
    Gradients are FULLY supported for all of these! If they ask for a gradient, provide a standard CSS gradient (e.g. "linear-gradient(to right, #ff7e5f, #feb47b)").
    Example: "customColors": { "background": "linear-gradient(45deg, #000, #333)", "text": "#ffffff", "headingColor": "linear-gradient(to right, #ff0, #f0f)", "cardBackground": "#334155" }. This is the ONLY way to change a section's color.
-5. Keep the exact same JSON structure, returning the FULL, complete, modified JSON.
-6. Do not include any markdown formatting, only return valid JSON.
+5. If they ask to change the layout (like making cards smaller or showing 4 cards in a row), you MUST inject a "customLayout" object.
+   Example: "customLayout": { "columns": 4 }. This will dynamically override the grid column count on desktop screens.
+6. Keep the exact same JSON structure, returning the FULL, complete, modified JSON.
+7. Do not include any markdown formatting, only return valid JSON.
 
 Return exactly this structure:
 {

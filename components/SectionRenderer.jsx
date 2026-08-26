@@ -93,6 +93,13 @@ export default function SectionRenderer({ type, variant = 'A', data, themeColor 
               background: ${data.customColors.cardBackground} !important;
             }
           ` : ''}
+          ${data.customLayout?.columns ? `
+            @media (min-width: 768px) {
+              #${sectionId} [class*="grid-cols"] {
+                grid-template-columns: repeat(${data.customLayout.columns}, minmax(0, 1fr)) !important;
+              }
+            }
+          ` : ''}
         `}} />
       )}
       <div className="relative z-10">
