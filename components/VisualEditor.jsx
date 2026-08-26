@@ -310,6 +310,7 @@ export default function VisualEditor({ initialData }) {
           <>
             <div><label className="text-xs font-bold text-slate-500 uppercase">Heading</label><input type="text" value={sd.text || ''} onChange={e => updateSectionData('text', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
             <div><label className="text-xs font-bold text-slate-500 uppercase">Button Text</label><input type="text" value={sd.button_text || ''} onChange={e => updateSectionData('button_text', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
+            <div><label className="text-xs font-bold text-slate-500 uppercase flex items-center gap-2">WhatsApp Number <span className="text-green-400 normal-case text-[10px]">(Redirects button)</span></label><input type="text" placeholder="e.g. 15551234567" value={sd.whatsapp || ''} onChange={e => updateSectionData('whatsapp', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
           </>
         )}
       </div>
