@@ -423,7 +423,7 @@ export default function VisualEditor({ initialData }) {
 
         <div className="p-4 border-t border-slate-800 sticky bottom-0 bg-slate-900 flex gap-3">
           <button 
-            onClick={() => window.open(`/preview/${data.id}`, '_blank')}
+            onClick={() => window.open(`/site/${data.slug}`, '_blank')}
             className="flex-1 bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
           >
             <ExternalLink className="w-4 h-4" /> Preview
