@@ -81,22 +81,23 @@ Return exactly this JSON structure and nothing else:
   "generatedContent": {
     "hero": {
       "business_name": "A catchy business name if not provided",
-      "tagline": "A powerful, relevant tagline"
+      "tagline": "A powerful, relevant tagline",
+      "button_text": "Action oriented button text (e.g., Shop Now, Book Today)",
+      "hero_image": "https://image.pollinations.ai/prompt/describe%20a%20beautiful%20hero%20image%20for%20this%20business%20type?width=1920&height=1080&nologo=true"
     },
     "about": {
       "about_text": "2-3 sentences of a compelling about us story"
     },
     "services": [
       { "name": "Service 1", "description": "Short description", "price": "$XX" },
-      { "name": "Service 2", "description": "Short description", "price": "$XX" },
-      { "name": "Service 3", "description": "Short description", "price": "$XX" }
+      { "name": "Service 2", "description": "Short description", "price": "$XX" }
     ],
     "testimonials": [
-      { "name": "John D.", "quote": "A realistic, positive review related to the business" },
-      { "name": "Sarah M.", "quote": "Another realistic review" }
+      { "name": "John D.", "quote": "A realistic, positive review related to the business" }
     ],
     "products": [
-      { "name": "Product 1", "description": "Product details", "price": "$XX" }
+      { "name": "Product 1", "description": "Product details", "price": "$XX", "image": "https://image.pollinations.ai/prompt/describe%20product%201?width=600&height=600&nologo=true" },
+      { "name": "Product 2", "description": "Product details", "price": "$XX", "image": "https://image.pollinations.ai/prompt/describe%20product%202?width=600&height=600&nologo=true" }
     ],
     "hero_design": {
       "customColors": { "background": "linear-gradient(135deg, #000000, #434343)", "text": "#ffffff", "headingColor": "linear-gradient(to right, #f8cdda, #1d2b64)" },

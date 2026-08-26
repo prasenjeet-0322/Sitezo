@@ -125,6 +125,8 @@ export default function CreateSite() {
               if (secType === 'hero' && gc.hero) {
                 if (gc.hero.business_name) data.business_name = gc.hero.business_name;
                 if (gc.hero.tagline) data.tagline = gc.hero.tagline;
+                if (gc.hero.button_text) data.button_text = gc.hero.button_text;
+                if (gc.hero.hero_image) data.hero_image = gc.hero.hero_image;
               }
               if (secType === 'about' && gc.about?.about_text) {
                 data.about_text = gc.about.about_text;
@@ -136,10 +138,7 @@ export default function CreateSite() {
                 data.testimonials = gc.testimonials;
               }
               if (secType === 'products' && gc.products) {
-                data.products = gc.products.map((p, i) => ({
-                   ...p,
-                   image: data.products?.[i]?.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80'
-                }));
+                data.products = gc.products;
               }
               
               const design = gc[`${secType}_design`];
