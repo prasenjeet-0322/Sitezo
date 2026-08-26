@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { db } from '../lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import SectionRenderer from './SectionRenderer';
-import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2 } from 'lucide-react';
+import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function VisualEditor({ initialData }) {
@@ -421,10 +421,16 @@ export default function VisualEditor({ initialData }) {
           )}
         </div>
 
-        <div className="p-4 border-t border-slate-800 sticky bottom-0 bg-slate-900">
+        <div className="p-4 border-t border-slate-800 sticky bottom-0 bg-slate-900 flex gap-3">
+          <button 
+            onClick={() => window.open(`/preview/${data.id}`, '_blank')}
+            className="flex-1 bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
+          >
+            <ExternalLink className="w-4 h-4" /> Preview
+          </button>
           <button 
             onClick={handlePublish}
-            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2"
+            className="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
           >
             Publish Site
           </button>
