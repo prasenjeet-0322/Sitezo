@@ -9,6 +9,9 @@ import ModernMinimal from "../../../../components/templates/ModernMinimal";
 import BoldVibrant from "../../../../components/templates/BoldVibrant";
 import ElegantClassic from "../../../../components/templates/ElegantClassic";
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export default async function DynamicSitePage({ params }) {
   // Fix for Next.js 15: params is a promise
   const resolvedParams = await params;

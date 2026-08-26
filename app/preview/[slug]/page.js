@@ -3,6 +3,9 @@ import { db } from "../../../lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import VisualEditor from "../../../components/VisualEditor";
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export default async function PreviewPage({ params }) {
   const resolvedParams = await params;
   const slug = resolvedParams.slug;
