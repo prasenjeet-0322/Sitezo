@@ -100,9 +100,6 @@ export default function CreateSite() {
           });
           if (aiRes.ok) {
             aiRecommendations = await aiRes.json();
-            if (aiRecommendations.recommendedPages) {
-              finalPages = { ...finalPages, ...aiRecommendations.recommendedPages, home: true }; // ensure home is always true
-            }
           }
         } catch (e) {
           console.error("AI Recommendation failed, falling back to defaults", e);
@@ -151,23 +148,29 @@ export default function CreateSite() {
         });
       };
 
-      const homeSections = ['hero'];
-      if (customRequirements.toLowerCase().includes('product') || customRequirements.toLowerCase().includes('sell')) {
-        homeSections.push('products');
-      }
-      homeSections.push('services', 'testimonials', 'cta');
-      
-      if (finalPages.home) addPage('home', 'Home', homeSections);
-      if (finalPages.about) addPage('about', 'About Us', ['about']);
-      if (finalPages.services) addPage('services', 'Services', ['services']);
-      if (finalPages.gallery) addPage('gallery', 'Gallery', ['gallery']);
-      if (finalPages.testimonials) addPage('testimonials', 'Testimonials', ['testimonials']);
-      if (finalPages.contact) addPage('contact', 'Contact', ['contact']);
+      if (aiRecommendations?.pagesStructure) {
+        aiRecommendations.pagesStructure.forEach(page => {
+          addPage(page.id, page.title, page.sections || []);
+        });
+      } else {
+        const homeSections = ['hero'];
+        if (customRequirements.toLowerCase().includes('product') || customRequirements.toLowerCase().includes('sell')) {
+          homeSections.push('products');
+        }
+        homeSections.push('services', 'testimonials', 'cta');
+        
+        if (finalPages.home) addPage('home', 'Home', homeSections);
+        if (finalPages.about) addPage('about', 'About Us', ['about']);
+        if (finalPages.services) addPage('services', 'Services', ['services']);
+        if (finalPages.gallery) addPage('gallery', 'Gallery', ['gallery']);
+        if (finalPages.testimonials) addPage('testimonials', 'Testimonials', ['testimonials']);
+        if (finalPages.contact) addPage('contact', 'Contact', ['contact']);
 
-      // Dynamic custom pages based on requirements
-      const req = customRequirements.toLowerCase();
-      if (req.includes('product') || req.includes('sell') || req.includes('shop') || req.includes('store')) {
-        addPage('products', 'Products', ['products']);
+        // Dynamic custom pages based on requirements
+        const req = customRequirements.toLowerCase();
+        if (req.includes('product') || req.includes('sell') || req.includes('shop') || req.includes('store')) {
+          addPage('products', 'Products', ['products']);
+        }
       }
 
       // 3. Create or SignIn Firebase Auth User

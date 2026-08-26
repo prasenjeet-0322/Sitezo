@@ -19,9 +19,11 @@ You are an expert web design assistant and professional copywriter. Your job is 
 
 Business Description: "${description}"
 
-Based on the description, recommend exactly one variant for each of the following section types from the available options below. Do NOT invent new variants.
+Based on the description, recommend EXACTLY which pages to create and which sections should go on each page.
+You MUST only use the following section types: 'hero', 'about', 'services', 'gallery', 'testimonials', 'contact', 'products', 'cta'.
+If the user explicitly asks for a certain number of pages (e.g. "only two pages"), you MUST strictly follow their request.
 
-Available Variants:
+Available Variants for Sections:
 - hero: 
   A (Minimal with side accent, CTA buttons)
   B (Dark modern with grid background)
@@ -57,13 +59,10 @@ Available Variants:
 
 Return exactly this JSON structure and nothing else:
 {
-  "recommendedPages": {
-    "about": true,
-    "services": true,
-    "gallery": false,
-    "testimonials": true,
-    "contact": true
-  },
+  "pagesStructure": [
+    { "id": "home", "title": "Home", "sections": ["hero", "about", "cta"] },
+    { "id": "products", "title": "Shop", "sections": ["products"] }
+  ],
   "recommendedSections": {
     "hero": "A" | "B" | "C",
     "about": "A" | "B" | "C",
