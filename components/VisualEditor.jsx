@@ -179,6 +179,34 @@ export default function VisualEditor({ initialData }) {
   // Form Renderer for active section
   const renderEditForm = () => {
     if (editingSectionIndex === null) return null;
+
+    if (editingSectionIndex === 'footer') {
+      return (
+        <div className="space-y-6">
+          <div>
+            <label className="text-[10px] uppercase font-bold text-slate-500">Footer Style</label>
+            <select value={data.footerVariant || 'A'} onChange={e => setData({...data, footerVariant: e.target.value})} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border border-slate-700">
+              <option value="A">Standard 3-Column</option>
+              <option value="D">Luxury Minimal</option>
+              <option value="E">Modern Dark Bento</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-[10px] uppercase font-bold text-slate-500">Phone</label>
+            <input placeholder="e.g. +1 (555) 123-4567" value={data.global_phone || ''} onChange={e => setData({...data, global_phone: e.target.value})} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" />
+          </div>
+          <div>
+            <label className="text-[10px] uppercase font-bold text-slate-500">Email</label>
+            <input placeholder="e.g. contact@example.com" value={data.global_email || ''} onChange={e => setData({...data, global_email: e.target.value})} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" />
+          </div>
+          <div>
+            <label className="text-[10px] uppercase font-bold text-slate-500">Address</label>
+            <textarea placeholder="e.g. 123 Business Ave" value={data.global_address || ''} onChange={e => setData({...data, global_address: e.target.value})} rows={2} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" />
+          </div>
+        </div>
+      );
+    }
+
     const section = currentPage.sections[editingSectionIndex];
     const sd = section.data || {};
 
@@ -355,7 +383,7 @@ export default function VisualEditor({ initialData }) {
             // CONTENT EDITOR MODE
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-300 mb-6 flex items-center gap-2">
-                <Edit3 className="w-4 h-4"/> Edit {currentPage.sections[editingSectionIndex].type}
+                <Edit3 className="w-4 h-4"/> Edit {editingSectionIndex === 'footer' ? 'Footer' : currentPage.sections[editingSectionIndex].type}
               </h3>
               {renderEditForm()}
             </div>
@@ -411,25 +439,6 @@ export default function VisualEditor({ initialData }) {
                   className="w-full h-10 p-0 rounded cursor-pointer border-0"
                 />
                 <div className="text-center text-xs font-mono mt-1 text-slate-400 uppercase">{data.theme_color || '#3b82f6'}</div>
-              </div>
-
-              {/* Global Business Info */}
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">🏢 Business Info (Footer)</h3>
-                <div className="space-y-3 p-3 bg-slate-800 rounded-lg border border-slate-700">
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500">Phone</label>
-                    <input placeholder="e.g. +1 (555) 123-4567" value={data.global_phone || ''} onChange={e => setData({...data, global_phone: e.target.value})} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border border-slate-700" />
-                  </div>
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500">Email</label>
-                    <input placeholder="e.g. contact@example.com" value={data.global_email || ''} onChange={e => setData({...data, global_email: e.target.value})} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border border-slate-700" />
-                  </div>
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500">Address</label>
-                    <textarea placeholder="e.g. 123 Business Ave" value={data.global_address || ''} onChange={e => setData({...data, global_address: e.target.value})} rows={2} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border border-slate-700" />
-                  </div>
-                </div>
               </div>
 
               {/* Custom Requirements */}
@@ -557,8 +566,25 @@ export default function VisualEditor({ initialData }) {
             </div>
           )}
 
+          {/* Interactive Footer */}
           <div className="pb-32">
-            <SiteFooter data={data} currentSlug={initialData.slug} />
+            <div 
+              onClick={() => setAiTargetSection('footer')}
+              className={`group relative border-2 transition-all cursor-pointer ${editingSectionIndex === 'footer' ? 'border-blue-500 z-30 shadow-2xl' : aiTargetSection === 'footer' ? 'border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.3)] z-20' : 'border-transparent hover:border-blue-300'}`}
+            >
+              <div className="absolute top-4 right-4 z-50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2 items-end">
+                <button 
+                  onClick={(e) => { e.stopPropagation(); setEditingSectionIndex('footer'); }}
+                  className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-blue-700 flex items-center gap-2"
+                >
+                  <Edit3 className="w-4 h-4" /> Edit Content
+                </button>
+              </div>
+
+              <div className={`transition-all ${editingSectionIndex !== null && editingSectionIndex !== 'footer' ? 'opacity-40' : ''}`}>
+                <SiteFooter data={data} currentSlug={initialData.slug} />
+              </div>
+            </div>
           </div>
         </div>
 
