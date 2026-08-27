@@ -32,6 +32,11 @@ export default function SiteFooter({ data, currentSlug = '' }) {
     });
   }
 
+  // Override with global settings if they exist
+  if (data?.global_phone) phone = data.global_phone;
+  if (data?.global_email) email = data.global_email;
+  if (data?.global_address) address = data.global_address;
+
   const themeColor = data?.theme_color || '#3b82f6';
   const variant = data?.footerVariant || 'A';
   

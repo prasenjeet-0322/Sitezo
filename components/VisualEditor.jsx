@@ -164,6 +164,18 @@ export default function VisualEditor({ initialData }) {
     setData({ ...data, pages: newPages });
   };
 
+  const deleteSection = (sectionIndex) => {
+    if (!window.confirm("Are you sure you want to delete this section?")) return;
+    const newPages = [...data.pages];
+    newPages[currentPageIndex].sections.splice(sectionIndex, 1);
+    setData({ ...data, pages: newPages });
+    if (editingSectionIndex === sectionIndex) {
+      setEditingSectionIndex(null);
+    } else if (editingSectionIndex > sectionIndex) {
+      setEditingSectionIndex(editingSectionIndex - 1);
+    }
+  };
+
   // Form Renderer for active section
   const renderEditForm = () => {
     if (editingSectionIndex === null) return null;
@@ -304,6 +316,7 @@ export default function VisualEditor({ initialData }) {
           <>
             <div><label className="text-xs font-bold text-slate-500 uppercase">Phone</label><input type="tel" value={sd.contact_phone || ''} onChange={e => updateSectionData('contact_phone', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
             <div><label className="text-xs font-bold text-slate-500 uppercase">Email</label><input type="email" value={sd.contact_email || ''} onChange={e => updateSectionData('contact_email', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
+            <div><label className="text-xs font-bold text-slate-500 uppercase">Address</label><textarea value={sd.address || ''} onChange={e => updateSectionData('address', e.target.value)} rows={3} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
           </>
         )}
 
@@ -400,6 +413,25 @@ export default function VisualEditor({ initialData }) {
                 <div className="text-center text-xs font-mono mt-1 text-slate-400 uppercase">{data.theme_color || '#3b82f6'}</div>
               </div>
 
+              {/* Global Business Info */}
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">🏢 Business Info (Footer)</h3>
+                <div className="space-y-3 p-3 bg-slate-800 rounded-lg border border-slate-700">
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500">Phone</label>
+                    <input placeholder="e.g. +1 (555) 123-4567" value={data.global_phone || ''} onChange={e => setData({...data, global_phone: e.target.value})} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border border-slate-700" />
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500">Email</label>
+                    <input placeholder="e.g. contact@example.com" value={data.global_email || ''} onChange={e => setData({...data, global_email: e.target.value})} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border border-slate-700" />
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500">Address</label>
+                    <textarea placeholder="e.g. 123 Business Ave" value={data.global_address || ''} onChange={e => setData({...data, global_address: e.target.value})} rows={2} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border border-slate-700" />
+                  </div>
+                </div>
+              </div>
+
               {/* Custom Requirements */}
               {data.customRequirements && (
                 <div>
@@ -486,6 +518,14 @@ export default function VisualEditor({ initialData }) {
                     className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-blue-700 flex items-center gap-2"
                   >
                     <Edit3 className="w-4 h-4" /> Edit Content
+                  </button>
+                  
+                  {/* Delete Section Button */}
+                  <button 
+                    onClick={(e) => { e.stopPropagation(); deleteSection(sectionIndex); }}
+                    className="bg-red-500/90 text-white px-3 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-red-600 flex items-center gap-2 backdrop-blur-md"
+                  >
+                    <Trash2 className="w-4 h-4" /> Delete
                   </button>
                 </div>
 
