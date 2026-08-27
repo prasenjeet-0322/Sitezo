@@ -489,7 +489,7 @@ export default function VisualEditor({ initialData }) {
                 </div>
 
                 {/* Render Section */}
-                <div className={`transition-all ${section.variant ? 'opacity-100' : 'opacity-0'} ${editingSectionIndex !== null && editingSectionIndex !== sectionIndex ? 'opacity-50 grayscale' : ''}`}>
+                <div className={`transition-all ${section.variant ? 'opacity-100' : 'opacity-0'} ${editingSectionIndex !== null && editingSectionIndex !== sectionIndex ? 'opacity-40' : ''}`}>
                   <SectionRenderer 
                     type={section.type}
                     variant={section.variant}
