@@ -6,10 +6,10 @@ export default function ContactVariantC({ data, themeColor }) {
   const email = data.contactEmail || 'hello@example.com';
 
   return (
-    <section id="contact" className="py-24 md:py-32 bg-[#fafafa] relative overflow-hidden text-slate-900 border-t border-slate-200">
+    <section id="contact" className="py-24 md:py-16 bg-[#fafafa] relative overflow-hidden text-slate-900 border-t border-slate-200">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20">
           
           {/* Left: Massive Editorial Text */}
           <motion.div 
@@ -20,7 +20,7 @@ export default function ContactVariantC({ data, themeColor }) {
             className="flex flex-col justify-between"
           >
             <div>
-              <h2 className="text-6xl md:text-8xl lg:text-9xl font-serif font-light tracking-tight leading-[0.9] mb-8">
+              <h2 className="text-4xl md:text-5xl lg:text-4xl font-serif font-light tracking-tight leading-[0.9] mb-8">
                 Let's <br/>
                 <span className="italic" style={{ color: themeColor }}>Talk.</span>
               </h2>
@@ -46,7 +46,7 @@ export default function ContactVariantC({ data, themeColor }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
-            className="bg-white p-10 md:p-16 rounded-[3rem] shadow-sm border border-slate-100 flex flex-col justify-center"
+            className="bg-white p-10 md:p-10 rounded-[3rem] shadow-sm border border-slate-100 flex flex-col justify-center"
           >
             <form className="space-y-12" onSubmit={(e) => e.preventDefault()}>
               <div className="space-y-2">

@@ -8,15 +8,15 @@ export default function ProductsVariantC({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-32 bg-white relative overflow-hidden">
+    <section className="py-24 md:py-16 bg-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div className="text-center mb-32">
+        <div className="text-center mb-16">
           <motion.h2 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-6xl lg:text-7xl font-serif font-light tracking-tight text-slate-900"
+            className="text-4xl md:text-4xl lg:text-5xl font-serif font-light tracking-tight text-slate-900"
           >
             The Collection
           </motion.h2>
@@ -26,7 +26,7 @@ export default function ProductsVariantC({ data, themeColor }) {
           {products.slice(0, 2).map((product, idx) => {
             const isReverse = idx % 2 !== 0;
             return (
-              <div key={idx} className={`flex flex-col ${isReverse ? 'md:flex-row-reverse' : 'md:flex-row'} items-center gap-12 lg:gap-24`}>
+              <div key={idx} className={`flex flex-col ${isReverse ? 'md:flex-row-reverse' : 'md:flex-row'} items-center gap-12 lg:gap-16`}>
                 
                 {/* Image */}
                 <motion.div 

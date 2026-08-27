@@ -10,7 +10,7 @@ export default function ProductsVariantE({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-32 bg-[#0a0a0a] text-white">
+    <section className="py-16 bg-[#0a0a0a] text-white">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="text-center mb-24">
@@ -18,7 +18,7 @@ export default function ProductsVariantE({ data, themeColor }) {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-6xl font-serif italic font-light tracking-wide mb-6"
+            className="text-4xl md:text-4xl font-serif italic font-light tracking-wide mb-6"
           >
             The Collection
           </motion.h2>

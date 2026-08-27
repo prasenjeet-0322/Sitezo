@@ -6,7 +6,7 @@ export default function AboutVariantE({ data, themeColor }) {
   const image = (data.images && data.images[0]) || 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1600&q=80';
 
   return (
-    <section className="bg-slate-950 py-32 overflow-hidden relative">
+    <section className="bg-slate-950 py-16 overflow-hidden relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Top Header */}
@@ -23,7 +23,7 @@ export default function AboutVariantE({ data, themeColor }) {
             >
               The Vision
             </span>
-            <h2 className="text-4xl md:text-6xl lg:text-7xl font-black text-white tracking-tighter leading-[1.05]">
+            <h2 className="text-4xl md:text-4xl lg:text-5xl font-black text-white tracking-tighter leading-[1.05]">
               Redefining the standard of <span className="italic font-light text-slate-400">excellence.</span>
             </h2>
           </motion.div>
@@ -55,7 +55,7 @@ export default function AboutVariantE({ data, themeColor }) {
         </motion.div>
 
         {/* Content Split */}
-        <div className="flex flex-col md:flex-row gap-12 md:gap-24">
+        <div className="flex flex-col md:flex-row gap-12 md:gap-16">
           <div className="w-full md:w-1/3">
             <motion.h3 
               initial={{ opacity: 0, y: 20 }}

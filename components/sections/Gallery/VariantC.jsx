@@ -10,9 +10,9 @@ export default function GalleryVariantC({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-32 bg-[#fafafa] relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-20">
-        <h2 className="text-4xl md:text-6xl font-serif font-light tracking-tight text-slate-900 mb-6">
+    <section className="py-16 bg-[#fafafa] relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-12">
+        <h2 className="text-4xl md:text-4xl font-serif font-light tracking-tight text-slate-900 mb-6">
           Selected Works
         </h2>
         <div className="w-12 h-[2px] mx-auto" style={{ backgroundColor: themeColor }} />

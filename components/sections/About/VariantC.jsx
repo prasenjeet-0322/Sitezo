@@ -8,7 +8,7 @@ export default function AboutVariantC({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-32 bg-[#f4f4f5] text-slate-900 relative">
+    <section className="py-24 md:py-16 bg-[#f4f4f5] text-slate-900 relative">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Editorial Centered Text */}
@@ -27,7 +27,7 @@ export default function AboutVariantC({ data, themeColor }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="text-4xl md:text-5xl lg:text-7xl font-serif font-light tracking-tight mb-12 leading-[1.1]"
+            className="text-4xl md:text-5xl lg:text-5xl font-serif font-light tracking-tight mb-12 leading-[1.1]"
           >
             We are architects of <br/>
             <span className="italic font-normal">meaningful</span> connections.

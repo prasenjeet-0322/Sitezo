@@ -10,7 +10,7 @@ export default function TestimonialsVariantA({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-32 bg-slate-50 relative overflow-hidden text-slate-900">
+    <section className="py-24 md:py-16 bg-slate-50 relative overflow-hidden text-slate-900">
       
       {/* Decorative Background blur */}
       <div 
@@ -20,7 +20,7 @@ export default function TestimonialsVariantA({ data, themeColor }) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
-        <div className="text-center mb-20">
+        <div className="text-center mb-12">
           <motion.h2 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

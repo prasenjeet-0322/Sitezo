@@ -11,7 +11,7 @@ export default function ProductsVariantA({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-32 bg-slate-50 relative overflow-hidden text-slate-900">
+    <section className="py-24 md:py-16 bg-slate-50 relative overflow-hidden text-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8 border-b border-slate-200 pb-8">

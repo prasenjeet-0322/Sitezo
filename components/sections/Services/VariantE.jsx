@@ -18,7 +18,7 @@ export default function ServicesVariantE({ data, themeColor }) {
         
         <div className="mb-16 md:mb-24 flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div className="max-w-2xl">
-            <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-none mb-6">
+            <h2 className="text-5xl md:text-5xl font-black tracking-tighter leading-none mb-6">
               Our <span style={{ color: themeColor }}>Capabilities.</span>
             </h2>
             <p className="text-xl text-slate-400 font-light max-w-lg">
@@ -63,7 +63,7 @@ export default function ServicesVariantE({ data, themeColor }) {
                       transition={{ duration: 0.4, ease: "easeInOut" }}
                       className="overflow-hidden"
                     >
-                      <div className="pb-12 px-4 md:px-8 -mx-4 md:-mx-8 pt-4 flex flex-col md:flex-row md:items-start gap-8 md:gap-24">
+                      <div className="pb-12 px-4 md:px-8 -mx-4 md:-mx-8 pt-4 flex flex-col md:flex-row md:items-start gap-8 md:gap-16">
                         <p className="text-xl text-slate-300 font-light leading-relaxed flex-1">
                           {service.description}
                         </p>

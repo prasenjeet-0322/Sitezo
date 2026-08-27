@@ -8,9 +8,9 @@ export default function AboutVariantA({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-32 bg-white overflow-hidden">
+    <section className="py-24 md:py-16 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
+        <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-16">
           
           {/* Text Content */}
           <div className="w-full lg:w-1/2 order-2 lg:order-1">
@@ -20,7 +20,7 @@ export default function AboutVariantA({ data, themeColor }) {
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.8 }}
             >
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1] mb-8">
+              <h2 className="text-4xl md:text-5xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-[1.1] mb-8">
                 Driven by <span style={{ color: themeColor }}>passion</span>. Defined by results.
               </h2>
               

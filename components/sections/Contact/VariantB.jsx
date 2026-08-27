@@ -6,7 +6,7 @@ export default function ContactVariantB({ data, themeColor }) {
   const phone = data.contactPhone || '+1 (555) 000-0000';
 
   return (
-    <section id="contact" className="py-24 md:py-32 bg-[#050505] relative overflow-hidden">
+    <section id="contact" className="py-24 md:py-16 bg-[#050505] relative overflow-hidden">
       
       {/* Dark Tech Background */}
       <div 
@@ -24,7 +24,7 @@ export default function ContactVariantB({ data, themeColor }) {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-6xl font-black text-white tracking-tighter mb-4"
+            className="text-4xl md:text-4xl font-black text-white tracking-tighter mb-4"
           >
             Initiate Contact
           </motion.h2>
@@ -44,7 +44,7 @@ export default function ContactVariantB({ data, themeColor }) {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="bg-[#0a0a0a] border border-white/10 rounded-[2rem] p-8 md:p-12 shadow-2xl relative"
+          className="bg-[#0a0a0a] border border-white/10 rounded-[2rem] p-8 md:p-8 shadow-2xl relative"
         >
           {/* Subtle animated border top */}
           <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />

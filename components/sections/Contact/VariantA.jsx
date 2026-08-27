@@ -8,13 +8,13 @@ export default function ContactVariantA({ data, themeColor }) {
   const address = data.contactAddress || '123 Innovation Drive, Tech City';
 
   return (
-    <section id="contact" className="py-24 md:py-32 bg-slate-50 relative overflow-hidden">
+    <section id="contact" className="py-24 md:py-16 bg-slate-50 relative overflow-hidden">
       
       <div className="absolute top-0 right-0 w-1/2 h-1/2 bg-white rounded-bl-[100px] shadow-sm -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-16">
           
           {/* Contact Info */}
           <motion.div 
@@ -80,7 +80,7 @@ export default function ContactVariantA({ data, themeColor }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="bg-white p-10 md:p-14 rounded-[2rem] shadow-xl border border-slate-100 relative overflow-hidden group"
+            className="bg-white p-10 md:p-10 rounded-[2rem] shadow-xl border border-slate-100 relative overflow-hidden group"
           >
             {/* Glow */}
             <div className="absolute top-0 right-0 w-64 h-64 blur-[80px] opacity-10 pointer-events-none -z-0" style={{ backgroundColor: themeColor }} />

@@ -69,7 +69,7 @@ export default function ProductsVariantD({ data, themeColor }) {
                 />
               </div>
               
-              <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+              <div className="w-full md:w-1/2 p-8 md:p-8 flex flex-col justify-center">
                 <span 
                   className="text-xs font-bold tracking-[0.2em] uppercase mb-4"
                   style={{ color: themeColor }}

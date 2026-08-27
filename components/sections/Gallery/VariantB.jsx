@@ -22,14 +22,14 @@ export default function GalleryVariantB({ data, themeColor }) {
   const xTransform = useTransform(scrollYProgress, [0, 1], ["0%", "-30%"]);
 
   return (
-    <section ref={containerRef} className="py-32 bg-[#050505] overflow-hidden text-white relative">
+    <section ref={containerRef} className="py-16 bg-[#050505] overflow-hidden text-white relative">
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 relative z-10">
         <motion.h2 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-5xl md:text-7xl font-black tracking-tighter"
+          className="text-5xl md:text-5xl font-black tracking-tighter"
         >
           Visuals.
         </motion.h2>

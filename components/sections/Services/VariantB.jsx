@@ -10,7 +10,7 @@ export default function ServicesVariantB({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-32 bg-[#050505] relative overflow-hidden">
+    <section className="py-24 md:py-16 bg-[#050505] relative overflow-hidden">
       
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] opacity-20 pointer-events-none"
            style={{
@@ -20,14 +20,14 @@ export default function ServicesVariantB({ data, themeColor }) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-8">
           <motion.div 
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="max-w-2xl"
           >
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tighter mb-6">
+            <h2 className="text-4xl md:text-5xl lg:text-4xl font-black text-white tracking-tighter mb-6">
               Engineering <span style={{ color: themeColor }}>Excellence.</span>
             </h2>
             <p className="text-lg text-slate-400 font-light">
@@ -54,7 +54,7 @@ export default function ServicesVariantB({ data, themeColor }) {
 
               <div className="flex items-start justify-between gap-4 mb-16">
                 <div 
-                  className="text-6xl font-black opacity-5 group-hover:opacity-10 transition-opacity duration-500"
+                  className="text-4xl font-black opacity-5 group-hover:opacity-10 transition-opacity duration-500"
                   style={{ color: themeColor }}
                 >
                   0{idx + 1}

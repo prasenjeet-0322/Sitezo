@@ -1,65 +1,55 @@
 "use client";
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import AnimatedText from '../../ui/AnimatedText';
 import dynamic from 'next/dynamic';
-import { ArrowDown } from 'lucide-react';
-import { useRef } from 'react';
 
 const SpecularButton = dynamic(() => import('../../reactbits/SpecularButton'), { ssr: false });
 
 export default function HeroVariantC({ data, themeColor }) {
-  const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"]
-  });
-
-  // Parallax effect for the background image
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-
   return (
-    <section ref={containerRef} className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
+    <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden bg-black py-20 px-4">
       
-      {/* Parallax Background Image */}
-      <motion.div 
-        style={{ y, opacity }}
-        className="absolute inset-0 w-full h-[120%] -top-[10%] z-0"
-      >
+      {/* Background Image with Overlay */}
+      <div className="absolute inset-0 z-0">
         <img 
           src={data.hero_image || 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2000&q=80'} 
           alt={data.business_name || 'Hero Background'}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/90" />
-      </motion.div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+      </div>
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto px-4 text-center flex flex-col items-center justify-center pt-24">
+      <div className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center text-center mt-auto pb-10">
         
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
+        {/* Headline */}
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: "easeOut" }}
-          className="space-y-6"
+          transition={{ duration: 0.8 }}
+          className="text-4xl md:text-5xl lg:text-4xl font-serif text-white tracking-tight mb-6 drop-shadow-xl"
         >
-          <h1 className="text-6xl md:text-8xl lg:text-9xl font-serif text-white tracking-tight italic font-light drop-shadow-2xl">
-            <AnimatedText text={data.business_name || 'The Studio'} effect={data.textEffect} />
-          </h1>
-          
-          <p className="text-xl md:text-3xl text-slate-200 font-light max-w-3xl mx-auto tracking-wide leading-relaxed drop-shadow-lg">
-            {data.tagline || 'Crafting timeless narratives and unforgettable digital experiences.'}
-          </p>
-        </motion.div>
+          <AnimatedText text={data.business_name || 'The Studio'} effect={data.textEffect} />
+        </motion.h1>
+        
+        {/* Subheadline */}
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.1 }}
+          className="text-base md:text-lg text-slate-300 font-light max-w-2xl mx-auto mb-8 drop-shadow-md"
+        >
+          {data.tagline || 'Crafting timeless narratives and unforgettable digital experiences.'}
+        </motion.p>
 
+        {/* CTA */}
         <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.5 }}
-          className="mt-16"
+          transition={{ duration: 0.6, delay: 0.2 }}
         >
           {data.buttonEffect === 'specular' ? (
             <SpecularButton 
-              size="lg"
+              size="md"
               baseColor={themeColor}
               textColor="#ffffff"
               lineColor="#ffffff"
@@ -75,7 +65,7 @@ export default function HeroVariantC({ data, themeColor }) {
           ) : (
             <a 
               href="#contact" 
-              className="inline-block px-12 py-4 border border-white text-white font-semibold text-sm uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-colors duration-500 backdrop-blur-sm"
+              className="inline-block px-8 py-3 bg-white text-black font-semibold text-sm rounded-sm hover:bg-slate-200 transition-colors"
             >
               {data.button_text || 'Discover'}
             </a>
@@ -83,23 +73,6 @@ export default function HeroVariantC({ data, themeColor }) {
         </motion.div>
 
       </div>
-
-      {/* Scroll Down Indicator */}
-      <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 1.5 }}
-        className="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2"
-      >
-        <span className="text-white/50 uppercase tracking-[0.2em] text-[10px] font-bold">Scroll</span>
-        <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <ArrowDown className="w-4 h-4 text-white/50" />
-        </motion.div>
-      </motion.div>
-
     </section>
   );
 }

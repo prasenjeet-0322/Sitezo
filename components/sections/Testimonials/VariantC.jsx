@@ -9,7 +9,7 @@ export default function TestimonialsVariantC({ data, themeColor }) {
   const t = testimonials[0];
 
   return (
-    <section className="py-32 md:py-48 bg-[#f4f4f5] relative overflow-hidden text-slate-900">
+    <section className="py-16 md:py-24 bg-[#f4f4f5] relative overflow-hidden text-slate-900">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         
         <motion.div 
@@ -17,7 +17,7 @@ export default function TestimonialsVariantC({ data, themeColor }) {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 1 }}
-          className="text-8xl md:text-[150px] font-serif leading-none absolute top-12 left-1/2 -translate-x-1/2 opacity-5 pointer-events-none"
+          className="text-5xl md:text-[150px] font-serif leading-none absolute top-12 left-1/2 -translate-x-1/2 opacity-5 pointer-events-none"
         >
           &ldquo;
         </motion.div>
@@ -29,7 +29,7 @@ export default function TestimonialsVariantC({ data, themeColor }) {
           transition={{ duration: 1, delay: 0.2 }}
           className="relative z-10"
         >
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-serif font-light leading-snug tracking-tight mb-16">
+          <h2 className="text-3xl md:text-5xl lg:text-4xl font-serif font-light leading-snug tracking-tight mb-16">
             "{t.quote}"
           </h2>
           

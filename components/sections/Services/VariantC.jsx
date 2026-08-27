@@ -10,7 +10,7 @@ export default function ServicesVariantC({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-32 bg-[#fafafa] relative overflow-hidden text-slate-900">
+    <section className="py-24 md:py-16 bg-[#fafafa] relative overflow-hidden text-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="text-center mb-24">
@@ -18,7 +18,7 @@ export default function ServicesVariantC({ data, themeColor }) {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-6xl font-serif font-light tracking-tight mb-6"
+            className="text-4xl md:text-4xl font-serif font-light tracking-tight mb-6"
           >
             Capabilities
           </motion.h2>

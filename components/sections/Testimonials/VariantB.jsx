@@ -8,7 +8,7 @@ export default function TestimonialsVariantB({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-32 bg-[#050505] relative overflow-hidden">
+    <section className="py-24 md:py-16 bg-[#050505] relative overflow-hidden">
       
       {/* Dark Grid Background */}
       <div 
@@ -30,7 +30,7 @@ export default function TestimonialsVariantB({ data, themeColor }) {
             viewport={{ once: true }}
             className="lg:col-span-5"
           >
-            <h2 className="text-4xl md:text-5xl lg:text-7xl font-black text-white tracking-tighter mb-6 leading-[0.95]">
+            <h2 className="text-4xl md:text-5xl lg:text-5xl font-black text-white tracking-tighter mb-6 leading-[0.95]">
               Proven <br/>
               <span className="opacity-40">Impact.</span>
             </h2>
@@ -48,7 +48,7 @@ export default function TestimonialsVariantB({ data, themeColor }) {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: idx * 0.2 }}
-                className="bg-[#0a0a0a] border border-white/5 p-8 md:p-12 rounded-[2rem] hover:border-white/20 transition-colors duration-500 relative group"
+                className="bg-[#0a0a0a] border border-white/5 p-8 md:p-8 rounded-[2rem] hover:border-white/20 transition-colors duration-500 relative group"
               >
                 {/* Neon Accent Line */}
                 <div 

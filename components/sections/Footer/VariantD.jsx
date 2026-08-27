@@ -8,7 +8,7 @@ export default function FooterVariantD({ businessName, tagline, phone, email, ad
         
         {/* Massive Brand Name */}
         <div className="text-center mb-16">
-          <h2 className="text-5xl md:text-8xl font-black tracking-tighter mb-6" style={{ color: themeColor }}>
+          <h2 className="text-5xl md:text-5xl font-black tracking-tighter mb-6" style={{ color: themeColor }}>
             {businessName}
           </h2>
           <p className="text-xl text-slate-500 font-light max-w-2xl mx-auto italic">

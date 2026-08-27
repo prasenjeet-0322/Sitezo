@@ -9,14 +9,14 @@ export default function ProductsVariantB({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-32 bg-[#050505] relative overflow-hidden">
+    <section className="py-24 md:py-16 bg-[#050505] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-20"
+          className="text-center mb-12"
         >
           <h2 className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-4">
             New Arrivals
