@@ -73,8 +73,14 @@ export default function CreateSite() {
     setError('');
 
     try {
-      const typeConfig = businessTypes.find(b => b.id === selectedType);
-      if (!typeConfig) throw new Error("Please select a business type.");
+      let typeConfig = businessTypes.find(b => b.id === selectedType);
+      if (!typeConfig) {
+        if (creationMode === 'ai') {
+          typeConfig = { name: 'Custom Business', themeColor: '#3b82f6' };
+        } else {
+          throw new Error("Please select a business type.");
+        }
+      }
 
       // 1. Check/Generate Slug
       let slug = generateSlug();
