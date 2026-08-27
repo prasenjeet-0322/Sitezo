@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { db } from '../lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import SectionRenderer from './SectionRenderer';
+import SiteFooter from './SiteFooter';
 import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -516,9 +517,9 @@ export default function VisualEditor({ initialData }) {
             </div>
           )}
 
-          <footer className="bg-slate-900 text-slate-400 py-8 text-center text-sm pb-32">
-            <p>&copy; {new Date().getFullYear()}. All rights reserved.</p>
-          </footer>
+          <div className="pb-32">
+            <SiteFooter data={data} currentSlug={initialData.slug} />
+          </div>
         </div>
 
         {/* Floating Iterative AI Edit */}

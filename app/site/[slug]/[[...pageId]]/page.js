@@ -3,6 +3,7 @@ import { db } from "../../../../lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import Link from "next/link";
 import SectionRenderer from "../../../../components/SectionRenderer";
+import SiteFooter from "../../../../components/SiteFooter";
 
 // Legacy Templates
 import ModernMinimal from "../../../../components/templates/ModernMinimal";
@@ -95,10 +96,8 @@ export default async function DynamicSitePage({ params }) {
           ))}
         </main>
         
-        {/* Simple Footer */}
-        <footer className="bg-slate-900 text-slate-400 py-8 text-center text-sm">
-          <p>&copy; {new Date().getFullYear()} {data.business_name}. All rights reserved.</p>
-        </footer>
+        {/* Dynamic Footer */}
+        <SiteFooter data={data} currentSlug={slug} />
       </div>
     );
 
