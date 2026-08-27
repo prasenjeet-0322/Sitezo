@@ -62,11 +62,15 @@ export default function FooterVariantA({ businessName, tagline, phone, email, ad
               </li>
               <li className="flex items-center gap-3 text-sm text-slate-400">
                 <Phone className="w-5 h-5 flex-shrink-0" style={{ color: themeColor }} />
-                <span>{phone}</span>
+                <a href={`https://wa.me/${phone?.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+                  {phone}
+                </a>
               </li>
               <li className="flex items-center gap-3 text-sm text-slate-400">
                 <Mail className="w-5 h-5 flex-shrink-0" style={{ color: themeColor }} />
-                <span>{email}</span>
+                <a href={`mailto:${email}`} className="hover:text-white transition-colors">
+                  {email}
+                </a>
               </li>
             </ul>
           </div>

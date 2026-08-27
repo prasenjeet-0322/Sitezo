@@ -20,7 +20,7 @@ You are an expert web design assistant and professional copywriter. Your job is 
 Business Description: "${description}"
 
 Based on the description, recommend EXACTLY which pages to create and which sections should go on each page.
-You MUST only use the following section types: 'hero', 'about', 'services', 'gallery', 'testimonials', 'contact', 'products', 'cta'.
+You MUST only use the following section types: 'hero', 'about', 'services', 'gallery', 'testimonials', 'contact', 'products'.
 CRITICAL INSTRUCTION 1: If the user explicitly lists specific sections they want, or explicitly asks to ignore/skip certain sections (e.g. "ignore testimonials and cta"), you MUST strictly adhere to their request. DO NOT include any extra sections they didn't ask for. Map their requested sections to the closest match from the allowed list above (ignore 'Navbar' and 'Footer' as they are built-in). If they ask for "Why Choose Us" or "Features", map it to 'about' or 'services'.
 CRITICAL INSTRUCTION 2: If the user explicitly asks for specific pages (e.g. "only home page and product page"), you MUST ONLY return those exact pages in pagesStructure. DO NOT generate any extra pages (like About or Contact) unless they asked for them or didn't specify.
 
@@ -64,10 +64,6 @@ Available Variants for Sections:
   C (Elegant product display)
   D (Carousel style with prominent add to cart)
   E (High-End Asymmetrical Grid. Editorial fashion-magazine style)
-- cta:
-  A (Simple banner CTA)
-  B (Dark bold CTA)
-  C (Elegant boxed CTA)
 - footer:
   A (Standard 3-column dark layout)
   D (Luxury Minimal Editorial layout)
@@ -76,7 +72,7 @@ Available Variants for Sections:
 Return exactly this JSON structure and nothing else:
 {
   "pagesStructure": [
-    { "id": "home", "title": "Home", "sections": ["hero", "about", "cta"] },
+    { "id": "home", "title": "Home", "sections": ["hero", "about"] },
     { "id": "products", "title": "Shop", "sections": ["products"] }
   ],
   "recommendedSections": {
@@ -87,7 +83,6 @@ Return exactly this JSON structure and nothing else:
     "testimonials": "A" | "B" | "C",
     "contact": "A" | "B" | "C",
     "products": "A" | "B" | "C" | "D" | "E",
-    "cta": "A" | "B" | "C",
     "footer": "A" | "D" | "E"
   },
   "recommendedThemeColor": "#hexcode",
