@@ -34,6 +34,7 @@ Available Variants for Sections:
   C (Full background image with overlay)
   D (Luxury Split Screen. High-end, asymmetrical layout with large typography)
   E (Modern Bento Box. Trendy grid layout with floating cards)
+  F (Esports / Gaming Hub. Deep black, intense neon accents, solid & ghost CTAs, logo strip)
 - about:
   A (Simple text with side image block)
   B (Image grid with text overlay)
@@ -76,7 +77,7 @@ Return exactly this JSON structure and nothing else:
     { "id": "products", "title": "Shop", "sections": ["products"] }
   ],
   "recommendedSections": {
-    "hero": "A" | "B" | "C" | "D" | "E",
+    "hero": "A" | "B" | "C" | "D" | "E" | "F",
     "about": "A" | "B" | "C" | "D" | "E",
     "services": "A" | "B" | "C" | "D" | "E",
     "gallery": "A" | "B" | "C",

@@ -8,6 +8,7 @@ const components = {
     C: dynamic(() => import('./sections/Hero/VariantC')),
     D: dynamic(() => import('./sections/Hero/VariantD')),
     E: dynamic(() => import('./sections/Hero/VariantE')),
+    F: dynamic(() => import('./sections/Hero/VariantF')),
   },
   About: {
     A: dynamic(() => import('./sections/About/VariantA')),
