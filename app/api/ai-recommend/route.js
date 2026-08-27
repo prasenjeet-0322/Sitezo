@@ -21,6 +21,7 @@ Business Description: "${description}"
 
 Based on the description, recommend EXACTLY which pages to create and which sections should go on each page.
 You MUST only use the following section types: 'hero', 'about', 'services', 'gallery', 'testimonials', 'contact', 'products', 'cta'.
+CRITICAL INSTRUCTION: If the user explicitly lists specific sections they want, or explicitly asks to ignore/skip certain sections (e.g. "ignore testimonials and cta"), you MUST strictly adhere to their request. DO NOT include any extra sections they didn't ask for. Map their requested sections to the closest match from the allowed list above (ignore 'Navbar' and 'Footer' as they are built-in). If they ask for "Why Choose Us" or "Features", map it to 'about' or 'services'.
 If the user explicitly asks for a certain number of pages (e.g. "only two pages"), you MUST strictly follow their request.
 
 You also have full permission to automatically generate stunning custom designs for these sections. 
