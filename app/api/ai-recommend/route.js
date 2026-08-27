@@ -32,14 +32,20 @@ Available Variants for Sections:
   A (Minimal with side accent, CTA buttons)
   B (Dark modern with grid background)
   C (Full background image with overlay)
+  D (Luxury Split Screen. High-end, asymmetrical layout with large typography)
+  E (Modern Bento Box. Trendy grid layout with floating cards)
 - about:
   A (Simple text with side image block)
   B (Image grid with text overlay)
   C (Centered elegant text with bottom images)
+  D (Creative Collage. Overlapping images with bold typography overlay)
+  E (Timeline/Story style. Minimalist layout with large breakout image)
 - services:
   A (Cards with icons and borders)
   B (Dark cards with accent lines)
   C (Simple list/bento boxes)
+  D (Floating Glassmorphism Cards. Uses subtle blur and hover scale)
+  E (Minimalist Interactive List. Apple-esque accordion/list style)
 - gallery:
   A (Masonry/grid images with hover)
   B (Horizontal scrolling snap container)
@@ -56,6 +62,8 @@ Available Variants for Sections:
   A (Standard grid with add to cart)
   B (Dark minimalist collection grid)
   C (Elegant product display)
+  D (Carousel style with prominent add to cart)
+  E (High-End Asymmetrical Grid. Editorial fashion-magazine style)
 - cta:
   A (Simple banner CTA)
   B (Dark bold CTA)
@@ -68,13 +76,13 @@ Return exactly this JSON structure and nothing else:
     { "id": "products", "title": "Shop", "sections": ["products"] }
   ],
   "recommendedSections": {
-    "hero": "A" | "B" | "C",
-    "about": "A" | "B" | "C",
-    "services": "A" | "B" | "C",
+    "hero": "A" | "B" | "C" | "D" | "E",
+    "about": "A" | "B" | "C" | "D" | "E",
+    "services": "A" | "B" | "C" | "D" | "E",
     "gallery": "A" | "B" | "C",
     "testimonials": "A" | "B" | "C",
     "contact": "A" | "B" | "C",
-    "products": "A" | "B" | "C",
+    "products": "A" | "B" | "C" | "D" | "E",
     "cta": "A" | "B" | "C"
   },
   "recommendedThemeColor": "#hexcode",

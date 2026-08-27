@@ -6,16 +6,22 @@ const components = {
     A: dynamic(() => import('./sections/Hero/VariantA')),
     B: dynamic(() => import('./sections/Hero/VariantB')),
     C: dynamic(() => import('./sections/Hero/VariantC')),
+    D: dynamic(() => import('./sections/Hero/VariantD')),
+    E: dynamic(() => import('./sections/Hero/VariantE')),
   },
   About: {
     A: dynamic(() => import('./sections/About/VariantA')),
     B: dynamic(() => import('./sections/About/VariantB')),
     C: dynamic(() => import('./sections/About/VariantC')),
+    D: dynamic(() => import('./sections/About/VariantD')),
+    E: dynamic(() => import('./sections/About/VariantE')),
   },
   Services: {
     A: dynamic(() => import('./sections/Services/VariantA')),
     B: dynamic(() => import('./sections/Services/VariantB')),
     C: dynamic(() => import('./sections/Services/VariantC')),
+    D: dynamic(() => import('./sections/Services/VariantD')),
+    E: dynamic(() => import('./sections/Services/VariantE')),
   },
   Gallery: {
     A: dynamic(() => import('./sections/Gallery/VariantA')),
@@ -41,6 +47,8 @@ const components = {
     A: dynamic(() => import('./sections/Products/VariantA')),
     B: dynamic(() => import('./sections/Products/VariantB')),
     C: dynamic(() => import('./sections/Products/VariantC')),
+    D: dynamic(() => import('./sections/Products/VariantD')),
+    E: dynamic(() => import('./sections/Products/VariantE')),
   },
 };
 
