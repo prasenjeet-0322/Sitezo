@@ -68,6 +68,10 @@ Available Variants for Sections:
   A (Simple banner CTA)
   B (Dark bold CTA)
   C (Elegant boxed CTA)
+- footer:
+  A (Standard 3-column dark layout)
+  D (Luxury Minimal Editorial layout)
+  E (Modern Dark Bento layout)
 
 Return exactly this JSON structure and nothing else:
 {
@@ -83,7 +87,8 @@ Return exactly this JSON structure and nothing else:
     "testimonials": "A" | "B" | "C",
     "contact": "A" | "B" | "C",
     "products": "A" | "B" | "C" | "D" | "E",
-    "cta": "A" | "B" | "C"
+    "cta": "A" | "B" | "C",
+    "footer": "A" | "D" | "E"
   },
   "recommendedThemeColor": "#hexcode",
   "reasoning": "short explanation of why these choices fit their business",

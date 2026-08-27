@@ -209,6 +209,7 @@ export default function CreateSite() {
         businessType: selectedType,
         customRequirements: customRequirements,
         theme_color: aiRecommendations?.recommendedThemeColor || typeConfig.themeColor,
+        footerVariant: aiRecommendations?.recommendedSections?.footer || 'A',
         slug,
         ownerEmail: user.email,
         created_at: new Date().toISOString(),
