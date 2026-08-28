@@ -21,53 +21,34 @@ Business Description: "${description}"
 
 Based on the description, recommend EXACTLY which pages to create and which sections should go on each page.
 You MUST only use the following section types: 'hero', 'about', 'services', 'gallery', 'testimonials', 'contact', 'products'.
+
+    - Variant E: Playful, retro, solid borders.
+    - Variant F: Dark, Neon, Gaming Hub.
+    - Variant G: Luxury, High-end E-commerce, Split Layout with Trust Strip (Use for jewelry, luxury goods, premium brands).
+
+    Available variants for 'services':
+    - Variant A: Modern grid with icons
+    - Variant B: Detailed cards with dark accents
+    - Variant C: Minimalist list style
+    - Variant D: Neobrutalist bold grid
+    - Variant E: Playful rounded cards
+    - Variant F: Luxury 50/50 Promo Banners (Use for premium, jewelry, sales highlights)
+
+    Available variants for 'products':
+    - Variant A: Classic e-commerce grid
+    - Variant B: Large image masonry
+    - Variant C: Carousel style focus
+    - Variant D: Neobrutalist bold borders
+    - Variant E: Playful solid shadows
+    - Variant F: Premium Luxury Grid (Wishlist hearts, specific square cart button, use for high-end retail/jewelry)
+
+    Available variants for other sections (about, gallery, testimonials, contact, cta): A, B, C, D, E.
 CRITICAL INSTRUCTION 1: If the user explicitly lists specific sections they want, or explicitly asks to ignore/skip certain sections (e.g. "ignore testimonials and cta"), you MUST strictly adhere to their request. DO NOT include any extra sections they didn't ask for. Map their requested sections to the closest match from the allowed list above (ignore 'Navbar' and 'Footer' as they are built-in). If they ask for "Why Choose Us" or "Features", map it to 'about' or 'services'.
 CRITICAL INSTRUCTION 2: If the user explicitly asks for specific pages (e.g. "only home page and product page"), you MUST ONLY return those exact pages in pagesStructure. DO NOT generate any extra pages (like About or Contact) unless they asked for them or didn't specify.
 
 You also have full permission to automatically generate stunning custom designs for these sections. 
 Feel free to inject beautiful CSS gradients, custom layouts, and interactive effects if it matches the business vibe!
 
-Available Variants for Sections:
-- hero: 
-  A (Minimal with side accent, CTA buttons)
-  B (Dark modern with grid background)
-  C (Full background image with overlay)
-  D (Luxury Split Screen. High-end, asymmetrical layout with large typography)
-  E (Modern Bento Box. Trendy grid layout with floating cards)
-  F (Esports / Gaming Hub. Deep black, intense neon accents, solid & ghost CTAs, logo strip)
-- about:
-  A (Simple text with side image block)
-  B (Image grid with text overlay)
-  C (Centered elegant text with bottom images)
-  D (Creative Collage. Overlapping images with bold typography overlay)
-  E (Timeline/Story style. Minimalist layout with large breakout image)
-- services:
-  A (Cards with icons and borders)
-  B (Dark cards with accent lines)
-  C (Simple list/bento boxes)
-  D (Floating Glassmorphism Cards. Uses subtle blur and hover scale)
-  E (Minimalist Interactive List. Apple-esque accordion/list style)
-- gallery:
-  A (Masonry/grid images with hover)
-  B (Horizontal scrolling snap container)
-  C (Standard responsive columns)
-- testimonials:
-  A (Simple cards with quotes)
-  B (Dark bold quote blocks)
-  C (Minimalist centered quotes)
-- contact:
-  A (Standard split layout form & details)
-  B (Dark mode modern form)
-  C (Centered elegant form block)
-- products:
-  A (Standard grid with add to cart)
-  B (Dark minimalist collection grid)
-  C (Elegant product display)
-  D (Carousel style with prominent add to cart)
-  E (High-End Asymmetrical Grid. Editorial fashion-magazine style)
-- footer:
-  A (Standard 3-column dark layout)
-  D (Luxury Minimal Editorial layout)
   E (Modern Dark Bento layout)
 
 Return exactly this JSON structure and nothing else:
@@ -77,13 +58,13 @@ Return exactly this JSON structure and nothing else:
     { "id": "products", "title": "Shop", "sections": ["products"] }
   ],
   "recommendedSections": {
-    "hero": "A" | "B" | "C" | "D" | "E" | "F",
+    "hero": "A" | "B" | "C" | "D" | "E" | "F" | "G",
     "about": "A" | "B" | "C" | "D" | "E",
-    "services": "A" | "B" | "C" | "D" | "E",
+    "services": "A" | "B" | "C" | "D" | "E" | "F",
     "gallery": "A" | "B" | "C",
     "testimonials": "A" | "B" | "C",
     "contact": "A" | "B" | "C",
-    "products": "A" | "B" | "C" | "D" | "E",
+    "products": "A" | "B" | "C" | "D" | "E" | "F",
     "footer": "A" | "D" | "E"
   },
   "recommendedThemeColor": "#hexcode",

@@ -9,6 +9,7 @@ const components = {
     D: dynamic(() => import('./sections/Hero/VariantD')),
     E: dynamic(() => import('./sections/Hero/VariantE')),
     F: dynamic(() => import('./sections/Hero/VariantF')),
+    G: dynamic(() => import('./sections/Hero/VariantG')),
   },
   About: {
     A: dynamic(() => import('./sections/About/VariantA')),
@@ -23,6 +24,7 @@ const components = {
     C: dynamic(() => import('./sections/Services/VariantC')),
     D: dynamic(() => import('./sections/Services/VariantD')),
     E: dynamic(() => import('./sections/Services/VariantE')),
+    F: dynamic(() => import('./sections/Services/VariantF')),
   },
   Gallery: {
     A: dynamic(() => import('./sections/Gallery/VariantA')),
@@ -50,6 +52,7 @@ const components = {
     C: dynamic(() => import('./sections/Products/VariantC')),
     D: dynamic(() => import('./sections/Products/VariantD')),
     E: dynamic(() => import('./sections/Products/VariantE')),
+    F: dynamic(() => import('./sections/Products/VariantF')),
   },
 };
 
