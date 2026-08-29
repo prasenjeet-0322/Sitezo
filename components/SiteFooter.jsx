@@ -6,6 +6,9 @@ const variants = {
   A: dynamic(() => import('./sections/Footer/VariantA')),
   D: dynamic(() => import('./sections/Footer/VariantD')),
   E: dynamic(() => import('./sections/Footer/VariantE')),
+  F: dynamic(() => import('./sections/Footer/VariantF')),
+  G: dynamic(() => import('./sections/Footer/VariantG')),
+  H: dynamic(() => import('./sections/Footer/VariantH')),
 };
 
 export default function SiteFooter({ data, currentSlug = '' }) {
