@@ -35,6 +35,8 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant D: Neobrutalist bold grid
     - Variant E: Playful rounded cards
     - Variant F: Luxury 50/50 Promo Banners (Use for premium, jewelry, sales highlights)
+    - Variant G: Layered Step Cards (Use for Process, How It Works, Steps with vibrant gradients)
+    - Variant H: Soft Wave Cards (Use for modern tech/startup services with interactive hover)
 
     Available variants for 'products':
     - Variant A: Classic e-commerce grid
@@ -43,8 +45,16 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant D: Neobrutalist bold borders
     - Variant E: Playful solid shadows
     - Variant F: Premium Luxury Grid (Wishlist hearts, specific square cart button, use for high-end retail/jewelry)
+    - Variant G: App-Style E-Commerce Cards (Extremely rounded, mobile-first pill buttons)
+    - Variant H: Streetwear Two-Tone Split Cards (Bold dark/light split, massive price, use for fashion/shoes)
 
-    Available variants for other sections (about, gallery, testimonials, contact, cta): A, B, C, D, E.
+    Available variants for 'testimonials':
+    - Variant A: Simple cards with quotes
+    - Variant B: Dark bold quote blocks
+    - Variant C: Minimalist centered quotes
+    - Variant D: App-Style Profile Stat Cards (Includes rating, earned, rate stats. Use for freelancers, team members, experts)
+
+    Available variants for other sections (about, gallery, contact, cta): A, B, C, D, E.
 CRITICAL INSTRUCTION 1: If the user explicitly lists specific sections they want, or explicitly asks to ignore/skip certain sections (e.g. "ignore testimonials and cta"), you MUST strictly adhere to their request. DO NOT include any extra sections they didn't ask for. Map their requested sections to the closest match from the allowed list above (ignore 'Navbar' and 'Footer' as they are built-in). If they ask for "Why Choose Us" or "Features", map it to 'about' or 'services'.
 CRITICAL INSTRUCTION 2: If the user explicitly asks for specific pages (e.g. "only home page and product page"), you MUST ONLY return those exact pages in pagesStructure. DO NOT generate any extra pages (like About or Contact) unless they asked for them or didn't specify.
 
@@ -62,11 +72,11 @@ Return exactly this JSON structure and nothing else:
   "recommendedSections": {
     "hero": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I",
     "about": "A" | "B" | "C" | "D" | "E",
-    "services": "A" | "B" | "C" | "D" | "E" | "F",
+    "services": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H",
     "gallery": "A" | "B" | "C",
-    "testimonials": "A" | "B" | "C",
+    "testimonials": "A" | "B" | "C" | "D",
     "contact": "A" | "B" | "C",
-    "products": "A" | "B" | "C" | "D" | "E" | "F",
+    "products": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H",
     "footer": "A" | "D" | "E"
   },
   "recommendedThemeColor": "#hexcode",
