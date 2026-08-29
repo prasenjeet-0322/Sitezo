@@ -17,10 +17,10 @@ export default function ProductsVariantF({ data, themeColor }) {
         {/* Section Header */}
         <div className="text-center mb-12">
           <span className="text-xs font-bold tracking-widest uppercase mb-2 block" style={{ color: themeColor }}>
-            Our Bestsellers
+            {data.subheading || 'Our Bestsellers'}
           </span>
           <h2 className="text-3xl md:text-4xl font-serif text-slate-900 mb-6">
-            Most Loved Jewellery
+            {data.heading || 'Featured Collection'}
           </h2>
           <div className="w-12 h-0.5 mx-auto" style={{ backgroundColor: themeColor }} />
         </div>

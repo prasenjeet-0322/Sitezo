@@ -7,10 +7,10 @@ const SpecularButton = dynamic(() => import('../../reactbits/SpecularButton'), {
 
 export default function HeroVariantG({ data, themeColor }) {
   const trustItems = [
-    { icon: <ShieldCheck className="w-5 h-5" />, title: "100% Certified", desc: "Hallmarked Jewellery" },
+    { icon: <ShieldCheck className="w-5 h-5" />, title: "Premium Quality", desc: "100% Certified" },
     { icon: <Truck className="w-5 h-5" />, title: "Free Shipping", desc: "On all orders" },
-    { icon: <RotateCcw className="w-5 h-5" />, title: "Easy Returns", desc: "30-Day Money Back" },
-    { icon: <Gem className="w-5 h-5" />, title: "Lifetime Exchange", desc: "On all products" }
+    { icon: <RotateCcw className="w-5 h-5" />, title: "Easy Returns", desc: "30-Day Guarantee" },
+    { icon: <Gem className="w-5 h-5" />, title: "Luxury Materials", desc: "Crafted to last" }
   ];
 
   return (
@@ -40,7 +40,7 @@ export default function HeroVariantG({ data, themeColor }) {
             
             {/* Tagline */}
             <p className="text-base text-slate-600 font-light leading-relaxed mb-10 max-w-md">
-              {data.tagline || 'Discover exquisite jewellery designs that celebrate every moment of your life.'}
+              {data.tagline || 'Discover exquisite designs that celebrate every moment of your life.'}
             </p>
             
             {/* CTA */}

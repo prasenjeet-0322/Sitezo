@@ -5,8 +5,8 @@ export default function ServicesVariantF({ data, themeColor }) {
   const services = data.services && data.services.length >= 2 
     ? data.services.slice(0, 2) 
     : [
-        { name: 'Ethereal Collection', description: 'Discover our newest arrivals', price: 'Explore Now', bg: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=800&q=80', isDark: false },
-        { name: 'Special Offer: Flat 20% Off', description: 'On all Diamond Jewellery', price: 'Shop Diamond', bg: 'https://images.unsplash.com/photo-1605100804763-247f6612719c?auto=format&fit=crop&w=800&q=80', isDark: true }
+        { name: 'Exclusive Collection', description: 'Discover our newest arrivals', price: 'Explore Now', bg: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=800&q=80', isDark: false },
+        { name: 'Special Offer: Flat 20% Off', description: 'On all Premium Items', price: 'Shop Now', bg: 'https://images.unsplash.com/photo-1605100804763-247f6612719c?auto=format&fit=crop&w=800&q=80', isDark: true }
       ];
 
   return (
