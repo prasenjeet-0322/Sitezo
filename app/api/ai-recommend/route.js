@@ -25,6 +25,8 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant E: Playful, retro, solid borders.
     - Variant F: Dark, Neon, Gaming Hub.
     - Variant G: Luxury, High-end E-commerce, Split Layout with Trust Strip (Use for jewelry, luxury goods, premium brands).
+    - Variant H: Glassmorphism SaaS/Startup, Split Layout with floating stats/reviews (Use for SaaS, Agencies, B2B, Tech Startups).
+    - Variant I: Concentric Orbit, Centered with floating tech icons (Use for integrations, tech partners, platforms, modern apps).
 
     Available variants for 'services':
     - Variant A: Modern grid with icons
@@ -58,7 +60,7 @@ Return exactly this JSON structure and nothing else:
     { "id": "products", "title": "Shop", "sections": ["products"] }
   ],
   "recommendedSections": {
-    "hero": "A" | "B" | "C" | "D" | "E" | "F" | "G",
+    "hero": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I",
     "about": "A" | "B" | "C" | "D" | "E",
     "services": "A" | "B" | "C" | "D" | "E" | "F",
     "gallery": "A" | "B" | "C",
