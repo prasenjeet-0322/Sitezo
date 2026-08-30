@@ -779,7 +779,7 @@ export default function VisualEditor({ initialData }) {
                   <button
                     onClick={() => {
                       setShowPlanModal(false);
-                      handlePublish(plan.id);
+                      handlePublish(plan.id, true);
                     }}
                     className={`w-full py-3.5 px-4 rounded-xl font-bold transition-all shadow-sm ${plan.highlight ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
                   >
