@@ -575,7 +575,7 @@ export default function VisualEditor({ initialData }) {
             <ExternalLink className="w-4 h-4" /> Preview
           </button>
           <button 
-            onClick={handlePublish}
+            onClick={() => handlePublish()}
             className="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
           >
             Publish Site
