@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "../../../../lib/firebase";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, getDocs, updateDoc, increment } from "firebase/firestore";
 import Link from "next/link";
 import SectionRenderer from "../../../../components/SectionRenderer";
 import SiteFooter from "../../../../components/SiteFooter";
@@ -34,6 +34,15 @@ export default async function DynamicSitePage({ params }) {
     
     const doc = querySnapshot.docs[0];
     const data = { id: doc.id, ...doc.data() };
+    
+    // Asynchronously increment page views without blocking the render
+    try {
+      updateDoc(doc.ref, {
+        pageViews: increment(1)
+      }).catch(err => console.error("Failed to increment views (might be blocked by rules):", err));
+    } catch (e) {
+      // ignore
+    }
     
     // BACKWARDS COMPATIBILITY: Legacy Fixed Templates
     if (!data.pages) {

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 
@@ -24,8 +25,8 @@ export default function Navbar() {
           scrolled ? 'bg-white/60 backdrop-blur-md border-slate-200/80 shadow-lg' : 'bg-white/20 backdrop-blur-[2px] border-slate-200/50 shadow-sm'
         }`}>
           {/* Logo */}
-          <Link href="/" className="text-2xl font-black tracking-tighter text-indigo-600 z-10">
-            Sitezo
+          <Link href="/" className="z-10 flex items-center">
+            <Image src="/logo-transparent.png" alt="Sitezo" width={180} height={64} className="h-7 md:h-9 w-auto object-contain origin-left" priority />
           </Link>
 
           {/* Desktop Nav & CTA - Right aligned */}

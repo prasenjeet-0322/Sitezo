@@ -5,13 +5,15 @@ import { db } from '../lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import SectionRenderer from './SectionRenderer';
 import SiteFooter from './SiteFooter';
-import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink } from 'lucide-react';
+import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { plans } from '../lib/plans';
 
 export default function VisualEditor({ initialData }) {
   const router = useRouter();
   const [data, setData] = useState(initialData);
   const [saving, setSaving] = useState(false);
+  const [showPlanModal, setShowPlanModal] = useState(false);
   const [currentPageId, setCurrentPageId] = useState(data.pages[0]?.id || 'home');
   const [editingSectionIndex, setEditingSectionIndex] = useState(null);
   const [showAiReasoning, setShowAiReasoning] = useState(true);
@@ -49,13 +51,111 @@ export default function VisualEditor({ initialData }) {
     return placeholdersExist;
   };
 
-  const handlePublish = async () => {
+  const loadRazorpay = () => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) return resolve(true);
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
+  const handlePublish = async (selectedPlanId = null) => {
     if (hasPlaceholders()) {
       const confirmPublish = window.confirm("Some sections still have example content. Are you sure you want to publish?");
       if (!confirmPublish) return;
     }
-    setSaving(true);
+    
     try {
+      if (data.planStatus !== 'active') {
+        // Show modal if they haven't explicitly selected a plan from it yet
+        if (!selectedPlanId) {
+          setShowPlanModal(true);
+          return;
+        }
+
+        setSaving(true);
+        let planId = selectedPlanId || data.planId || 'monthly';
+        if (planId === 'starter-monthly' || planId === 'basic') planId = 'monthly';
+        
+        const res = await loadRazorpay();
+        if (!res) {
+          alert('Razorpay SDK failed to load. Are you online?');
+          setSaving(false);
+          return;
+        }
+
+        const orderData = await fetch('/api/create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ planId })
+        }).then((t) => t.json());
+
+        if (orderData.error) {
+          alert(orderData.error);
+          setSaving(false);
+          return;
+        }
+
+        const options = {
+          key: orderData.keyId,
+          amount: orderData.amount,
+          currency: 'INR',
+          name: 'Sitezo',
+          description: 'Website Subscription',
+          order_id: orderData.orderId,
+          prefill: {
+            email: data.ownerEmail,
+            contact: data.global_phone || ''
+          },
+          handler: async function (response) {
+            try {
+              const verifyRes = await fetch('/api/verify-payment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                  clientId: data.id,
+                  planId: planId
+                })
+              }).then(t => t.json());
+
+              if (verifyRes.success) {
+                router.push('/dashboard');
+              } else {
+                alert('Payment verification failed.');
+                setSaving(false);
+              }
+            } catch (err) {
+              console.error(err);
+              alert('Payment verification failed.');
+              setSaving(false);
+            }
+          },
+          modal: {
+            ondismiss: function() {
+              setSaving(false);
+            }
+          },
+          theme: {
+            color: data.theme_color || '#3b82f6'
+          }
+        };
+
+        const paymentObject = new window.Razorpay(options);
+        paymentObject.on('payment.failed', function (response) {
+          alert("Payment failed, please try again.");
+          setSaving(false);
+        });
+        paymentObject.open();
+        return;
+      }
+
+      setSaving(true);
       await updateDoc(doc(db, 'clients', data.id), { published: true });
       router.push('/dashboard');
     } catch (err) {
@@ -635,6 +735,59 @@ export default function VisualEditor({ initialData }) {
           </div>
         </div>
       </div>
+      
+      {/* Plan Selection Modal */}
+      {showPlanModal && (
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-sans">
+          <div className="bg-white rounded-3xl w-full max-w-4xl p-6 md:p-10 relative max-h-[90vh] overflow-y-auto">
+            <button onClick={() => setShowPlanModal(false)} className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-900 bg-slate-100 rounded-full transition-colors">
+              <X className="w-5 h-5" />
+            </button>
+            
+            <div className="text-center mb-10">
+              <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Activate Your Site</h2>
+              <p className="text-slate-500 mt-3 text-lg">Choose a plan to publish your website and make it live.</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {plans.map(plan => (
+                <div key={plan.id} className={`border-2 rounded-3xl p-8 relative transition-all ${plan.highlight ? 'border-blue-600 bg-blue-50/30' : 'border-slate-200 hover:border-slate-300'}`}>
+                  {plan.badge && (
+                    <span className="absolute -top-4 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-sm">
+                      {plan.badge}
+                    </span>
+                  )}
+                  <h3 className="text-xl font-bold text-slate-900">{plan.name}</h3>
+                  <div className="mt-4 flex items-baseline gap-1">
+                    <span className="text-4xl font-black text-slate-900">₹{plan.price}</span>
+                    <span className="text-slate-500 font-medium">{plan.period}</span>
+                  </div>
+                  <p className="text-sm text-slate-500 mt-3 mb-8">{plan.desc}</p>
+                  
+                  <ul className="space-y-4 mb-8">
+                    {plan.features.map((f, i) => (
+                      <li key={i} className="flex items-start gap-3 text-sm text-slate-700 font-medium">
+                        <CheckCircle2 className="w-5 h-5 text-blue-600 shrink-0" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <button
+                    onClick={() => {
+                      setShowPlanModal(false);
+                      handlePublish(plan.id);
+                    }}
+                    className={`w-full py-3.5 px-4 rounded-xl font-bold transition-all shadow-sm ${plan.highlight ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+                  >
+                    Publish & Pay ₹{plan.price}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

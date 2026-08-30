@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function Footer() {
   return (
@@ -7,8 +8,8 @@ export default function Footer() {
         
         {/* Brand */}
         <div className="text-center md:text-left">
-          <Link href="/" className="text-2xl font-black tracking-tighter text-indigo-600">
-            Sitezo
+          <Link href="/" className="inline-block">
+            <Image src="/logo-transparent.png" alt="Sitezo" width={180} height={64} className="h-7 md:h-9 w-auto object-contain origin-left" />
           </Link>
           <p className="mt-2 text-slate-500 text-sm">
             Empowering small businesses online, instantly.

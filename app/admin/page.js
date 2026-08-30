@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState, Fragment } from 'react';
+import Image from 'next/image';
 import { db, auth } from '../../lib/firebase';
 import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Loader2, LogOut, Search, ExternalLink, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { plans } from '../../lib/plans';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -83,7 +85,10 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-24">
       {/* Navbar */}
       <nav className="bg-slate-900 text-white px-6 py-4 flex justify-between items-center sticky top-0 z-50">
-        <div className="font-bold text-xl tracking-tight">Sitezo Admin</div>
+        <div className="flex items-center gap-3">
+          <Image src="/logo-transparent.png" alt="Sitezo" width={100} height={32} className="h-7 w-auto object-contain brightness-0 invert" />
+          <span className="font-bold text-xl tracking-tight text-slate-300 border-l border-slate-700 pl-3">Admin</span>
+        </div>
         <button onClick={handleLogout} className="flex items-center gap-2 text-sm text-slate-300 hover:text-white transition-colors">
           <LogOut className="w-4 h-4" /> Logout
         </button>
@@ -167,9 +172,14 @@ export default function AdminDashboard() {
                             </span>
                           </td>
                           <td className="px-6 py-4">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                              Free (Beta)
-                            </span>
+                            <div className="flex flex-col gap-1 items-start">
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${client.planStatus === 'active' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
+                                {plans.find(p => p.id === client.planId)?.name || 'Pending Payment'}
+                              </span>
+                              {client.planStatus === 'active' && client.planExpiryDate && (
+                                <span className="text-[10px] text-slate-500 font-medium">Exp: {new Date(client.planExpiryDate).toLocaleDateString()}</span>
+                              )}
+                            </div>
                           </td>
                           <td className="px-6 py-4 text-right">
                             <div className="flex items-center justify-end gap-3">
@@ -208,6 +218,10 @@ export default function AdminDashboard() {
                                   <div>
                                     <span className="text-xs font-bold text-slate-400 uppercase">Tagline</span>
                                     <div className="text-sm font-medium mt-1">{client.tagline || 'N/A'}</div>
+                                  </div>
+                                  <div>
+                                    <span className="text-xs font-bold text-slate-400 uppercase">Plan Status</span>
+                                    <div className="text-sm font-medium mt-1 capitalize">{client.planStatus || 'Pending'}</div>
                                   </div>
                                   <div>
                                     <span className="text-xs font-bold text-slate-400 uppercase">Custom Requirements</span>

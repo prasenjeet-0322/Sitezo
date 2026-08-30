@@ -2,8 +2,9 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { MousePointerClick, LayoutTemplate, Rocket, CheckCircle2, Layout, Zap, Edit3, Shield } from 'lucide-react';
+import { MousePointerClick, LayoutTemplate, Rocket, CheckCircle2, Layout, Zap, Edit3, Shield, Wand2, Sparkles, MessageSquare, CreditCard } from 'lucide-react';
 import ShapeGrid from '../../components/marketing/ShapeGrid';
+import { plans } from '../../lib/plans';
 
 export default function LandingPage() {
   const fadeInUp = {
@@ -97,26 +98,27 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-semibold text-slate-900 mb-4">How It Works</h2>
-            <p className="text-xl text-slate-600">Three simple steps to launch your digital presence.</p>
+            <p className="text-xl text-slate-600">Four simple steps to launch your digital presence.</p>
           </div>
 
           <motion.div 
             initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerContainer}
-            className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-4 text-center"
           >
             {[
-              { icon: LayoutTemplate, title: "1. Choose a Template", desc: "Select a professional design that fits your business style perfectly." },
-              { icon: Edit3, title: "2. Fill Your Details", desc: "Easily add your services, about text, and contact information." },
-              { icon: Rocket, title: "3. Go Live Instantly", desc: "Click save and your animated, responsive website is immediately live." }
+              { icon: MessageSquare, title: "1. Tell Us Your Requirements", desc: "Create an account and share a few details about your business and goals." },
+              { icon: Wand2, title: "2. Your Website is Ready", desc: "Our AI instantly processes your details and generates a complete, professional website." },
+              { icon: Sparkles, title: "3. Edit with AI", desc: "Need changes? Just ask our AI editor to tweak the site exactly how you want it." },
+              { icon: CreditCard, title: "4. Choose Plan & Publish", desc: "Select a plan that fits your needs and publish your site to the world instantly!" }
             ].map((step, i) => (
-              <motion.div key={i} variants={fadeInUp} className="relative">
-                <div className="w-20 h-20 mx-auto bg-indigo-100 rounded-2xl flex items-center justify-center mb-6 text-indigo-600 transform rotate-3 hover:rotate-6 transition-transform">
-                  <step.icon className="w-10 h-10" />
+              <motion.div key={i} variants={fadeInUp} className="relative px-2">
+                <div className="w-16 h-16 md:w-20 md:h-20 mx-auto bg-indigo-100 rounded-2xl flex items-center justify-center mb-6 text-indigo-600 transform rotate-3 hover:rotate-6 transition-transform">
+                  <step.icon className="w-8 h-8 md:w-10 md:h-10" />
                 </div>
-                <h3 className="text-2xl font-semibold text-slate-900 mb-3">{step.title}</h3>
-                <p className="text-slate-600 leading-relaxed">{step.desc}</p>
+                <h3 className="text-lg md:text-xl font-semibold text-slate-900 mb-3">{step.title}</h3>
+                <p className="text-slate-600 leading-relaxed text-sm">{step.desc}</p>
                 {/* Arrow connecting steps on desktop */}
-                {i !== 2 && <div className="hidden md:block absolute top-10 -right-6 w-12 h-0.5 bg-slate-200" />}
+                {i !== 3 && <div className="hidden lg:block absolute top-10 -right-4 w-8 h-0.5 bg-slate-200" />}
               </motion.div>
             ))}
           </motion.div>
@@ -206,24 +208,35 @@ export default function LandingPage() {
         <h2 className="text-3xl md:text-4xl font-semibold text-slate-900 mb-4">Simple, transparent pricing</h2>
         <p className="text-xl text-slate-600 mb-12">Start for free, upgrade when you need to.</p>
         
-        <div className="inline-flex flex-col items-center p-8 bg-white rounded-3xl shadow-xl border border-slate-100 max-w-md w-full relative">
-          <div className="absolute -top-4 bg-indigo-600 text-white text-xs font-semibold uppercase tracking-wider py-1 px-4 rounded-full">Most Popular</div>
-          <h3 className="text-2xl font-semibold text-slate-900 mb-2">Standard Plan</h3>
-          <div className="flex items-baseline justify-center gap-1 mb-6">
-            <span className="text-5xl font-black text-slate-900">[EDIT: ₹499]</span>
-            <span className="text-slate-500 font-medium">/month</span>
-          </div>
-          <ul className="space-y-4 mb-8 text-left w-full">
-            {['Full template access', 'Unlimited content sections', 'Priority support', 'Free subdomain'].map((item, i) => (
-              <li key={i} className="flex items-center gap-3 text-slate-700">
-                <CheckCircle2 className="w-5 h-5 text-indigo-500 shrink-0" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-          <Link href="/plans" className="w-full py-4 bg-indigo-50 text-indigo-700 font-semibold rounded-xl hover:bg-indigo-100 transition-colors">
-            See Full Pricing
-          </Link>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          {plans.map(plan => (
+            <div key={plan.id} className={`inline-flex flex-col items-center p-8 bg-white rounded-3xl shadow-xl border relative w-full ${plan.highlight ? 'border-indigo-500' : 'border-slate-100'}`}>
+              {plan.badge && (
+                <div className="absolute -top-4 bg-indigo-600 text-white text-xs font-semibold uppercase tracking-wider py-1 px-4 rounded-full">
+                  {plan.badge}
+                </div>
+              )}
+              <h3 className="text-2xl font-semibold text-slate-900 mb-2">{plan.name}</h3>
+              <div className="flex items-baseline justify-center gap-1 mb-2">
+                <span className="text-5xl font-black text-slate-900">₹{plan.price}</span>
+                <span className="text-slate-500 font-medium">/{plan.duration === 'monthly' ? 'month' : plan.durationDays + ' days'}</span>
+              </div>
+              <p className="text-slate-500 text-sm mb-6 h-10">{plan.desc}</p>
+              
+              <ul className="space-y-4 mb-8 text-left w-full">
+                {plan.features.map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-slate-700">
+                    <CheckCircle2 className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              
+              <Link href="/create" className={`w-full py-4 mt-auto font-semibold rounded-xl transition-colors ${plan.highlight ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}`}>
+                Get Started
+              </Link>
+            </div>
+          ))}
         </div>
       </section>
 

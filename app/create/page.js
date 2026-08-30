@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import { db, auth } from '../../lib/firebase';
 import { doc, setDoc, query, collection, where, getDocs } from 'firebase/firestore';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
-import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store } from 'lucide-react';
+import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { businessTypes, getPlaceholderData } from '../../lib/businessTypes';
 
@@ -14,7 +15,18 @@ const IconMap = {
 };
 
 export default function CreateSite() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <CreateSiteContent />
+    </Suspense>
+  );
+}
+
+function CreateSiteContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  let urlPlanId = searchParams.get('plan') || 'monthly';
+  if (urlPlanId === 'starter-monthly' || urlPlanId === 'basic') urlPlanId = 'monthly';
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1);
   const [error, setError] = useState('');
@@ -214,7 +226,9 @@ export default function CreateSite() {
         ownerEmail: user.email,
         created_at: new Date().toISOString(),
         pages: pagesArray,
-        published: false
+        published: false,
+        planId: urlPlanId,
+        planStatus: 'pending'
       };
       
       if (aiRecommendations?.reasoning) {
@@ -234,43 +248,112 @@ export default function CreateSite() {
   };
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-slate-50">
-      <div className="max-w-4xl mx-auto flex justify-end mb-4">
-        <Link href="/login" className="text-sm font-medium text-blue-600 hover:text-blue-500">
-          Already have an account? Log in
+    <div className="min-h-screen pb-12 bg-[#f8f9ff] flex flex-col font-sans relative overflow-hidden">
+      {/* Background decorations matching the mockup */}
+      <div className="absolute top-0 left-0 w-64 h-64 bg-indigo-100 rounded-full mix-blend-multiply filter blur-3xl opacity-50 pointer-events-none -translate-x-1/2 -translate-y-1/2 animate-[pulse_4s_ease-in-out_infinite]"></div>
+      <div className="absolute top-0 right-0 w-96 h-96 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-50 pointer-events-none translate-x-1/3 -translate-y-1/3 animate-[pulse_6s_ease-in-out_infinite_alternate]"></div>
+
+      {/* Header NavBar */}
+      <div className="flex justify-between items-center py-6 px-4 sm:px-8 max-w-6xl mx-auto w-full relative z-10">
+        <Link href="/" className="flex items-center">
+          <Image src="/logo-transparent.png" alt="Sitezo" width={180} height={64} className="h-7 md:h-9 w-auto object-contain origin-left" />
         </Link>
+        <div className="flex items-center gap-4">
+          <button className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors bg-white shadow-sm">
+            <HelpCircle className="w-5 h-5" />
+          </button>
+          <Link href="/login" className="text-sm font-bold text-slate-700 bg-white border border-slate-200 shadow-sm hover:bg-slate-50 hover:text-slate-900 transition-colors px-6 py-2.5 rounded-full flex items-center gap-2">
+            Already have an account? <span className="text-indigo-600">Log in</span>
+          </Link>
+        </div>
       </div>
 
-      <div className="max-w-4xl mx-auto mb-10">
-        <h1 className="text-4xl font-extrabold tracking-tight text-center text-slate-900">Website Builder</h1>
-      </div>
+      <div className="flex-1 flex flex-col items-center justify-center w-full px-4 relative z-10 pt-8">
+        
+        {/* Title Section */}
+        <div className="text-center mb-10 mt-4">
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-4">
+            Sitezo <span className="text-indigo-600">Builder</span>
+          </h1>
+          <p className="text-slate-500 text-base md:text-lg max-w-2xl mx-auto">
+            Create a professional website in minutes. No coding, no hassle—just results.
+          </p>
+        </div>
 
-      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100 p-8">
-        {error && <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-xl text-sm font-medium">{error}</div>}
+        {error && <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-xl text-sm font-medium w-full max-w-4xl text-center shadow-sm">{error}</div>}
 
         {/* STEP 1: BUSINESS TYPE */}
         {step === 1 && (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-slate-900">How do you want to build your site?</h2>
-              <p className="text-slate-500 mt-2 text-lg">Choose between AI magic or manual template selection.</p>
-            </div>
-            
-            <div className="flex justify-center gap-4 mb-8">
-              <button 
-                onClick={() => setCreationMode('ai')}
-                className={`px-6 py-4 rounded-xl font-bold text-sm transition-all flex flex-col items-center justify-center gap-2 w-48 ${creationMode === 'ai' ? 'bg-blue-600 text-white shadow-md border-blue-600' : 'bg-white text-slate-600 border-2 border-slate-200 hover:border-blue-200'}`}
-              >
-                <span className="text-2xl">✨</span>
-                Generate with AI
-              </button>
-              <button 
-                onClick={() => setCreationMode('manual')}
-                className={`px-6 py-4 rounded-xl font-bold text-sm transition-all flex flex-col items-center justify-center gap-2 w-48 ${creationMode === 'manual' ? 'bg-blue-600 text-white shadow-md border-blue-600' : 'bg-white text-slate-600 border-2 border-slate-200 hover:border-blue-200'}`}
-              >
-                <span className="text-2xl">📋</span>
-                Manual Selection
-              </button>
+          <div className="w-full max-w-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="bg-white rounded-[2rem] shadow-xl shadow-indigo-100/50 border border-slate-100 p-6 relative">
+
+              <div className="text-center mb-10 mt-2">
+                <h2 className="text-2xl md:text-3xl font-bold text-slate-900">How do you want to build your site?</h2>
+                <p className="text-slate-500 mt-2">Choose between AI magic or manual template selection.</p>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                {/* AI Option */}
+                <button 
+                  onClick={() => setCreationMode('ai')}
+                  className={`group relative overflow-hidden text-left p-5 rounded-3xl border-2 transition-all hover:-translate-y-1 hover:shadow-xl ${creationMode === 'ai' ? 'border-indigo-600 bg-indigo-50/30 ring-4 ring-indigo-50' : 'border-slate-100 bg-gradient-to-br from-indigo-50/50 to-white hover:border-indigo-200'}`}
+                >
+                  <div className="flex flex-col h-full">
+                    <h3 className="text-lg font-bold text-slate-900 mb-1.5">Generate with AI</h3>
+                    <p className="text-slate-500 text-[13px] leading-relaxed mb-5 pr-2">
+                      Answer a few questions and let AI build your perfect website in seconds.
+                    </p>
+                    
+                    {/* Abstract Graphic representation */}
+                    <div className="relative h-20 w-full bg-white rounded-xl shadow-sm border border-indigo-50/50 overflow-hidden mb-5 group-hover:scale-105 transition-transform duration-500">
+                      <div className="absolute top-3 left-3 flex gap-1">
+                        <div className="w-2 h-2 rounded-full bg-slate-200"></div>
+                        <div className="w-2 h-2 rounded-full bg-slate-200"></div>
+                      </div>
+                      <div className="absolute top-10 left-4 w-32 h-2 bg-slate-100 rounded-full"></div>
+                      <div className="absolute top-16 left-4 w-24 h-2 bg-slate-100 rounded-full"></div>
+                      <div className="absolute bottom-4 right-4 w-12 h-8 bg-indigo-100 rounded flex items-center justify-center">
+                         <div className="w-4 h-0.5 bg-indigo-300 rounded"></div>
+                      </div>
+                      <Wand2 className="absolute bottom-6 left-12 w-12 h-12 text-indigo-500 rotate-12 drop-shadow-md" />
+                      <Sparkles className="absolute top-8 right-12 w-6 h-6 text-indigo-400" />
+                    </div>
+
+                    <div className={`mt-auto w-10 h-10 rounded-full flex items-center justify-center transition-colors ${creationMode === 'ai' ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white'}`}>
+                      <ArrowRight className="w-5 h-5" />
+                    </div>
+                  </div>
+                </button>
+
+                {/* Manual Option */}
+                <button 
+                  onClick={() => setCreationMode('manual')}
+                  className={`group relative overflow-hidden text-left p-5 rounded-3xl border-2 transition-all hover:-translate-y-1 hover:shadow-xl ${creationMode === 'manual' ? 'border-blue-600 bg-blue-50/30 ring-4 ring-blue-50' : 'border-slate-100 bg-gradient-to-br from-blue-50/50 to-white hover:border-blue-200'}`}
+                >
+                  <div className="flex flex-col h-full">
+                    <h3 className="text-lg font-bold text-slate-900 mb-1.5">Manual Selection</h3>
+                    <p className="text-slate-500 text-[13px] leading-relaxed mb-5 pr-2">
+                      Browse beautiful templates and choose the one that fits your vision.
+                    </p>
+                    
+                    {/* Abstract Graphic representation */}
+                    <div className="relative h-20 w-full bg-white rounded-xl shadow-sm border border-blue-50/50 p-2 grid grid-cols-3 gap-2 mb-5 group-hover:scale-105 transition-transform duration-500">
+                      <div className="col-span-2 row-span-2 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <LayoutTemplate className="w-8 h-8 text-blue-300" />
+                      </div>
+                      <div className="col-span-1 row-span-1 bg-slate-100 rounded-lg"></div>
+                      <div className="col-span-1 row-span-1 bg-slate-100 rounded-lg"></div>
+                      <div className="col-span-1 row-span-1 bg-slate-100 rounded-lg"></div>
+                      <div className="col-span-1 row-span-1 bg-slate-100 rounded-lg"></div>
+                      <div className="col-span-1 row-span-1 bg-amber-100 rounded-lg"></div>
+                    </div>
+
+                    <div className={`mt-auto w-10 h-10 rounded-full flex items-center justify-center transition-colors ${creationMode === 'manual' ? 'bg-blue-600 text-white' : 'bg-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white'}`}>
+                      <ArrowRight className="w-5 h-5" />
+                    </div>
+                  </div>
+                </button>
+              </div>
             </div>
 
             {creationMode === 'manual' && (
@@ -414,6 +497,7 @@ export default function CreateSite() {
         )}
 
       </div>
+
     </div>
   );
 }

@@ -4,40 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, ChevronDown, MessageCircle } from 'lucide-react';
+import { plans } from '../../../lib/plans';
 
 export default function PlansPage() {
   const [openFaq, setOpenFaq] = useState(null);
 
-  const plans = [
-    {
-      id: "basic",
-      name: "Basic Plan",
-      price: "₹299",
-      period: "/month",
-      desc: "Perfect for getting started",
-      features: ["1 Template", "Up to 2 pages of content", "Basic support", "Free subdomain"],
-      highlight: false
-    },
-    {
-      id: "standard",
-      name: "Standard Plan",
-      price: "₹499",
-      period: "/month",
-      desc: "Everything you need to grow",
-      features: ["Full template access", "Unlimited content sections", "Priority support", "Free subdomain", "Custom colors & branding"],
-      highlight: true
-    },
-    {
-      id: "6month",
-      name: "6-Month Plan",
-      price: "₹1499",
-      period: "/6 months",
-      desc: "Best value for committed businesses",
-      features: ["All Standard features", "Discounted rate", "Premium support", "Future feature updates"],
-      highlight: false,
-      badge: "Save 50%"
-    }
-  ];
+
 
   const faqs = [
     { q: "Can I cancel anytime?", a: "Yes, you can cancel your subscription at any time from your dashboard. Your site will remain active until the end of your billing cycle." },
@@ -61,8 +33,8 @@ export default function PlansPage() {
       </section>
 
       {/* 2. PRICING CARDS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-32">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-32">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           {plans.map((plan) => (
             <div 
               key={plan.id}
@@ -87,7 +59,7 @@ export default function PlansPage() {
               <p className="text-slate-500 mb-6">{plan.desc}</p>
               
               <div className="flex items-baseline gap-1 mb-8">
-                <span className="text-4xl font-black text-slate-900">[EDIT: {plan.price}]</span>
+                <span className="text-4xl font-black text-slate-900">₹{plan.price}</span>
                 <span className="text-slate-500 font-medium">{plan.period}</span>
               </div>
               
