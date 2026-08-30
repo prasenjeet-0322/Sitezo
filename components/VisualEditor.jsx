@@ -14,6 +14,8 @@ export default function VisualEditor({ initialData }) {
   const [data, setData] = useState(initialData);
   const [saving, setSaving] = useState(false);
   const [showPlanModal, setShowPlanModal] = useState(false);
+  const [showWarningModal, setShowWarningModal] = useState(false);
+  const [pendingPlanId, setPendingPlanId] = useState(null);
   const [currentPageId, setCurrentPageId] = useState(data.pages[0]?.id || 'home');
   const [editingSectionIndex, setEditingSectionIndex] = useState(null);
   const [showAiReasoning, setShowAiReasoning] = useState(true);
@@ -62,10 +64,11 @@ export default function VisualEditor({ initialData }) {
     });
   };
 
-  const handlePublish = async (selectedPlanId = null) => {
-    if (hasPlaceholders()) {
-      const confirmPublish = window.confirm("Some sections still have example content. Are you sure you want to publish?");
-      if (!confirmPublish) return;
+  const handlePublish = async (selectedPlanId = null, skipCheck = false) => {
+    if (!skipCheck && hasPlaceholders()) {
+      setPendingPlanId(selectedPlanId);
+      setShowWarningModal(true);
+      return;
     }
     
     try {
@@ -784,6 +787,40 @@ export default function VisualEditor({ initialData }) {
                   </button>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Warning Modal */}
+      {showWarningModal && (
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[60] flex items-center justify-center p-4 font-sans">
+          <div className="bg-white rounded-3xl w-full max-w-md p-6 sm:p-8 shadow-2xl relative">
+            <div className="flex justify-center mb-6">
+              <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center">
+                <AlertCircle className="w-8 h-8 text-amber-500" />
+              </div>
+            </div>
+            <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">Wait a second!</h2>
+            <p className="text-slate-500 text-center mb-8">
+              Some sections on your website still contain example placeholder content. Are you sure you want to publish?
+            </p>
+            <div className="flex gap-3">
+              <button 
+                onClick={() => setShowWarningModal(false)}
+                className="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-colors"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={() => {
+                  setShowWarningModal(false);
+                  handlePublish(pendingPlanId, true);
+                }}
+                className="flex-1 px-4 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold transition-colors"
+              >
+                Publish Anyway
+              </button>
             </div>
           </div>
         </div>
