@@ -588,7 +588,7 @@ export default function VisualEditor({ initialData }) {
         <div className="min-h-full font-sans" style={{ '--theme-color': data.theme_color || '#3b82f6' }}>
           
           {/* Mock Navbar inside preview */}
-          {data.pages.length > 1 && (
+          {(!currentPage?.sections?.some(s => s.type === 'Navbar')) && data.pages.length > 1 && (
             <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
               <div className="max-w-7xl mx-auto px-4">
                 <div className="flex justify-between items-center h-16">
@@ -670,6 +670,7 @@ export default function VisualEditor({ initialData }) {
           )}
 
           {/* Interactive Footer */}
+          {!currentPage?.sections?.some(s => s.type === 'Footer') && (
           <div className="pb-32">
             <div 
               onClick={() => setAiTargetSection('footer')}
@@ -689,6 +690,7 @@ export default function VisualEditor({ initialData }) {
               </div>
             </div>
           </div>
+          )}
         </div>
 
         {/* Floating Iterative AI Edit */}

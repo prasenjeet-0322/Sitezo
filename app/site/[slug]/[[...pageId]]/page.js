@@ -64,11 +64,14 @@ export default async function DynamicSitePage({ params }) {
       return <div className="p-8 text-red-500">Error: Page not found in pages array for id: {currentPageId}</div>;
     }
 
+    const hasCustomNavbar = currentPage.sections.some(s => s.type === 'Navbar');
+    const hasCustomFooter = currentPage.sections.some(s => s.type === 'Footer');
+
     return (
       <div className="min-h-screen flex flex-col font-sans" style={{ '--theme-color': data.theme_color || '#3b82f6' }}>
         
         {/* Modular Site Navigation */}
-        {data.pages.length > 1 && (
+        {!hasCustomNavbar && data.pages.length > 1 && (
           <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex justify-between items-center h-16">
@@ -106,7 +109,7 @@ export default async function DynamicSitePage({ params }) {
         </main>
         
         {/* Dynamic Footer */}
-        <SiteFooter data={data} currentSlug={slug} />
+        {!hasCustomFooter && <SiteFooter data={data} currentSlug={slug} />}
       </div>
     );
 

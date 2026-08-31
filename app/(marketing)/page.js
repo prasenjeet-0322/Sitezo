@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { MousePointerClick, LayoutTemplate, Rocket, CheckCircle2, Layout, Zap, Edit3, Shield, Wand2, Sparkles, MessageSquare, CreditCard } from 'lucide-react';
 import ShapeGrid from '../../components/marketing/ShapeGrid';
 import { plans } from '../../lib/plans';
+import { businessTypes } from '../../lib/businessTypes';
+import SectionRenderer from '../../components/SectionRenderer';
 
 export default function LandingPage() {
   const fadeInUp = {
@@ -63,32 +65,35 @@ export default function LandingPage() {
           <div className="absolute inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
           <div className="absolute inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
           
-          <div className="animate-marquee flex gap-6 px-4 py-4">
-            {[
-              { name: 'Modern Business', color: 'from-blue-500 to-cyan-400' },
-              { name: 'Elegant Salon', color: 'from-rose-500 to-orange-400' },
-              { name: 'Tech Startup', color: 'from-indigo-500 to-purple-500' },
-              { name: 'Creative Agency', color: 'from-emerald-500 to-teal-400' },
-              { name: 'Local Cafe', color: 'from-amber-500 to-yellow-400' },
-              { name: 'Fitness Gym', color: 'from-red-500 to-rose-600' },
-              // Duplicate for seamless loop
-              { name: 'Modern Business', color: 'from-blue-500 to-cyan-400' },
-              { name: 'Elegant Salon', color: 'from-rose-500 to-orange-400' },
-              { name: 'Tech Startup', color: 'from-indigo-500 to-purple-500' },
-              { name: 'Creative Agency', color: 'from-emerald-500 to-teal-400' },
-              { name: 'Local Cafe', color: 'from-amber-500 to-yellow-400' },
-              { name: 'Fitness Gym', color: 'from-red-500 to-rose-600' },
-            ].map((template, i) => (
-              <div key={i} className="flex-shrink-0 w-72 md:w-96 aspect-video bg-slate-100 rounded-3xl shadow-xl shadow-slate-200/50 border border-white overflow-hidden relative group cursor-pointer hover:-translate-y-3 transition-transform duration-300">
-                <div className={`absolute inset-0 bg-gradient-to-br ${template.color} opacity-80 group-hover:opacity-100 transition-opacity`} />
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/10 backdrop-blur-[2px] group-hover:backdrop-blur-0 transition-all">
-                  <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md mb-3 flex items-center justify-center text-white shadow-lg border border-white/30 group-hover:scale-110 transition-transform">
-                    <LayoutTemplate className="w-8 h-8" />
+          <div className="flex gap-6 px-4 py-4 justify-center flex-wrap">
+            {businessTypes.map((template, i) => {
+              const heroSection = template.defaultSections?.find(s => s.type === 'Hero');
+              
+              return (
+                <Link href={`/template-preview/${template.id}`} key={i} className="block group">
+                  <div className="flex-shrink-0 w-72 md:w-96 aspect-video bg-slate-100 rounded-3xl shadow-xl shadow-slate-200/50 border border-white overflow-hidden relative cursor-pointer hover:-translate-y-3 transition-transform duration-300">
+                    <div className="absolute inset-0 bg-white pointer-events-none overflow-hidden">
+                      {heroSection ? (
+                        <div style={{ width: '1536px', height: '864px', transform: 'scale(0.25)', transformOrigin: 'top left' }}>
+                          <SectionRenderer 
+                            type={heroSection.type} 
+                            variant={heroSection.variant} 
+                            data={heroSection.data} 
+                            themeColor={template.theme_color} 
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-full h-full opacity-80" style={{ backgroundColor: template.theme_color }} />
+                      )}
+                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none transition-opacity duration-300 opacity-80 group-hover:opacity-100" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-end pb-6 transition-all">
+                      <span className="text-white font-semibold text-xl drop-shadow-md text-center px-4 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">{template.name}</span>
+                    </div>
                   </div>
-                  <span className="text-white font-semibold text-xl drop-shadow-md">{template.name}</span>
-                </div>
-              </div>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </motion.div>
       </section>

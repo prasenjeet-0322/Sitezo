@@ -76,7 +76,7 @@ export default function Login() {
             <div className="text-center mt-4 mb-8 relative z-10 pointer-events-none">
               <h2 className="text-2xl font-bold text-slate-900">Sign in to your account</h2>
               <p className="mt-2 text-sm text-slate-500 pointer-events-auto">
-                Or <Link href="/create" className="text-indigo-600 font-medium hover:text-indigo-500 transition-colors">create a new website</Link>
+                Or <Link href="/signup" className="text-indigo-600 font-medium hover:text-indigo-500 transition-colors">create a new account</Link>
               </p>
             </div>
 

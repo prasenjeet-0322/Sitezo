@@ -6,9 +6,10 @@ import Image from 'next/image';
 import { db, auth } from '../../lib/firebase';
 import { doc, setDoc, query, collection, where, getDocs } from 'firebase/firestore';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
-import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2 } from 'lucide-react';
+import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2, X, ExternalLink, Lock, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { businessTypes, getPlaceholderData } from '../../lib/businessTypes';
+import SectionRenderer from '../../components/SectionRenderer';
 
 const IconMap = {
   Camera, Scissors, Utensils, Briefcase, Store
@@ -35,6 +36,9 @@ function CreateSiteContent() {
   const [creationMode, setCreationMode] = useState(null); // 'ai' or 'manual'
   const [selectedType, setSelectedType] = useState('');
   const [businessDescription, setBusinessDescription] = useState('');
+  const [aiTheme, setAiTheme] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('');
+  const [extraInstructions, setExtraInstructions] = useState('');
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
 
   // Step 2: Pages & Custom Requirements
@@ -58,11 +62,21 @@ function CreateSiteContent() {
       const typeConfig = businessTypes.find(b => b.id === selectedType);
       if (typeConfig) {
         const newPages = { home: true, about: false, services: false, gallery: false, testimonials: false, contact: false };
-        typeConfig.recommendedPages.forEach(p => { newPages[p] = true; });
+        typeConfig.recommendedPages?.forEach(p => { newPages[p] = true; });
         setSelectedPages(newPages);
       }
     }
   }, [selectedType]);
+
+  // Fast-track from template preview straight to auth/setup
+  const templateParam = searchParams.get('template');
+  useEffect(() => {
+    if (templateParam) {
+      setCreationMode('manual');
+      setSelectedType(templateParam);
+      setStep(3);
+    }
+  }, [templateParam]);
 
   const handlePageToggle = (pageId) => {
     if (pageId === 'home') return; // locked
@@ -105,14 +119,21 @@ function CreateSiteContent() {
       // 1.5. Call AI if description provided
       let aiRecommendations = null;
       let finalPages = { ...selectedPages };
-      if (businessDescription.trim()) {
+      let combinedDescription = businessDescription;
+      if (creationMode === 'ai') {
+        combinedDescription = `
+Business Description: ${businessDescription}
+Theme: ${aiTheme}
+Payment Method: ${paymentMethod}
+Extra Instructions: ${extraInstructions}
+`.trim();
         setIsGeneratingAi(true);
         try {
           const aiRes = await fetch('/api/ai-recommend', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              description: businessDescription,
+              description: combinedDescription,
               businessType: typeConfig.name
             })
           });
@@ -216,14 +237,30 @@ function CreateSiteContent() {
         }
       }
 
+      // Check Plan Limits
+      const userSitesQuery = query(collection(db, 'clients'), where('ownerId', '==', user.uid));
+      const userSitesSnapshot = await getDocs(userSitesQuery);
+      const userSites = userSitesSnapshot.docs.map(doc => doc.data());
+      
+      let maxSites = 1;
+      if (userSites.some(site => site.planId === '6month')) {
+        maxSites = 3;
+      }
+      
+      if (userSites.length >= maxSites) {
+        throw new Error(`You have reached your limit of ${maxSites} website(s) on your current plan. Please upgrade to create more.`);
+      }
+
       // 4. Save to Firestore
       const clientData = {
         businessType: selectedType,
-        customRequirements: customRequirements,
+        customRequirements: creationMode === 'ai' ? combinedDescription : customRequirements,
+        paymentMethod: paymentMethod || null,
         theme_color: aiRecommendations?.recommendedThemeColor || typeConfig.themeColor,
         footerVariant: aiRecommendations?.recommendedSections?.footer || 'A',
         slug,
         ownerEmail: user.email,
+        ownerId: user.uid,
         created_at: new Date().toISOString(),
         pages: pagesArray,
         published: false,
@@ -235,7 +272,7 @@ function CreateSiteContent() {
         clientData.aiReasoning = aiRecommendations.reasoning;
       }
 
-      await setDoc(doc(db, 'clients', user.uid), clientData);
+      await setDoc(doc(db, 'clients', slug), clientData);
       
       // 5. Redirect to Preview Builder
       router.push(`/preview/${slug}`);
@@ -270,15 +307,6 @@ function CreateSiteContent() {
 
       <div className="flex-1 flex flex-col items-center justify-center w-full px-4 relative z-10 pt-8">
         
-        {/* Title Section */}
-        <div className="text-center mb-10 mt-4">
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-4">
-            Sitezo <span className="text-indigo-600">Builder</span>
-          </h1>
-          <p className="text-slate-500 text-base md:text-lg max-w-2xl mx-auto">
-            Create a professional website in minutes. No coding, no hassle—just results.
-          </p>
-        </div>
 
         {error && <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-xl text-sm font-medium w-full max-w-4xl text-center shadow-sm">{error}</div>}
 
@@ -356,50 +384,149 @@ function CreateSiteContent() {
               </div>
             </div>
 
+            {/* Template Selection Modal */}
             {creationMode === 'manual' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4">
-                {businessTypes.map((type) => {
-                  const IconComponent = IconMap[type.icon] || Store;
-                  return (
-                    <div 
-                      key={type.id}
-                      onClick={() => { setSelectedType(type.id); setBusinessDescription(''); setStep(2); }}
-                      className={`p-6 rounded-2xl border-2 cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg ${selectedType === type.id ? 'border-blue-600 bg-blue-50' : 'border-slate-100 hover:border-blue-200'}`}
-                    >
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${selectedType === type.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                        <IconComponent className="w-6 h-6" />
+              <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
+                <div className="bg-white rounded-3xl w-full max-w-5xl p-6 md:p-10 relative shadow-2xl animate-in zoom-in-95 duration-300 my-8">
+                  <button onClick={() => setCreationMode(null)} className="absolute top-6 right-6 p-2 text-slate-400 hover:text-slate-900 bg-slate-100 rounded-full transition-colors z-10">
+                    <X className="w-5 h-5" />
+                  </button>
+                  
+                  <div className="text-center mb-10">
+                    <h2 className="text-3xl font-bold text-slate-900">Choose a Template</h2>
+                    <p className="text-slate-500 mt-2">Select a beautifully crafted template to start your website.</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {businessTypes.map((type) => (
+                      <div 
+                        key={type.id}
+                        onClick={() => router.push(`/template-preview/${type.id}`)}
+                        className="group bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer transition-all hover:-translate-y-2 hover:shadow-xl hover:border-indigo-300 flex flex-col"
+                      >
+                        <div className="h-48 relative overflow-hidden bg-slate-100">
+                           {(() => {
+                             const heroSection = type.defaultSections?.find(s => s.type === 'Hero');
+                             if (heroSection) {
+                               return (
+                                 <div 
+                                   className="absolute top-0 left-0 w-[400%] h-[400%] origin-top-left pointer-events-none select-none transition-transform duration-700 group-hover:scale-[0.26]"
+                                   style={{ transform: 'scale(0.25)' }}
+                                 >
+                                   <SectionRenderer 
+                                     type={heroSection.type} 
+                                     variant={heroSection.variant} 
+                                     data={heroSection.data} 
+                                     themeColor={type.theme_color || '#B58455'} 
+                                   />
+                                 </div>
+                               );
+                             }
+                             return type.thumbnail ? (
+                               <img src={type.thumbnail} alt={type.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                             ) : (
+                               <div className="absolute inset-0 opacity-20" style={{ backgroundColor: type.theme_color || '#B58455' }}></div>
+                             );
+                           })()}
+                           <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                              <span className="text-white font-medium text-sm flex items-center gap-2">
+                                 Preview Template <ExternalLink className="w-4 h-4" />
+                              </span>
+                           </div>
+                        </div>
+                        <div className="p-6 flex flex-col flex-grow">
+                          <h3 className="font-bold text-lg text-slate-900 mb-2">{type.name}</h3>
+                          <p className="text-sm text-slate-500 mb-4 flex-grow">{type.description}</p>
+                          <div className="flex flex-wrap gap-2">
+                            {type.tags?.map(tag => (
+                              <span key={tag} className="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-500 px-2 py-1 rounded">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
                       </div>
-                      <h3 className="font-bold text-lg text-slate-900">{type.name}</h3>
-                      <p className="text-sm text-slate-500 mt-2">{type.description}</p>
-                    </div>
-                  );
-                })}
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
             
+            {/* AI Generation Modal */}
             {creationMode === 'ai' && (
-              <div className="max-w-2xl mx-auto p-8 bg-blue-50/50 rounded-2xl border border-blue-100 animate-in fade-in slide-in-from-bottom-4">
-                <label className="block text-lg font-bold text-slate-900 mb-2">Describe your business</label>
-                <textarea 
-                  placeholder="e.g. I run a modern luxury watch store. I want dark, elegant colors and sleek layouts..." 
-                  value={businessDescription} 
-                  onChange={e => setBusinessDescription(e.target.value)} 
-                  rows={4}
-                  className="w-full rounded-xl border-slate-300 border p-4 text-sm focus:ring-2 focus:ring-blue-600 outline-none resize-none" 
-                />
-                <p className="text-sm text-slate-500 mt-2">Our AI will automatically select the best templates, colors, and generate introductory text for you.</p>
-                
-                <div className="mt-6 flex justify-end">
-                  <button 
-                    disabled={!businessDescription.trim()}
-                    onClick={() => {
-                      if (!selectedType) setSelectedType('other');
-                      setStep(3); // Skip manual page selection for AI mode
-                    }} 
-                    className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl flex items-center gap-2 hover:bg-blue-700 transition-colors disabled:opacity-50"
-                  >
-                    Continue <ChevronRight className="w-4 h-4" />
+              <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
+                <div className="bg-white rounded-3xl w-full max-w-xl p-5 md:p-8 relative shadow-2xl animate-in zoom-in-95 duration-300 my-8">
+                  <button onClick={() => setCreationMode(null)} className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-900 bg-slate-100 rounded-full transition-colors z-10">
+                    <X className="w-4 h-4" />
                   </button>
+                  
+                  <div className="text-center mb-6">
+                    <div className="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Sparkles className="w-6 h-6" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-slate-900">Generate with AI</h2>
+                    <p className="text-sm text-slate-500 mt-1.5">Tell us about your vision and let our AI craft the perfect website.</p>
+                  </div>
+
+                  <div className="space-y-4 text-left">
+                    <div>
+                      <label className="block text-sm font-bold text-slate-900 mb-1">Describe your business</label>
+                      <textarea 
+                        placeholder="e.g. I run a modern luxury watch store. We sell premium timepieces..." 
+                        value={businessDescription} 
+                        onChange={e => setBusinessDescription(e.target.value)} 
+                        rows={2}
+                        className="w-full rounded-xl border-slate-200 border p-3 text-sm focus:ring-2 focus:ring-indigo-600 outline-none resize-none bg-slate-50 focus:bg-white transition-colors" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-900 mb-1">Theme of website</label>
+                      <input 
+                        type="text"
+                        placeholder="e.g. Dark and elegant, light and playful..." 
+                        value={aiTheme} 
+                        onChange={e => setAiTheme(e.target.value)} 
+                        className="w-full rounded-xl border-slate-200 border p-3 text-sm focus:ring-2 focus:ring-indigo-600 outline-none bg-slate-50 focus:bg-white transition-colors" 
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-slate-900 mb-1">Payment Method</label>
+                      <select 
+                        value={paymentMethod}
+                        onChange={e => setPaymentMethod(e.target.value)}
+                        className="w-full rounded-xl border-slate-200 border p-3 text-sm focus:ring-2 focus:ring-indigo-600 outline-none bg-slate-50 focus:bg-white transition-colors appearance-none"
+                      >
+                        <option value="">Select a payment process...</option>
+                        <option value="Inbuilt Payment Gateway">Inbuilt Payment Gateway (Credit Card/UPI)</option>
+                        <option value="Direct WhatsApp">Direct WhatsApp Ordering</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-slate-900 mb-1">Extra instructions (Optional)</label>
+                      <textarea 
+                        placeholder="e.g. Include a testimonial section..." 
+                        value={extraInstructions} 
+                        onChange={e => setExtraInstructions(e.target.value)} 
+                        rows={1}
+                        className="w-full rounded-xl border-slate-200 border p-3 text-sm focus:ring-2 focus:ring-indigo-600 outline-none resize-none bg-slate-50 focus:bg-white transition-colors" 
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="mt-6 flex justify-end">
+                    <button 
+                      disabled={!businessDescription.trim()}
+                      onClick={() => {
+                        if (!selectedType) setSelectedType('other');
+                        setStep(3); // Skip manual page selection for AI mode
+                      }} 
+                      className="w-full sm:w-auto px-8 py-3.5 bg-indigo-600 text-white font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-indigo-700 transition-colors disabled:opacity-50 shadow-sm"
+                    >
+                      Continue <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -456,43 +583,75 @@ function CreateSiteContent() {
 
         {/* STEP 3: AUTH & GENERATE */}
         {step === 3 && (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-md mx-auto">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Store className="w-8 h-8 text-blue-600" />
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 max-w-md mx-auto mt-12 mb-20">
+            <div className="bg-white/50 backdrop-blur-xl rounded-[2rem] p-8 sm:p-10 shadow-2xl shadow-indigo-200/40 border border-slate-100 relative">
+              <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-white/70 backdrop-blur-md rounded-full flex items-center justify-center border border-white shadow-sm overflow-hidden p-2 z-20">
+                <Image src="/favicon.png" alt="Icon" width={32} height={32} className="w-full h-full object-contain" />
               </div>
-              <h2 className="text-3xl font-bold text-slate-900">Save Your Progress</h2>
-              <p className="text-slate-500 mt-2">Create an account so we can save your demo site. You'll jump right into the visual editor to customize it next.</p>
+
+              <div className="text-center mt-4 mb-8 relative z-10 pointer-events-none">
+                <h2 className="text-2xl font-bold text-slate-900">Sign Up</h2>
+                <p className="mt-2 text-sm text-slate-500 pointer-events-auto">
+                  Or <Link href="/login" className="text-indigo-600 font-medium hover:text-indigo-500 transition-colors">sign in</Link>
+                </p>
+              </div>
+
+              <form className="space-y-5 relative z-10" onSubmit={handleSubmit}>
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-1.5">Email address</label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <input
+                      type="email"
+                      required
+                      placeholder="Enter your email"
+                      className="block w-full pl-11 pr-3 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all sm:text-sm"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-1.5">Password</label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                      <Lock className="w-5 h-5" />
+                    </div>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      placeholder="Min 6 characters"
+                      className="block w-full pl-11 pr-11 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all sm:text-sm"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    disabled={loading}
+                    type="submit"
+                    className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-white text-indigo-600 border border-indigo-200 hover:border-indigo-300 shadow-indigo-100/50 hover:shadow-indigo-200/50 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all shadow-md disabled:opacity-50"
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" /> 
+                        {isGeneratingAi ? 'Setting up...' : 'Generating...'}
+                      </>
+                    ) : (
+                      <>
+                        Generate Site <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
             </div>
-
-            <form onSubmit={handleSubmit} className="space-y-6 bg-slate-50 p-8 rounded-2xl border border-slate-100">
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">Email Address</label>
-                <input required type="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} className="w-full rounded-xl border-slate-300 border p-3 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">Password</label>
-                <input required type="password" placeholder="Min 6 characters" minLength={6} value={password} onChange={e => setPassword(e.target.value)} className="w-full rounded-xl border-slate-300 border p-3 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
-              </div>
-
-              <div className="pt-4 flex gap-4">
-                <button type="button" onClick={() => setStep(creationMode === 'ai' ? 1 : 2)} className="px-4 py-3 text-slate-500 font-bold hover:bg-slate-100 rounded-xl transition-colors">
-                  Back
-                </button>
-                <button 
-                  type="submit" 
-                  disabled={loading}
-                  className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-blue-700 transition-colors disabled:opacity-50"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin" /> 
-                      {isGeneratingAi ? 'Setting up your site using AI...' : 'Generating My Site...'}
-                    </>
-                  ) : 'Generate My Site'}
-                </button>
-              </div>
-            </form>
           </div>
         )}
 
