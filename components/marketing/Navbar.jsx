@@ -30,12 +30,15 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav & CTA - Right aligned */}
-          <div className="hidden md:flex items-center gap-8 z-10">
+          <div className="hidden md:flex items-center gap-6 lg:gap-8 z-10">
             <Link href="/" className="text-sm font-semibold text-slate-700 hover:text-indigo-600 transition-colors">
               Home
             </Link>
             <Link href="/plans" className="text-sm font-semibold text-slate-700 hover:text-indigo-600 transition-colors">
               Plans
+            </Link>
+            <Link href="/login" className="px-5 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-indigo-600 transition-all shadow-sm">
+              Sign In
             </Link>
             <Link 
               href="/create" 
@@ -68,6 +71,9 @@ export default function Navbar() {
               </Link>
               <Link href="/plans" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">
                 Plans
+              </Link>
+              <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">
+                Sign In
               </Link>
               <div className="pt-2 mt-2 border-t border-slate-100">
                 <Link 

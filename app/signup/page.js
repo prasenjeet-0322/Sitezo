@@ -13,6 +13,7 @@ import CursorGrid from '../../components/CursorGrid';
 export default function Signup() {
   const router = useRouter();
   const [loginStatus, setLoginStatus] = useState('idle'); // 'idle' | 'loading' | 'success' | 'error'
+  const [errorMessage, setErrorMessage] = useState('Account Error');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -35,6 +36,11 @@ export default function Signup() {
       }, 600);
     } catch (error) {
       console.error("Error creating account:", error);
+      if (error.code === 'auth/email-already-in-use') {
+        setErrorMessage('Account already exists');
+      } else {
+        setErrorMessage('Account Error');
+      }
       setLoginStatus('error');
       
       // Reset back to idle after a few seconds so user can try again
@@ -171,7 +177,7 @@ export default function Signup() {
                       </div>
                     ) : loginStatus === 'error' ? (
                       <div className="flex items-center gap-2">
-                        <X className="w-5 h-5" /> Account Error
+                        <X className="w-5 h-5" /> {errorMessage}
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 group-hover:scale-105 transition-transform">

@@ -5,11 +5,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { db, auth } from '../../lib/firebase';
 import { doc, setDoc, query, collection, where, getDocs } from 'firebase/firestore';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
-import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2, X, ExternalLink, Lock, Mail } from 'lucide-react';
+import { createUserWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
+import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2, X, ExternalLink, Lock, Mail, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { businessTypes, getPlaceholderData } from '../../lib/businessTypes';
 import SectionRenderer from '../../components/SectionRenderer';
+import CursorGrid from '../../components/CursorGrid';
 
 const IconMap = {
   Camera, Scissors, Utensils, Briefcase, Store
@@ -31,6 +32,14 @@ function CreateSiteContent() {
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1);
   const [error, setError] = useState('');
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+    });
+    return () => unsubscribe();
+  }, []);
 
   // Step 1: Business Type
   const [creationMode, setCreationMode] = useState(null); // 'ai' or 'manual'
@@ -223,17 +232,19 @@ Extra Instructions: ${extraInstructions}
         }
       }
 
-      // 3. Create or SignIn Firebase Auth User
-      let user;
-      try {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        user = userCredential.user;
-      } catch (authErr) {
-        if (authErr.code === 'auth/email-already-in-use') {
-          const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      // 3. Create or Use Existing Firebase Auth User
+      let user = currentUser;
+      
+      if (!user) {
+        try {
+          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
           user = userCredential.user;
-        } else {
-          throw authErr;
+        } catch (authErr) {
+          if (authErr.code === 'auth/email-already-in-use') {
+            throw new Error('An account with this email already exists. Please sign in to your account.');
+          } else {
+            throw authErr;
+          }
         }
       }
 
@@ -291,19 +302,30 @@ Extra Instructions: ${extraInstructions}
       <div className="absolute top-0 right-0 w-96 h-96 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-50 pointer-events-none translate-x-1/3 -translate-y-1/3 animate-[pulse_6s_ease-in-out_infinite_alternate]"></div>
 
       {/* Header NavBar */}
-      <div className="flex justify-between items-center py-6 px-4 sm:px-8 max-w-6xl mx-auto w-full relative z-10">
-        <Link href="/" className="flex items-center">
-          <Image src="/logo-transparent.png" alt="Sitezo" width={180} height={64} className="h-7 md:h-9 w-auto object-contain origin-left" />
-        </Link>
-        <div className="flex items-center gap-4">
-          <button className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors bg-white shadow-sm">
-            <HelpCircle className="w-5 h-5" />
-          </button>
-          <Link href="/login" className="text-sm font-bold text-slate-700 bg-white border border-slate-200 shadow-sm hover:bg-slate-50 hover:text-slate-900 transition-colors px-6 py-2.5 rounded-full flex items-center gap-2">
-            Already have an account? <span className="text-indigo-600">Log in</span>
+      {step !== 3 && (
+        <div className="flex justify-between items-center py-6 px-4 sm:px-8 max-w-6xl mx-auto w-full relative z-10">
+          <Link href="/" className="flex items-center">
+            <Image src="/logo-transparent.png" alt="Sitezo" width={180} height={64} className="h-7 md:h-9 w-auto object-contain origin-left" />
           </Link>
+          <div className="flex items-center gap-4">
+            <button className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors bg-white shadow-sm">
+              <HelpCircle className="w-5 h-5" />
+            </button>
+            {!currentUser && (
+              <Link href="/login" className="text-sm font-bold text-slate-700 bg-white border border-slate-200 shadow-sm hover:bg-slate-50 hover:text-slate-900 transition-colors px-6 py-2.5 rounded-full flex items-center gap-2">
+                Already have an account? <span className="text-indigo-600">Log in</span>
+              </Link>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Standalone Back Button for Step 3 */}
+      {step === 3 && (
+        <button onClick={() => setStep(templateParam ? 1 : (creationMode === 'ai' ? 1 : 2))} className="absolute top-8 left-4 md:left-8 flex items-center gap-2 text-slate-500 hover:text-slate-900 font-medium transition-colors bg-white px-4 py-2 rounded-full shadow-sm border border-slate-200 z-20">
+          <ArrowLeft className="w-4 h-4" /> Back
+        </button>
+      )}
 
       <div className="flex-1 flex flex-col items-center justify-center w-full px-4 relative z-10 pt-8">
         
@@ -584,54 +606,79 @@ Extra Instructions: ${extraInstructions}
         {/* STEP 3: AUTH & GENERATE */}
         {step === 3 && (
           <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 max-w-md mx-auto mt-12 mb-20">
-            <div className="bg-white/50 backdrop-blur-xl rounded-[2rem] p-8 sm:p-10 shadow-2xl shadow-indigo-200/40 border border-slate-100 relative">
+            <div className="bg-white/50 backdrop-blur-xl rounded-[2rem] p-8 sm:p-10 shadow-2xl shadow-indigo-200/40 border border-white/80 relative">
+              <div className="absolute inset-0 rounded-[2rem] overflow-hidden z-0 pointer-events-auto">
+                <CursorGrid
+                  cellSize={70}
+                  color="#4F46E5"
+                  radius={120}
+                  falloff="smooth"
+                  holdTime={300}
+                  fadeDuration={600}
+                  lineWidth={1}
+                  maxOpacity={0.6}
+                  fillOpacity={0.1}
+                  gridOpacity={0}
+                  cellRadius={8}
+                  clickPulse
+                  pulseSpeed={600}
+                />
+              </div>
               <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-white/70 backdrop-blur-md rounded-full flex items-center justify-center border border-white shadow-sm overflow-hidden p-2 z-20">
                 <Image src="/favicon.png" alt="Icon" width={32} height={32} className="w-full h-full object-contain" />
               </div>
 
               <div className="text-center mt-4 mb-8 relative z-10 pointer-events-none">
-                <h2 className="text-2xl font-bold text-slate-900">Sign Up</h2>
-                <p className="mt-2 text-sm text-slate-500 pointer-events-auto">
-                  Or <Link href="/login" className="text-indigo-600 font-medium hover:text-indigo-500 transition-colors">sign in</Link>
-                </p>
+                <h2 className="text-2xl font-bold text-slate-900">
+                  {currentUser ? "Ready to Build!" : "Sign Up"}
+                </h2>
+                {!currentUser && (
+                  <p className="mt-2 text-sm text-slate-500 pointer-events-auto">
+                    Or <Link href="/login" className="text-indigo-600 font-medium hover:text-indigo-500 transition-colors">sign in</Link>
+                  </p>
+                )}
               </div>
 
               <form className="space-y-5 relative z-10" onSubmit={handleSubmit}>
-                <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-1.5">Email address</label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                      <Mail className="w-5 h-5" />
+                {!currentUser && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-1.5">Email address</label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                          <Mail className="w-5 h-5" />
+                        </div>
+                        <input
+                          type="email"
+                          required
+                          placeholder="Enter your email"
+                          className="block w-full pl-11 pr-3 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all sm:text-sm"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                        />
+                      </div>
                     </div>
-                    <input
-                      type="email"
-                      required
-                      placeholder="Enter your email"
-                      className="block w-full pl-11 pr-3 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all sm:text-sm"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </div>
-                </div>
+                    
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-1.5">Password</label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                          <Lock className="w-5 h-5" />
+                        </div>
+                        <input
+                          type="password"
+                          required
+                          minLength={6}
+                          placeholder="Min 6 characters"
+                          className="block w-full pl-11 pr-11 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all sm:text-sm"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
                 
-                <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-1.5">Password</label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                      <Lock className="w-5 h-5" />
-                    </div>
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      placeholder="Min 6 characters"
-                      className="block w-full pl-11 pr-11 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all sm:text-sm"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </div>
-                </div>
-
                 <div className="pt-2">
                   <button
                     disabled={loading}
