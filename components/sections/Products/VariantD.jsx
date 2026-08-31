@@ -85,10 +85,14 @@ export default function ProductsVariantD({ data, themeColor }) {
                 <div className="mt-auto flex items-center justify-between">
                   <span className="text-3xl font-bold text-slate-900">{products[currentIndex].price}</span>
                   <button 
-                    className="w-14 h-14 rounded-full flex items-center justify-center text-white hover:scale-110 transition-transform shadow-lg"
+                    className="flex items-center gap-2 px-5 py-3 rounded-full text-white font-bold text-sm hover:scale-105 transition-transform shadow-lg"
                     style={{ backgroundColor: themeColor }}
                   >
-                    <ShoppingBag className="w-5 h-5" />
+                    {products[currentIndex].buttonText || data.buttonText ? (
+                      products[currentIndex].buttonText || data.buttonText
+                    ) : (
+                      <ShoppingBag className="w-5 h-5" />
+                    )}
                   </button>
                 </div>
               </div>

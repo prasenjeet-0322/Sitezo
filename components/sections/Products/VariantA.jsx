@@ -63,7 +63,7 @@ export default function ProductsVariantA({ data, themeColor }) {
                     className="w-full py-4 bg-white/90 backdrop-blur-md rounded-2xl flex items-center justify-center gap-2 text-slate-900 font-bold hover:bg-white transition-colors"
                   >
                     <ShoppingBag className="w-5 h-5" />
-                    Add to Cart
+                    {product.buttonText || data.buttonText || 'Add to Cart'}
                   </button>
                 </div>
               </div>

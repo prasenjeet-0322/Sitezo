@@ -59,7 +59,7 @@ export default function ProductsVariantB({ data, themeColor }) {
                     className="px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest hover:scale-105 transition-transform"
                     style={{ backgroundColor: themeColor, color: '#fff' }}
                   >
-                    View
+                    {product.buttonText || data.buttonText || 'View'}
                   </button>
                 </div>
               </div>

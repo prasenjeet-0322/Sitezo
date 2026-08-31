@@ -79,7 +79,7 @@ export default function ProductsVariantG({ data, themeColor }) {
                   </div>
                   
                   <button className="px-5 py-3 bg-slate-900 hover:bg-black text-white rounded-full font-bold text-sm flex items-center gap-2 transition-transform hover:scale-105 shadow-md">
-                    Buy Now
+                    {product.buttonText || data.buttonText || 'Buy Now'}
                     <span className="w-5 h-5 rounded-full bg-white text-black flex items-center justify-center">
                       <ArrowUpRight className="w-3 h-3 stroke-[3]" />
                     </span>

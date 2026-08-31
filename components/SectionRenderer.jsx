@@ -78,7 +78,6 @@ const components = {
 const Particles = dynamic(() => import('./reactbits/Particles'), { ssr: false });
 const SoftAurora = dynamic(() => import('./reactbits/SoftAurora'), { ssr: false });
 const SplashCursor = dynamic(() => import('./reactbits/SplashCursor'), { ssr: false });
-const GlareHover = dynamic(() => import('./reactbits/GlareHover'), { ssr: false });
 
 export default function SectionRenderer({ type, variant = 'A', data, themeColor }) {
   const ComponentType = type.charAt(0).toUpperCase() + type.slice(1);
@@ -88,50 +87,91 @@ export default function SectionRenderer({ type, variant = 'A', data, themeColor 
     return <div className="p-8 text-red-500">Section variant not found: {type} - {variant}</div>;
   }
 
-  // Determine wrappers based on data
   const hasBackground = data.backgroundEffect === 'particles' || data.backgroundEffect === 'aurora';
   const BackgroundEffect = data.backgroundEffect === 'particles' ? Particles : data.backgroundEffect === 'aurora' ? SoftAurora : null;
-  const hasCursor = data.cursorEffect === 'splash' || data.cursorEffect === 'glare';
-  
-  let content = <Component key={`${variant}-${data.backgroundEffect}-${data.textEffect}-${data.buttonEffect}-${data.imageEffect}-${data.listEffect}`} data={data} themeColor={themeColor} />;
-  
-  // Unique ID to scope custom CSS overrides
-  const sectionId = `section-${type}-${Math.random().toString(36).substr(2, 9)}`;
-  
+
+  const content = <Component key={`${variant}-${data.backgroundEffect}-${data.textEffect}-${data.buttonEffect}-${data.imageEffect}-${data.listEffect}`} data={data} themeColor={themeColor} />;
+
+  // Stable section ID for CSS scoping
+  const sectionId = `sec-${ComponentType}-${variant}`.toLowerCase();
+
+  // Build injected CSS from customColors / customLayout
+  let css = '';
+  const c = data.customColors || {};
+
+  if (c.background) {
+    css += `#${sectionId} section, #${sectionId} > div > section { background: ${c.background} !important; }\n`;
+    // Also override top-level dark/light bg divs
+    css += `#${sectionId} > div > div[class*="bg-"] { background: ${c.background} !important; }\n`;
+  }
+
+  if (c.text) {
+    css += `#${sectionId} p, #${sectionId} li, #${sectionId} label { color: ${c.text} !important; }\n`;
+  }
+
+  if (c.headingColor || c.text) {
+    const hc = c.headingColor || c.text;
+    if (hc.includes('gradient') || hc.includes('linear') || hc.includes('radial')) {
+      css += `#${sectionId} h1,#${sectionId} h2,#${sectionId} h3,#${sectionId} h4 {
+        background: ${hc} !important;
+        -webkit-background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        background-clip: text !important;
+      }\n`;
+    } else {
+      css += `#${sectionId} h1,#${sectionId} h2,#${sectionId} h3,#${sectionId} h4 { color: ${hc} !important; }\n`;
+    }
+  }
+
+  // Card background: broad selectors for rounded card containers
+  if (c.cardBackground) {
+    css += `
+      #${sectionId} [class*="rounded"][class*="bg-white"],
+      #${sectionId} [class*="rounded"][class*="bg-slate"],
+      #${sectionId} [class*="rounded"][class*="bg-[#"],
+      #${sectionId} [class*="rounded"][class*="border"],
+      #${sectionId} [class*="rounded"][class*="shadow"],
+      #${sectionId} [class*="rounded"][class*="group "],
+      #${sectionId} [class*="rounded-"][class*="overflow"],
+      #${sectionId} .card-item { background: ${c.cardBackground} !important; }
+    \n`;
+  }
+
+  // Card shape (border-radius)
+  if (c.cardBorderRadius) {
+    css += `
+      #${sectionId} [class*="rounded-"][class*="border"],
+      #${sectionId} [class*="rounded-"][class*="shadow"],
+      #${sectionId} [class*="rounded-"][class*="bg-"],
+      #${sectionId} .card-item { border-radius: ${c.cardBorderRadius} !important; }
+    \n`;
+  }
+
+  // Card border color
+  if (c.cardBorder) {
+    css += `
+      #${sectionId} [class*="border-slate"],
+      #${sectionId} [class*="border-white"],
+      #${sectionId} .card-item { border-color: ${c.cardBorder} !important; border-width: 1px; border-style: solid; }
+    \n`;
+  }
+
+  // Grid column override
+  if (data.customLayout?.columns) {
+    css += `@media (min-width: 768px) {
+      #${sectionId} [class*="grid-cols"] { grid-template-columns: repeat(${data.customLayout.columns}, minmax(0, 1fr)) !important; }
+    }\n`;
+  }
+
+  // Raw CSS injection (AI-generated or user-defined)
+  // The AI uses SECTION_ID as a placeholder which gets replaced with the real scoped ID
+  if (data.injectCSS) {
+    css += data.injectCSS.replace(/SECTION_ID/g, `#${sectionId}`);
+  }
+
   return (
     <div id={sectionId} className={`relative group/section ${hasBackground ? 'overflow-hidden' : ''}`}>
-      {data.customColors && (
-        <style dangerouslySetInnerHTML={{ __html: `
-          #${sectionId} > .relative > section {
-            ${data.customColors.background ? `background: ${data.customColors.background} !important;` : ''}
-            ${data.customColors.text ? `color: ${data.customColors.text} !important;` : ''}
-          }
-          ${data.customColors.text ? `
-            #${sectionId} p, #${sectionId} span:not([style*="color"]), #${sectionId} div:not([class*="bg-"]) {
-              color: ${data.customColors.text} !important;
-            }
-          ` : ''}
-          ${data.customColors.headingColor || data.customColors.text ? `
-            #${sectionId} h1, #${sectionId} h2, #${sectionId} h3, #${sectionId} h4 {
-              ${data.customColors.headingColor?.includes('gradient') ? 
-                `background: ${data.customColors.headingColor} !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important;` 
-                : `color: ${data.customColors.headingColor || data.customColors.text} !important;`}
-            }
-          ` : ''}
-          ${data.customColors.cardBackground ? `
-            #${sectionId} [class*="bg-slate-50"], #${sectionId} [class*="bg-white"], #${sectionId} [class*="bg-slate-100"], #${sectionId} [class*="bg-slate-800"], #${sectionId} [class*="bg-slate-900"] {
-              background: ${data.customColors.cardBackground} !important;
-            }
-          ` : ''}
-          ${data.customLayout?.columns ? `
-            @media (min-width: 768px) {
-              #${sectionId} [class*="grid-cols"] {
-                grid-template-columns: repeat(${data.customLayout.columns}, minmax(0, 1fr)) !important;
-              }
-            }
-          ` : ''}
-        `}} />
-      )}
+      {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
       <div className="relative z-10">
         {content}
       </div>

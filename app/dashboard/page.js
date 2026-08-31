@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { db, auth } from '../../lib/firebase';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, deleteDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { Loader2, Plus, LogOut, LayoutDashboard, Settings, ExternalLink, Globe } from 'lucide-react';
+import { Loader2, Plus, LogOut, LayoutDashboard, Settings, ExternalLink, Globe, Trash2, CreditCard } from 'lucide-react';
 
 export default function MySites() {
   const router = useRouter();
@@ -49,6 +49,18 @@ export default function MySites() {
     router.push('/login');
   };
 
+  const handleDeleteSite = async (siteId, siteName) => {
+    if (window.confirm(`Are you sure you want to delete ${siteName || 'this site'}? This action cannot be undone.`)) {
+      try {
+        await deleteDoc(doc(db, 'clients', siteId));
+        setSites(sites.filter(site => site.id !== siteId));
+      } catch (error) {
+        console.error("Error deleting site:", error);
+        alert("Failed to delete site. Please try again.");
+      }
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
@@ -69,6 +81,12 @@ export default function MySites() {
           <nav className="space-y-1">
             <button className="flex items-center gap-3 w-full px-3 py-2.5 bg-indigo-50 text-indigo-700 rounded-xl font-bold transition-colors">
               <LayoutDashboard className="w-5 h-5" /> My Sites
+            </button>
+            <button 
+              onClick={() => router.push('/dashboard/billing')}
+              className="flex items-center gap-3 w-full px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-medium transition-colors"
+            >
+              <CreditCard className="w-5 h-5 text-slate-400" /> Billing
             </button>
             <button className="flex items-center justify-between w-full px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-medium transition-colors opacity-60 cursor-not-allowed">
               <div className="flex items-center gap-3">
@@ -102,7 +120,7 @@ export default function MySites() {
               <p className="text-slate-500 mt-1">Manage and edit your created websites.</p>
             </div>
             
-            <Link href="/" className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 transition-colors shadow-sm">
+            <Link href="/create" className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 transition-colors shadow-sm">
               <Plus className="w-5 h-5" />
               Create New Site
             </Link>
@@ -115,7 +133,7 @@ export default function MySites() {
               </div>
               <h3 className="text-xl font-bold text-slate-900 mb-2">No sites found</h3>
               <p className="text-slate-500 mb-6 max-w-sm mx-auto">You haven't created any websites yet. Start building your online presence today!</p>
-              <Link href="/" className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 transition-colors shadow-sm">
+              <Link href="/create" className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 transition-colors shadow-sm">
                 <Plus className="w-5 h-5" />
                 Create Your First Site
               </Link>
@@ -124,7 +142,7 @@ export default function MySites() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {sites.map((site) => (
                 <div key={site.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow">
-                  <div className="h-32 bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                  <div className="h-32 bg-slate-100 relative overflow-hidden flex items-center justify-center group">
                     {site.theme_color && (
                       <div className="absolute inset-0 opacity-20" style={{ backgroundColor: site.theme_color }}></div>
                     )}
@@ -142,9 +160,13 @@ export default function MySites() {
                     <p className="text-sm text-slate-500 mb-4">{site.slug}.sitezo.com</p>
                     
                     <div className="mt-auto pt-4 border-t border-slate-100 flex gap-2">
-                      <Link href={`/dashboard/${site.slug}`} className="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-center py-2 rounded-lg text-sm font-medium transition-colors">
-                        Settings
-                      </Link>
+                      <button 
+                        onClick={() => handleDeleteSite(site.id, site.business_name)}
+                        className="flex-none bg-red-50 hover:bg-red-100 text-red-600 px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center"
+                        title="Delete Site"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                       <Link href={`/preview/${site.slug}`} className="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-center py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1">
                         Editor <ExternalLink className="w-3 h-3" />
                       </Link>

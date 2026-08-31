@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { db, auth } from '../../../lib/firebase';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
@@ -20,6 +20,13 @@ export default function Dashboard({ params }) {
   const [saving, setSaving] = useState(false);
   const [savedStatus, setSavedStatus] = useState(false);
   const [showPlanModal, setShowPlanModal] = useState(false);
+  const searchParams = useSearchParams();
+  
+  useEffect(() => {
+    if (searchParams.get('billing') === 'true') {
+      setShowPlanModal(true);
+    }
+  }, [searchParams]);
   
   const [formData, setFormData] = useState({
     business_name: '',

@@ -1,0 +1,219 @@
+"use client";
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import Link from 'next/link';
+import { db, auth } from '../../../lib/firebase';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { Loader2, LogOut, LayoutDashboard, Settings, CreditCard, CheckCircle2, AlertCircle } from 'lucide-react';
+import { plans, getPlan } from '../../../lib/plans';
+
+export default function BillingPage() {
+  const router = useRouter();
+  const [user, setUser] = useState(null);
+  const [sites, setSites] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser) {
+        router.push('/login');
+        return;
+      }
+      
+      setUser(currentUser);
+      
+      try {
+        const q = query(collection(db, 'clients'), where('ownerId', '==', currentUser.uid));
+        const querySnapshot = await getDocs(q);
+        
+        const fetchedSites = [];
+        querySnapshot.forEach((doc) => {
+          fetchedSites.push({ id: doc.id, ...doc.data() });
+        });
+        
+        setSites(fetchedSites);
+      } catch (error) {
+        console.error("Error fetching sites:", error);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    return () => unsubscribe();
+  }, [router]);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <Loader2 className="w-10 h-10 animate-spin text-indigo-600" />
+      </div>
+    );
+  }
+
+  // Determine current active plan from sites
+  let highestPlan = null;
+  sites.forEach(site => {
+    if (site.planStatus === 'active' && site.planId) {
+      if (!highestPlan) highestPlan = site.planId;
+      else if (site.planId === '6month') highestPlan = '6month';
+    }
+  });
+
+  const activePlanDetails = highestPlan ? getPlan(highestPlan) : null;
+
+  return (
+    <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
+      {/* Sidebar Desktop */}
+      <aside className="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col flex-shrink-0">
+        <div className="p-6 border-b border-slate-100 flex items-center">
+           <Image src="/logo-transparent.png" alt="Sitezo" width={180} height={64} className="h-8 w-auto object-contain origin-left" />
+        </div>
+        <div className="p-4 flex-1">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-3">Main Menu</p>
+          <nav className="space-y-1">
+            <button onClick={() => router.push('/dashboard')} className="flex items-center gap-3 w-full px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-medium transition-colors">
+              <LayoutDashboard className="w-5 h-5 text-slate-400" /> My Sites
+            </button>
+            <button className="flex items-center gap-3 w-full px-3 py-2.5 bg-indigo-50 text-indigo-700 rounded-xl font-bold transition-colors">
+              <CreditCard className="w-5 h-5" /> Billing
+            </button>
+            <button className="flex items-center justify-between w-full px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-medium transition-colors opacity-60 cursor-not-allowed">
+              <div className="flex items-center gap-3">
+                <Settings className="w-5 h-5 text-slate-400" /> Account Settings
+              </div>
+              <span className="text-[9px] bg-slate-200 text-slate-500 px-1.5 py-0.5 rounded-full uppercase font-bold">Soon</span>
+            </button>
+          </nav>
+        </div>
+        <div className="mt-auto p-4 border-t border-slate-100">
+          <button onClick={handleLogout} className="flex items-center gap-3 w-full px-3 py-2 text-slate-500 hover:text-slate-900 transition-colors font-medium">
+            <LogOut className="w-4 h-4" /> Logout
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto relative p-6 sm:p-10">
+        <div className="max-w-4xl mx-auto">
+          {/* Mobile Header */}
+          <div className="md:hidden flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
+             <div className="flex items-center">
+                <Image src="/logo-transparent.png" alt="Sitezo" width={150} height={50} className="h-7 w-auto object-contain origin-left" />
+             </div>
+             <button onClick={handleLogout}><LogOut className="w-5 h-5 text-slate-500"/></button>
+          </div>
+
+          <div className="mb-10">
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Billing & Plans</h1>
+            <p className="text-slate-500 mt-1">Manage your subscriptions and upgrade your account.</p>
+          </div>
+
+          {/* Current Plan Section */}
+          <section className="mb-12">
+            <h2 className="text-xl font-bold text-slate-900 mb-4">Current Plan</h2>
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              {activePlanDetails ? (
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="text-lg font-bold text-slate-900">{activePlanDetails.name}</h3>
+                      <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3" /> Active
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-500">Your account is active and you have access to {activePlanDetails.id === '6month' ? 'up to 3 sites' : '1 site'}.</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-2xl font-bold text-slate-900">₹{activePlanDetails.price}</p>
+                    <p className="text-xs text-slate-500 font-medium">{activePlanDetails.period}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-4 text-slate-600">
+                  <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
+                    <AlertCircle className="w-6 h-6 text-slate-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900">No Active Subscription</h3>
+                    <p className="text-sm text-slate-500">You are currently on a free or pending tier. Upgrade to publish your sites.</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Available Plans Section */}
+          <section>
+            <h2 className="text-xl font-bold text-slate-900 mb-4">Available Plans</h2>
+            <div className="grid md:grid-cols-2 gap-6">
+              {plans.map((plan) => (
+                <div 
+                  key={plan.id}
+                  className={`bg-white rounded-2xl border p-6 flex flex-col relative transition-all ${
+                    plan.highlight ? 'border-indigo-500 shadow-md ring-1 ring-indigo-500' : 'border-slate-200 shadow-sm hover:border-indigo-200'
+                  }`}
+                >
+                  {plan.highlight && (
+                    <div className="absolute top-0 right-6 -translate-y-1/2">
+                      <span className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                        {plan.badge || 'Popular'}
+                      </span>
+                    </div>
+                  )}
+                  
+                  <div className="mb-4">
+                    <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
+                    <p className="text-sm text-slate-500 mt-1 h-10">{plan.desc}</p>
+                  </div>
+                  
+                  <div className="mb-6 flex items-baseline gap-1">
+                    <span className="text-3xl font-extrabold text-slate-900">₹{plan.price}</span>
+                    <span className="text-sm font-medium text-slate-500">{plan.period}</span>
+                  </div>
+                  
+                  <ul className="space-y-3 mb-8 flex-1">
+                    {plan.features.map((feature, i) => (
+                      <li key={i} className="flex items-start gap-3 text-sm text-slate-600">
+                        <CheckCircle2 className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  
+                  <button 
+                    onClick={() => {
+                      if (sites.length > 0) {
+                        router.push(`/dashboard/${sites[0].slug}?billing=true`);
+                      } else {
+                        router.push('/create');
+                      }
+                    }}
+                    className={`w-full py-2.5 rounded-xl font-bold transition-all ${
+                      activePlanDetails?.id === plan.id 
+                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                        : plan.highlight
+                          ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'
+                          : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-indigo-600'
+                    }`}
+                    disabled={activePlanDetails?.id === plan.id}
+                  >
+                    {activePlanDetails?.id === plan.id ? 'Current Plan' : 'Select Plan'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  );
+}

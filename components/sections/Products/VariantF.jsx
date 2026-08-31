@@ -64,12 +64,8 @@ export default function ProductsVariantF({ data, themeColor }) {
                   {product.price}
                 </div>
                 
-                {/* Add to Cart Square Button (Bottom Right) */}
-                <button 
-                  className="absolute bottom-0 right-0 w-8 h-8 flex items-center justify-center text-white transition-transform hover:scale-110 shadow-sm"
-                  style={{ backgroundColor: themeColor }}
-                >
-                  <ShoppingBag className="w-4 h-4" />
+                <button className="flex-1 w-full py-2.5 text-white text-sm font-bold tracking-widest uppercase hover:opacity-80 transition-opacity" style={{ backgroundColor: themeColor }}>
+                  {product.buttonText || data.buttonText || 'Add to Cart'}
                 </button>
               </div>
             </motion.div>

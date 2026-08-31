@@ -72,7 +72,7 @@ export default function ProductsVariantC({ data, themeColor }) {
                     <button 
                       className="px-8 py-4 bg-slate-900 text-white font-medium text-sm rounded-full hover:bg-slate-800 transition-colors shadow-lg"
                     >
-                      Shop Now
+                      {product.buttonText || data.buttonText || 'Shop Now'}
                     </button>
                   </div>
                 </motion.div>

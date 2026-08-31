@@ -22,6 +22,7 @@ export default function VisualEditor({ initialData }) {
   const [aiPrompt, setAiPrompt] = useState("");
   const [isModifyingAi, setIsModifyingAi] = useState(false);
   const [aiTargetSection, setAiTargetSection] = useState(null);
+  const [aiError, setAiError] = useState(null);
 
   // Debounced save
   useEffect(() => {
@@ -170,19 +171,23 @@ export default function VisualEditor({ initialData }) {
   const handleAiModify = async () => {
     if (!aiPrompt.trim() || isModifyingAi) return;
     setIsModifyingAi(true);
+    setAiError(null);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
     try {
       const res = await fetch('/api/ai-modify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           currentData: { pages: data.pages, theme_color: data.theme_color },
           prompt: aiPrompt,
           targetSection: aiTargetSection
         })
       });
+      clearTimeout(timeoutId);
       if (res.ok) {
         const modifiedData = await res.json();
-        // Determine if we need to reset the currentPageId if the current page was removed by AI
         let nextCurrentPageId = currentPageId;
         if (!modifiedData.pages.find(p => p.id === currentPageId)) {
           nextCurrentPageId = modifiedData.pages[0]?.id || 'home';
@@ -190,16 +195,24 @@ export default function VisualEditor({ initialData }) {
         setData({ ...data, pages: modifiedData.pages, theme_color: modifiedData.theme_color });
         setCurrentPageId(nextCurrentPageId);
         setAiPrompt("");
+        setAiError(null);
       } else {
-        alert("AI Modification failed. Please try again.");
+        const errBody = await res.json().catch(() => ({}));
+        setAiError(errBody.details || 'AI modification failed. Please try again.');
       }
     } catch (e) {
-      console.error(e);
-      alert("Error reaching AI service.");
+      clearTimeout(timeoutId);
+      if (e.name === 'AbortError') {
+        setAiError('Request timed out. Try a shorter/simpler prompt.');
+      } else {
+        console.error(e);
+        setAiError('Could not reach AI service. Check your connection.');
+      }
     } finally {
       setIsModifyingAi(false);
     }
   };
+
 
   const currentPageIndex = data.pages.findIndex(p => p.id === currentPageId);
   const currentPage = data.pages[currentPageIndex];
@@ -712,7 +725,7 @@ export default function VisualEditor({ initialData }) {
               <input 
                 type="text"
                 value={aiPrompt}
-                onChange={e => setAiPrompt(e.target.value)}
+                onChange={e => { setAiPrompt(e.target.value); if (aiError) setAiError(null); }}
                 onKeyDown={e => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
@@ -734,6 +747,14 @@ export default function VisualEditor({ initialData }) {
               <div className="w-full text-center pb-2 pt-1 border-t border-slate-800">
                 <span className="text-xs font-medium text-blue-400 animate-pulse flex items-center justify-center gap-2">
                   <Loader2 className="w-3 h-3 animate-spin" /> AI is magically updating your site...
+                </span>
+              </div>
+            )}
+            {!isModifyingAi && aiError && (
+              <div className="w-full px-4 pb-2 pt-1 border-t border-red-900/40">
+                <span className="text-xs font-medium text-red-400 flex items-center gap-2">
+                  <X className="w-3 h-3 flex-shrink-0" /> {aiError}
+                  <button onClick={() => setAiError(null)} className="ml-auto text-slate-500 hover:text-slate-300 transition-colors"><X className="w-3 h-3" /></button>
                 </span>
               </div>
             )}

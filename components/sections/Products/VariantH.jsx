@@ -62,8 +62,12 @@ export default function ProductsVariantH({ data, themeColor }) {
                   </span>
                   
                   {/* Cart Button */}
-                  <button className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center hover:bg-slate-200 transition-colors shadow-lg active:scale-95">
-                    <ShoppingBag className="w-6 h-6 text-slate-900" />
+                  <button className="px-4 py-2 bg-white rounded-xl font-bold text-slate-900 text-sm hover:bg-slate-200 transition-colors shadow-lg active:scale-95 flex items-center gap-2">
+                    {product.buttonText || data.buttonText ? (
+                      product.buttonText || data.buttonText
+                    ) : (
+                      <ShoppingBag className="w-6 h-6 text-slate-900" />
+                    )}
                   </button>
                 </div>
               </div>
