@@ -56,7 +56,6 @@ export default function Dashboard({ params }) {
             services: data.services || [],
             images: data.images || []
           });
-        }
         } else {
           // If the document does not exist or does not belong to the user, redirect them
           router.push('/dashboard');
