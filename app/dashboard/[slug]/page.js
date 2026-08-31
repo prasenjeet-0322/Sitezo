@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { db, auth } from '../../lib/firebase';
+import { db, auth } from '../../../lib/firebase';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { Loader2, Plus, Trash2, ExternalLink, LogOut, Check, CreditCard, Calendar, X, CheckCircle2, Globe, LayoutDashboard, Settings } from 'lucide-react';
-import { plans } from '../../lib/plans';
+import { plans } from '../../../lib/plans';
 
 import { use } from 'react';
 
