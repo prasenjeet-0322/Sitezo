@@ -7,13 +7,15 @@ import Link from 'next/link';
 import { db, auth } from '../../lib/firebase';
 import { collection, query, where, getDocs, doc, deleteDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { Loader2, Plus, LogOut, LayoutDashboard, Settings, ExternalLink, Globe, Trash2, CreditCard } from 'lucide-react';
+import { Loader2, Plus, LogOut, LayoutDashboard, Settings, ExternalLink, Globe, Trash2, CreditCard, AlertCircle } from 'lucide-react';
 
 export default function MySites() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [sites, setSites] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showLimitModal, setShowLimitModal] = useState(false);
+  const [highestPlan, setHighestPlan] = useState(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -33,6 +35,14 @@ export default function MySites() {
           fetchedSites.push({ id: doc.id, ...doc.data() });
         });
         
+        let highest = null;
+        fetchedSites.forEach(site => {
+          if (site.planStatus === 'active' && site.planId) {
+            if (!highest) highest = site.planId;
+            else if (site.planId === '6month') highest = '6month';
+          }
+        });
+        setHighestPlan(highest);
         setSites(fetchedSites);
       } catch (error) {
         console.error("Error fetching sites:", error);
@@ -61,6 +71,16 @@ export default function MySites() {
     }
   };
 
+  const handleCreateClick = (e) => {
+    e.preventDefault();
+    const maxSites = highestPlan === '6month' ? 3 : 1;
+    if (sites.length >= maxSites) {
+      setShowLimitModal(true);
+    } else {
+      router.push('/create');
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
@@ -71,6 +91,35 @@ export default function MySites() {
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
+      {showLimitModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl relative">
+            <button onClick={() => setShowLimitModal(false)} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <div className="w-16 h-16 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
+              <AlertCircle className="w-8 h-8" />
+            </div>
+            <h3 className="text-2xl font-bold text-slate-900 text-center mb-4">Limit Reached</h3>
+            <p className="text-slate-600 text-center mb-8">
+              {highestPlan === '6month' 
+                ? "This plan contain only 3 websites."
+                : "Upgrade your plan to add more business websites."}
+            </p>
+            <div className="flex gap-3">
+              <button onClick={() => setShowLimitModal(false)} className="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-colors">
+                Close
+              </button>
+              {highestPlan !== '6month' && (
+                <button onClick={() => router.push('/dashboard/billing')} className="flex-1 px-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-colors">
+                  Upgrade Plan
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Sidebar Desktop */}
       <aside className="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col flex-shrink-0">
         <div className="p-6 border-b border-slate-100 flex items-center">
@@ -120,10 +169,10 @@ export default function MySites() {
               <p className="text-slate-500 mt-1">Manage and edit your created websites.</p>
             </div>
             
-            <Link href="/create" className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 transition-colors shadow-sm">
+            <button onClick={handleCreateClick} className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 transition-colors shadow-sm">
               <Plus className="w-5 h-5" />
               Create New Site
-            </Link>
+            </button>
           </div>
 
           {sites.length === 0 ? (
@@ -133,10 +182,10 @@ export default function MySites() {
               </div>
               <h3 className="text-xl font-bold text-slate-900 mb-2">No sites found</h3>
               <p className="text-slate-500 mb-6 max-w-sm mx-auto">You haven't created any websites yet. Start building your online presence today!</p>
-              <Link href="/create" className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 transition-colors shadow-sm">
+              <button onClick={handleCreateClick} className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 transition-colors shadow-sm">
                 <Plus className="w-5 h-5" />
                 Create Your First Site
-              </Link>
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

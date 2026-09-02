@@ -53,7 +53,7 @@ export default function ProductsVariantA({ data, themeColor }) {
                 <img 
                   src={product.image} 
                   alt={product.name}
-                  className="w-full h-full object-cover mix-blend-multiply transition-transform duration-1000 group-hover:scale-110"
+                  className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
                 />
                 
                 {/* Overlay & Add to Cart */}

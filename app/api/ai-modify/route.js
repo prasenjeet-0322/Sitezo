@@ -55,16 +55,22 @@ INSTRUCTIONS:
    Example: "customLayout": { "columns": 4 }. This will dynamically override the grid column count on desktop screens.
 6. If the user asks for a design change that cannot be done with customColors alone (e.g. hover effects, animations, 3D flip cards, glassmorphism, custom shadows, borders, transitions), inject an "injectCSS" string into that section's data.
    - Use SECTION_ID as a placeholder for the section's CSS scope — it will be auto-replaced with the real scoped CSS ID at runtime.
+   - To target the cards themselves, ALWAYS use SECTION_ID .group (all card wrappers have the .group class). Do not use wildcard classes like [class*="rounded"] as they break internal elements.
    - This CSS is FULLY SCOPED so it only affects this section and won't break the rest of the page.
    - You can use any valid CSS including @keyframes, :hover, ::before, ::after, transitions, transforms, box-shadow, backdrop-filter, etc.
    - Example for glowing card hover effect:
-     "injectCSS": "SECTION_ID [class*='rounded'][class*='border'] { transition: all 0.3s ease; } SECTION_ID [class*='rounded'][class*='border']:hover { box-shadow: 0 0 30px rgba(139,92,246,0.6); transform: translateY(-4px); border-color: #7c3aed !important; }"
+     "injectCSS": "SECTION_ID .group { transition: all 0.3s ease; } SECTION_ID .group:hover { box-shadow: 0 0 30px rgba(139,92,246,0.6); transform: translateY(-4px); border-color: #7c3aed !important; }"
    - Example for animated gradient background:
      "injectCSS": "@keyframes gradientShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} } SECTION_ID section { background: linear-gradient(270deg,#ee7752,#e73c7e,#23a6d5,#23d5ab) !important; background-size: 400% 400% !important; animation: gradientShift 8s ease infinite !important; }"
+   - Example to change card shape (e.g., to square or circle), you MUST override the hardcoded height:
+     "injectCSS": "SECTION_ID .group { height: auto !important; aspect-ratio: 1 / 1 !important; } SECTION_ID .group img { aspect-ratio: 1 / 1 !important; object-fit: cover !important; }"
    - Example for glassmorphism cards:
-     "injectCSS": "SECTION_ID [class*='rounded'][class*='border'] { background: rgba(255,255,255,0.1) !important; backdrop-filter: blur(12px) !important; border: 1px solid rgba(255,255,255,0.2) !important; box-shadow: 0 8px 32px rgba(0,0,0,0.2) !important; }"
-7. Keep the exact same JSON structure, returning the FULL, complete, modified JSON.
-8. Do not include any markdown formatting, only return valid JSON.
+     "injectCSS": "SECTION_ID .group { background: rgba(255,255,255,0.1) !important; backdrop-filter: blur(12px) !important; border: 1px solid rgba(255,255,255,0.2) !important; box-shadow: 0 8px 32px rgba(0,0,0,0.2) !important; }"
+7. CRITICAL: If the user asks for a completely new design, shape, or color for the cards, you MUST clear or overwrite any existing "injectCSS" or "customColors" data so the old broken styles don't conflict with the new ones.
+8. CRITICAL: ALWAYS preserve existing "image" URLs in the data (like products or gallery items) when changing designs, unless the user explicitly asks to remove them. If the user asks to add images, provide high-quality Unsplash URLs.
+9. CRITICAL: If you change the card background to white or a light color, you MUST set "customColors.headingColor" and "customColors.text" to a dark color (e.g., "#000000") so the text remains visible!
+10. Keep the exact same JSON structure, returning the FULL, complete, modified JSON.
+11. Do not include any markdown formatting, only return valid JSON.
 
 Return exactly this structure:
 {
@@ -77,10 +83,7 @@ Return exactly this structure:
     for (const modelName of modelOptions) {
       try {
         model = genAI.getGenerativeModel({ model: modelName });
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 25000);
-        result = await model.generateContent(systemInstruction, { signal: controller.signal });
-        clearTimeout(timeout);
+        result = await model.generateContent(systemInstruction);
         break; // Success!
       } catch (err) {
         modelErrors.push(`${modelName}: ${err.message}`);
@@ -90,8 +93,8 @@ Return exactly this structure:
 
     if (!result) {
       const errorString = modelErrors.join(' | ');
-      if (errorString.includes('503') || errorString.includes('aborted')) {
-        throw new Error('AI is currently experiencing high demand. Please try again in a moment.');
+      if (errorString.includes('503') || errorString.includes('aborted') || errorString.includes('429') || errorString.includes('quota')) {
+        throw new Error('AI API is currently experiencing high demand or quota limits. Please wait a moment and try again.');
       }
       throw new Error(`AI modification failed. Please try again later.`);
     }

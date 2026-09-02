@@ -32,10 +32,10 @@ export default function ProductsVariantB({ data, themeColor }) {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.8, delay: idx * 0.15 }}
-              className="group relative rounded-[2rem] bg-[#0a0a0a] border border-white/5 overflow-hidden flex flex-col h-[600px] hover:border-white/20 transition-all duration-700"
+              className="group relative rounded-[2rem] bg-[#0a0a0a] border border-white/5 overflow-hidden h-[600px] hover:border-white/20 transition-all duration-700 block"
             >
               {/* Image Section */}
-              <div className="relative h-2/3 w-full bg-black/50 overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-[66.666%] bg-black/50 overflow-hidden">
                 <img 
                   src={product.image} 
                   alt={product.name}
@@ -45,7 +45,7 @@ export default function ProductsVariantB({ data, themeColor }) {
               </div>
 
               {/* Text Section */}
-              <div className="relative z-20 flex flex-col flex-grow p-8 justify-end">
+              <div className="absolute bottom-0 left-0 w-full h-[33.333%] z-20 flex flex-col p-8 justify-end">
                 <h3 className="text-2xl font-bold text-white mb-2 group-hover:-translate-y-2 transition-transform duration-500">
                   {product.name}
                 </h3>

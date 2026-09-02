@@ -172,20 +172,16 @@ export default function VisualEditor({ initialData }) {
     if (!aiPrompt.trim() || isModifyingAi) return;
     setIsModifyingAi(true);
     setAiError(null);
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 60000);
     try {
       const res = await fetch('/api/ai-modify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
         body: JSON.stringify({
           currentData: { pages: data.pages, theme_color: data.theme_color },
           prompt: aiPrompt,
           targetSection: aiTargetSection
         })
       });
-      clearTimeout(timeoutId);
       if (res.ok) {
         const modifiedData = await res.json();
         let nextCurrentPageId = currentPageId;
@@ -201,13 +197,8 @@ export default function VisualEditor({ initialData }) {
         setAiError(errBody.details || 'AI modification failed. Please try again.');
       }
     } catch (e) {
-      clearTimeout(timeoutId);
-      if (e.name === 'AbortError') {
-        setAiError('Request timed out. Try a shorter/simpler prompt.');
-      } else {
-        console.error(e);
-        setAiError('Could not reach AI service. Check your connection.');
-      }
+      console.error(e);
+      setAiError('Could not reach AI service. Check your connection or the server logs.');
     } finally {
       setIsModifyingAi(false);
     }

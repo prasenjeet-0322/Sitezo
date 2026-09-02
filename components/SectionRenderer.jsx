@@ -123,36 +123,37 @@ export default function SectionRenderer({ type, variant = 'A', data, themeColor 
     }
   }
 
-  // Card background: broad selectors for rounded card containers
+  // Card background: targets explicit card-item class or direct children of grids
   if (c.cardBackground) {
     css += `
-      #${sectionId} [class*="rounded"][class*="bg-white"],
-      #${sectionId} [class*="rounded"][class*="bg-slate"],
-      #${sectionId} [class*="rounded"][class*="bg-[#"],
-      #${sectionId} [class*="rounded"][class*="border"],
-      #${sectionId} [class*="rounded"][class*="shadow"],
-      #${sectionId} [class*="rounded"][class*="group "],
-      #${sectionId} [class*="rounded-"][class*="overflow"],
-      #${sectionId} .card-item { background: ${c.cardBackground} !important; }
+      #${sectionId} .card-item,
+      #${sectionId} [class*="grid-cols-"] > div:not([class*="absolute"]):not([class*="relative z-"]) { 
+        background: ${c.cardBackground} !important; 
+        padding: 1.5rem !important;
+      }
     \n`;
   }
 
   // Card shape (border-radius)
   if (c.cardBorderRadius) {
     css += `
-      #${sectionId} [class*="rounded-"][class*="border"],
-      #${sectionId} [class*="rounded-"][class*="shadow"],
-      #${sectionId} [class*="rounded-"][class*="bg-"],
-      #${sectionId} .card-item { border-radius: ${c.cardBorderRadius} !important; }
+      #${sectionId} .card-item,
+      #${sectionId} [class*="grid-cols-"] > div:not([class*="absolute"]):not([class*="relative z-"]) { 
+        border-radius: ${c.cardBorderRadius} !important; 
+        overflow: hidden !important;
+      }
     \n`;
   }
 
   // Card border color
   if (c.cardBorder) {
     css += `
-      #${sectionId} [class*="border-slate"],
-      #${sectionId} [class*="border-white"],
-      #${sectionId} .card-item { border-color: ${c.cardBorder} !important; border-width: 1px; border-style: solid; }
+      #${sectionId} .card-item,
+      #${sectionId} [class*="grid-cols-"] > div:not([class*="absolute"]):not([class*="relative z-"]) { 
+        border-color: ${c.cardBorder} !important; 
+        border-width: 1px !important; 
+        border-style: solid !important; 
+      }
     \n`;
   }
 
