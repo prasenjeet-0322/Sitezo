@@ -103,9 +103,43 @@ const defaultJewelryCategories = [
   { id: 'charms', name: 'Charms', image: 'https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?auto=format&fit=crop&w=200&q=80' }
 ];
 
+const sanitizeSiteData = (raw) => {
+  if (!raw || !raw.pages) return raw;
+  const BROKEN_404_URL = "photo-1605100804763-247f67b2548e";
+  const WORKING_RING_URL = "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=600&q=80";
+  const WORKING_RING_THUMB = "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=200&q=80";
+
+  const sanitizedPages = raw.pages.map(page => ({
+    ...page,
+    sections: (page.sections || []).map(sec => {
+      if (!sec.data) return sec;
+      const sd = { ...sec.data };
+      if (Array.isArray(sd.products)) {
+        sd.products = sd.products.map(p => {
+          if (p.image && p.image.includes(BROKEN_404_URL)) {
+            return { ...p, image: WORKING_RING_URL };
+          }
+          return p;
+        });
+      }
+      if (Array.isArray(sd.categories)) {
+        sd.categories = sd.categories.map(c => {
+          if (c.image && c.image.includes(BROKEN_404_URL)) {
+            return { ...c, image: WORKING_RING_THUMB };
+          }
+          return c;
+        });
+      }
+      return { ...sec, data: sd };
+    })
+  }));
+
+  return { ...raw, pages: sanitizedPages };
+};
+
 export default function VisualEditor({ initialData }) {
   const router = useRouter();
-  const [data, setData] = useState(initialData);
+  const [data, setData] = useState(() => sanitizeSiteData(initialData));
   const [saving, setSaving] = useState(false);
   const [showPlanModal, setShowPlanModal] = useState(false);
   const [showWarningModal, setShowWarningModal] = useState(false);
@@ -563,19 +597,78 @@ export default function VisualEditor({ initialData }) {
     }
   };
 
-  // Reusable Image Upload & URL input component with direct file upload and instant Data URL / SVG processing
+  // High-performance client-side image compression to prevent large base64 strings
+  const compressImageFile = (file, maxWidth = 900, maxHeight = 900, quality = 0.82) => {
+    return new Promise((resolve, reject) => {
+      if (file.type === 'image/svg+xml' || file.name?.endsWith('.svg')) {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new window.Image();
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxWidth || height > maxHeight) {
+            if (width > height) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            } else {
+              width = Math.round((width * maxHeight) / height);
+              height = maxHeight;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          try {
+            const webpUrl = canvas.toDataURL('image/webp', quality);
+            if (webpUrl && webpUrl.startsWith('data:image/webp')) {
+              resolve(webpUrl);
+              return;
+            }
+          } catch (err) {}
+          
+          const jpegUrl = canvas.toDataURL('image/jpeg', quality);
+          resolve(jpegUrl);
+        };
+        img.onerror = () => {
+          resolve(event.target.result);
+        };
+        img.src = event.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // Reusable Image Upload & URL input component with direct file upload, instant compression and preview
   const ImageUploadField = ({ label, value, onChange, placeholder = "Upload image or paste link..." }) => {
     const [mode, setMode] = useState('upload'); // 'upload' or 'url'
+    const [isProcessing, setIsProcessing] = useState(false);
     const fileInputRef = useRef(null);
 
-    const processFile = (file) => {
+    const processFile = async (file) => {
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target.result;
-        onChange(result);
-      };
-      reader.readAsDataURL(file);
+      setIsProcessing(true);
+      try {
+        const compressedDataUrl = await compressImageFile(file);
+        onChange(compressedDataUrl);
+      } catch (err) {
+        console.error("Failed to process image upload", err);
+      } finally {
+        setIsProcessing(false);
+      }
     };
 
     return (
@@ -613,13 +706,23 @@ export default function VisualEditor({ initialData }) {
             />
             <button
               type="button"
+              disabled={isProcessing}
               onClick={() => fileInputRef.current?.click()}
-              className="flex-1 p-2.5 bg-slate-50 hover:bg-blue-50/50 border border-dashed border-slate-300 hover:border-blue-400 rounded-xl text-xs font-bold text-slate-600 hover:text-blue-700 transition-all flex items-center justify-center gap-2"
+              className="flex-1 p-2.5 bg-slate-50 hover:bg-blue-50/50 border border-dashed border-slate-300 hover:border-blue-400 rounded-xl text-xs font-bold text-slate-600 hover:text-blue-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              <Upload className="w-4 h-4 text-blue-600" />
-              <span>{value ? 'Replace Uploaded Image' : 'Choose File (SVG / PNG / JPG)'}</span>
+              {isProcessing ? (
+                <>
+                  <Loader2 className="w-4 h-4 text-blue-600 animate-spin" />
+                  <span>Compressing & Uploading...</span>
+                </>
+              ) : (
+                <>
+                  <Upload className="w-4 h-4 text-blue-600" />
+                  <span>{value ? 'Replace Uploaded Image' : 'Choose File (SVG / PNG / JPG)'}</span>
+                </>
+              )}
             </button>
-            {value && (
+            {value && !isProcessing && (
               <div className="relative group shrink-0">
                 <img 
                   src={value} 
@@ -864,8 +967,12 @@ export default function VisualEditor({ initialData }) {
                         </div>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-500 font-bold block">Circle Thumbnail URL</span>
-                        <input type="url" placeholder="https://..." value={cat.image || ''} onChange={e => updateArrayData('categories', i, 'image', e.target.value)} className="w-full p-1.5 bg-white text-slate-900 rounded border border-slate-300 text-xs" />
+                        <ImageUploadField 
+                          label="Circle Thumbnail" 
+                          value={cat.image || ''} 
+                          onChange={val => updateArrayData('categories', i, 'image', val)} 
+                          placeholder="Upload thumbnail or paste link..."
+                        />
                       </div>
                     </div>
                   ))}
