@@ -6,7 +6,7 @@ import { doc, updateDoc, collection, query, where, getDocs } from 'firebase/fire
 import { onAuthStateChanged } from 'firebase/auth';
 import SectionRenderer from './SectionRenderer';
 import SiteFooter from './SiteFooter';
-import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload } from 'lucide-react';
+import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload, Globe, Link2, Copy, Rocket, Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { plans } from '../lib/plans';
 
@@ -125,6 +125,27 @@ export default function VisualEditor({ initialData }) {
     data.planStatus === 'active' || Boolean(data.published) || Boolean(data.planId)
   );
 
+  // Publish Name & Subdomain configuration state
+  const [showPublishNameModal, setShowPublishNameModal] = useState(false);
+  const [publishSiteName, setPublishSiteName] = useState(
+    data.business_name || data.pages?.[0]?.sections?.find(s => s.type === 'hero' || s.type === 'navbar')?.data?.business_name || 'My Jewelry Store'
+  );
+  const [publishSlug, setPublishSlug] = useState(data.slug || '');
+  const [slugChecking, setSlugChecking] = useState(false);
+  const [slugError, setSlugError] = useState('');
+  const [publishedLiveUrl, setPublishedLiveUrl] = useState(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleSlugFormat = (val) => {
+    const formatted = val
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-/, '');
+    setPublishSlug(formatted);
+    setSlugError('');
+  };
+
   // Check if user already owns an active subscription across any sites or on this specific site
   useEffect(() => {
     if (data.planStatus === 'active' || data.published || data.planId) {
@@ -220,6 +241,78 @@ export default function VisualEditor({ initialData }) {
     });
   };
 
+  const handlePublishClick = () => {
+    if (hasPlaceholders()) {
+      setShowWarningModal(true);
+      return;
+    }
+    setShowPublishNameModal(true);
+  };
+
+  const handlePublishConfirm = async () => {
+    if (!publishSlug || publishSlug.trim().length < 3) {
+      setSlugError('Please enter a website name/subdomain with at least 3 characters.');
+      return;
+    }
+
+    setSlugChecking(true);
+    setSlugError('');
+
+    try {
+      const cleanSlug = publishSlug.trim().toLowerCase();
+      
+      // Check if slug changed and if it is taken by another client
+      if (cleanSlug !== data.slug) {
+        const q = query(collection(db, 'clients'), where('slug', '==', cleanSlug));
+        const snap = await getDocs(q);
+        const existsOther = snap.docs.some(d => d.id !== data.id);
+        if (existsOther) {
+          setSlugError('This website name/subdomain is already taken. Please choose another.');
+          setSlugChecking(false);
+          return;
+        }
+      }
+
+      // Update local state and Firestore
+      const newBusinessName = publishSiteName.trim() || data.business_name || 'My Store';
+      
+      await updateDoc(doc(db, 'clients', data.id), {
+        business_name: newBusinessName,
+        slug: cleanSlug
+      });
+
+      setData(prev => ({
+        ...prev,
+        business_name: newBusinessName,
+        slug: cleanSlug
+      }));
+
+      setShowPublishNameModal(false);
+      setSlugChecking(false);
+
+      // Now proceed to publish (if has plan -> live; if not -> pricing modal)
+      if (hasActivePlan || data.planStatus === 'active' || data.published || data.planId) {
+        setSaving(true);
+        await updateDoc(doc(db, 'clients', data.id), { 
+          published: true, 
+          planStatus: 'active',
+          business_name: newBusinessName,
+          slug: cleanSlug
+        });
+        setData(prev => ({ ...prev, published: true, planStatus: 'active', slug: cleanSlug, business_name: newBusinessName }));
+        setHasActivePlan(true);
+        setSaving(false);
+        setPublishedLiveUrl(`${window.location.origin}/site/${cleanSlug}`);
+      } else {
+        setShowPlanModal(true);
+      }
+    } catch (err) {
+      console.error(err);
+      setSlugError(err.message || 'Failed to update website name');
+      setSlugChecking(false);
+    }
+  };
+
   const handlePublish = async (selectedPlanId = null, skipCheck = false) => {
     if (!skipCheck && hasPlaceholders()) {
       setPendingPlanId(selectedPlanId);
@@ -238,8 +331,7 @@ export default function VisualEditor({ initialData }) {
         setData(prev => ({ ...prev, published: true, planStatus: 'active' }));
         setHasActivePlan(true);
         setSaving(false);
-        alert("🎉 Your website has been published and is now live!");
-        router.push('/dashboard');
+        setPublishedLiveUrl(`${window.location.origin}/site/${data.slug || publishSlug}`);
         return;
       }
 
@@ -1144,6 +1236,31 @@ export default function VisualEditor({ initialData }) {
                 <p className="text-[10px] text-slate-500 mt-2 leading-tight">Selecting a template will instantly update the design of every section across your entire website.</p>
               </div>
 
+              {/* Website Name & Custom Domain Subdomain */}
+              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-blue-600" /> Website Name & URL
+                  </span>
+                  <button
+                    onClick={() => setShowPublishNameModal(true)}
+                    className="text-[10px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200"
+                  >
+                    Edit
+                  </button>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="text-xs font-bold text-slate-900 truncate">
+                    {data.business_name || publishSiteName}
+                  </div>
+                  <div className="text-[11px] font-mono text-blue-600 truncate flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200">
+                    <Link2 className="w-3 h-3 text-slate-400 shrink-0" />
+                    <span className="truncate">{data.slug || publishSlug}.sitezo.com</span>
+                  </div>
+                </div>
+              </div>
+
               {/* Theme Color */}
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"><Palette className="w-4 h-4 text-slate-500"/> Global Theme</h3>
@@ -1180,16 +1297,16 @@ export default function VisualEditor({ initialData }) {
 
         <div className="p-4 border-t border-slate-200 sticky bottom-0 bg-white flex gap-3 shadow-sm">
           <button 
-            onClick={() => window.open(`/site/${data.slug}`, '_blank')}
+            onClick={() => window.open(`/site/${data.slug || publishSlug}`, '_blank')}
             className="flex-1 bg-slate-100 border border-slate-300 hover:bg-slate-200 text-slate-700 font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
           >
             <ExternalLink className="w-4 h-4" /> Preview
           </button>
           <button 
-            onClick={() => handlePublish()}
+            onClick={handlePublishClick}
             className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm shadow-sm"
           >
-            Publish Site
+            <Rocket className="w-4 h-4" /> Publish Site
           </button>
         </div>
       </div>
@@ -1991,6 +2108,161 @@ export default function VisualEditor({ initialData }) {
           </div>
         );
       })()}
+      {/* Website Publish Name & Custom Subdomain Configuration Modal */}
+      {showPublishNameModal && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[120] flex items-center justify-center p-4 font-sans animate-in fade-in duration-200">
+          <div className="bg-white border border-slate-200 text-slate-900 rounded-3xl w-full max-w-lg p-6 sm:p-8 shadow-2xl relative animate-in zoom-in-95 duration-200">
+            <button 
+              onClick={() => { setShowPublishNameModal(false); setSlugError(''); }}
+              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
+                <Rocket className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-xl font-black text-slate-900 tracking-tight">Publish Your Website</h2>
+                <p className="text-xs text-slate-500 mt-0.5">Customize your brand name and official website link</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {/* Business Name Field */}
+              <div>
+                <label className="text-xs font-bold text-slate-700 uppercase block mb-1">
+                  Website / Store Name
+                </label>
+                <input 
+                  type="text" 
+                  value={publishSiteName} 
+                  onChange={e => setPublishSiteName(e.target.value)} 
+                  placeholder="e.g. Aura Jewels & Fine Gemstones"
+                  className="w-full p-3 bg-white text-slate-900 rounded-xl border border-slate-300 text-sm font-semibold focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none shadow-2xs"
+                />
+              </div>
+
+              {/* Subdomain Slug Field */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-bold text-slate-700 uppercase block">
+                    Custom Subdomain / Web Link
+                  </label>
+                  <span className="text-[10px] text-slate-400 font-medium">Auto-formatted URL</span>
+                </div>
+
+                <div className="flex items-center rounded-xl border border-slate-300 bg-slate-50 focus-within:border-blue-600 focus-within:bg-white overflow-hidden shadow-2xs">
+                  <span className="pl-3 pr-1 text-xs text-slate-400 font-mono select-none">https://</span>
+                  <input 
+                    type="text" 
+                    value={publishSlug} 
+                    onChange={e => handleSlugFormat(e.target.value)} 
+                    placeholder="mybrand"
+                    className="flex-1 py-3 px-1 bg-transparent text-slate-900 text-sm font-mono font-bold outline-none"
+                  />
+                  <span className="pr-3 pl-1 text-xs text-blue-600 font-mono font-semibold select-none">.sitezo.com</span>
+                </div>
+
+                {/* Live Preview Pill */}
+                <div className="mt-2 flex items-center gap-1.5 p-2 bg-blue-50/70 border border-blue-100 rounded-lg text-[11px] text-blue-800">
+                  <Globe className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <span className="text-slate-500">Live URL:</span>
+                  <span className="font-mono font-bold truncate">https://{publishSlug || 'your-brand'}.sitezo.com</span>
+                </div>
+              </div>
+
+              {slugError && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-600 font-medium animate-in fade-in">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{slugError}</span>
+                </div>
+              )}
+
+              <div className="pt-2 flex gap-3">
+                <button
+                  onClick={() => { setShowPublishNameModal(false); setSlugError(''); }}
+                  className="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handlePublishConfirm}
+                  disabled={slugChecking}
+                  className="flex-1 py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-md active:scale-95 disabled:opacity-50"
+                >
+                  {slugChecking ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Checking...
+                    </>
+                  ) : (
+                    <>
+                      <Rocket className="w-4 h-4" /> Confirm & Publish
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* Published Live Success Celebration Modal */}
+      {publishedLiveUrl && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[130] flex items-center justify-center p-4 font-sans animate-in fade-in duration-200">
+          <div className="bg-white border border-slate-200 text-slate-900 rounded-3xl w-full max-w-md p-6 sm:p-8 text-center shadow-2xl relative animate-in zoom-in-95 duration-200 space-y-4">
+            <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mx-auto">
+              <Sparkles className="w-8 h-8" />
+            </div>
+
+            <div>
+              <h2 className="text-2xl font-black text-slate-900 tracking-tight">Your Site is Live!</h2>
+              <p className="text-xs text-slate-500 mt-1">Anyone can now access your website using your custom link.</p>
+            </div>
+
+            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+              <span className="text-xs font-mono font-bold text-blue-700 truncate pl-1">
+                {publishedLiveUrl}
+              </span>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(publishedLiveUrl);
+                  setCopiedLink(true);
+                  setTimeout(() => setCopiedLink(false), 2500);
+                }}
+                className="px-3 py-1.5 bg-white border border-slate-200 hover:border-blue-300 text-slate-700 text-xs font-bold rounded-xl shadow-2xs flex items-center gap-1 shrink-0 transition-colors"
+              >
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
+                {copiedLink ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
+
+            <div className="pt-2 flex flex-col gap-2">
+              <a
+                href={publishedLiveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-md"
+              >
+                <ExternalLink className="w-4 h-4" /> Open Live Website
+              </a>
+              <button
+                onClick={() => {
+                  setPublishedLiveUrl(null);
+                  router.push('/dashboard');
+                }}
+                className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors"
+              >
+                Go to Dashboard
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
