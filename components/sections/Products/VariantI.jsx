@@ -26,10 +26,10 @@ export default function ProductsVariantI({ data, themeColor }) {
   const checkoutType = data.checkout_type || 'both'; // 'cart', 'whatsapp', 'both'
 
   const defaultProducts = [
-    { name: 'LUMINA SOLITAIRE PENDANT', price: '$800', reviews: 128, image: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=400&q=80' },
-    { name: 'ETERNITY DIAMOND RING', price: '$1,250', reviews: 94, image: 'https://images.unsplash.com/photo-1605100804763-247f67b2548e?auto=format&fit=crop&w=400&q=80' },
-    { name: 'CLASSIC TENNIS BRACELET', price: '$1,800', reviews: 75, image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=400&q=80' },
-    { name: 'HALO DIAMOND EARRINGS', price: '$1,150', reviews: 87, image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=400&q=80' },
+    { name: 'LUMINA SOLITAIRE PENDANT', price: '$800', reviews: 128, image: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80' },
+    { name: 'ETERNITY DIAMOND RING', price: '$1,250', reviews: 94, image: 'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=600&q=80' },
+    { name: 'CLASSIC TENNIS BRACELET', price: '$1,800', reviews: 75, image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=80' },
+    { name: 'HALO DIAMOND EARRINGS', price: '$1,150', reviews: 87, image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80' },
   ];
 
   const products = data.products || defaultProducts;
@@ -58,22 +58,12 @@ export default function ProductsVariantI({ data, themeColor }) {
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
               className="text-4xl md:text-5xl font-serif leading-[1.2] tracking-tight mb-6"
-              style={{ color: textColor, fontFamily: 'Playfair Display, serif' }}
+              style={{ fontFamily: 'Playfair Display, serif', color: textColor }}
             >
               {data.heading || 'Timeless Pieces, Unforgettable You'}
             </motion.h2>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="flex items-center gap-2 mb-6"
-            >
-              <div className="w-6 h-[1px]" style={{ backgroundColor: primaryColor }}></div>
-              <div className="w-1.5 h-1.5 rotate-45" style={{ border: `1px solid ${primaryColor}` }}></div>
-              <div className="w-6 h-[1px]" style={{ backgroundColor: primaryColor }}></div>
-            </motion.div>
+            <div className="w-12 h-0.5 bg-slate-200 mb-6" />
 
             <motion.p
               initial={{ opacity: 0, y: 20 }}
@@ -91,17 +81,18 @@ export default function ProductsVariantI({ data, themeColor }) {
               viewport={{ once: true }}
               transition={{ delay: 0.4 }}
             >
-              <button 
-                className="w-full sm:w-auto px-8 py-4 font-bold text-xs tracking-widest uppercase text-white transition-all hover:opacity-90"
+              <a 
+                href="?pageId=shop"
+                className="inline-block text-center w-full sm:w-auto px-8 py-4 font-bold text-xs tracking-widest uppercase text-white transition-all hover:opacity-90"
                 style={{ backgroundColor: buttonColor }}
               >
                 {data.button_text || 'VIEW ALL COLLECTION'}
-              </button>
+              </a>
             </motion.div>
           </div>
 
           {/* Right Products Grid */}
-          <div className="w-full lg:w-3/4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="w-full lg:w-3/4 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {products.slice(0, 4).map((product, idx) => (
               <motion.div
                 key={idx}
@@ -111,42 +102,52 @@ export default function ProductsVariantI({ data, themeColor }) {
                 transition={{ duration: 0.6, delay: 0.2 + (idx * 0.1) }}
                 className="group flex flex-col cursor-pointer"
               >
-                <div className="relative aspect-[3/4] w-full mb-4 overflow-hidden bg-[#F7F4F0] p-4 rounded-sm">
-                  <button className="absolute top-3 right-3 z-10 w-8 h-8 bg-white/50 backdrop-blur-md rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-white transition-all">
-                    <Heart className="w-4 h-4" />
+                <div className="relative aspect-[3/4] w-full mb-3 sm:mb-4 overflow-hidden bg-[#F7F4F0] p-2 sm:p-4 rounded-sm">
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      showNotification("Saved to Wishlist!");
+                    }}
+                    className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 w-7 h-7 sm:w-8 sm:h-8 bg-white/60 backdrop-blur-md rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-white transition-all"
+                  >
+                    <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </button>
-                  <img 
-                    src={product.image} 
-                    alt={product.name}
-                    className="w-full h-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-110"
-                  />
+                  <a href="?pageId=product-detail" className="block w-full h-full">
+                    <img 
+                      src={product.image} 
+                      alt={product.name}
+                      className="w-full h-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-110"
+                    />
+                  </a>
                 </div>
                 
-                <div className="text-center flex flex-col items-center">
-                  <h3 className="text-[11px] font-bold tracking-wider text-slate-800 uppercase mb-2 min-h-[32px]">
-                    {product.name}
-                  </h3>
-                  <div className="text-sm font-bold text-slate-900 mb-2">
+                <div className="text-center flex flex-col items-center flex-grow">
+                  <a href="?pageId=product-detail" className="hover:text-amber-700 transition-colors">
+                    <h3 className="text-[10px] sm:text-[11px] font-bold tracking-wider text-slate-800 uppercase mb-1 sm:mb-2 min-h-[28px] sm:min-h-[32px] line-clamp-2">
+                      {product.name}
+                    </h3>
+                  </a>
+                  <div className="text-xs sm:text-sm font-bold text-slate-900 mb-1 sm:mb-2">
                     {product.price}
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="flex">
                       {[1,2,3,4,5].map(i => (
-                        <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
+                        <Star key={i} className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-amber-400 text-amber-400" />
                       ))}
                     </div>
-                    <span className="text-[10px] text-slate-400 font-medium ml-1">({product.reviews})</span>
+                    <span className="text-[9px] sm:text-[10px] text-slate-400 font-medium ml-1">({product.reviews})</span>
                   </div>
                   
-                  <div className="mt-4 w-full">
-                    <button 
-                      onClick={() => handleWhatsAppClick(product.name)}
-                      className="w-full flex items-center justify-center py-2.5 px-3 transition-all hover:opacity-90 rounded-sm"
+                  <div className="mt-3 sm:mt-4 w-full mt-auto">
+                    <a 
+                      href="?pageId=product-detail"
+                      className="w-full flex items-center justify-center py-2 sm:py-2.5 px-2 sm:px-3 transition-all hover:opacity-90 rounded-sm"
                       style={{ backgroundColor: buttonColor }}
-                      title="Buy on WhatsApp"
+                      title="View Details"
                     >
-                      <span className="text-[10px] font-bold tracking-widest uppercase text-white">BUY NOW</span>
-                    </button>
+                      <span className="text-[9px] sm:text-[10px] font-bold tracking-widest uppercase text-white">BUY NOW</span>
+                    </a>
                   </div>
                 </div>
               </motion.div>

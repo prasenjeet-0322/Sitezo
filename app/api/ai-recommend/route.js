@@ -47,12 +47,17 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant F: Premium Luxury Grid (Wishlist hearts, specific square cart button, use for high-end retail/jewelry)
     - Variant G: App-Style E-Commerce Cards (Extremely rounded, mobile-first pill buttons)
     - Variant H: Streetwear Two-Tone Split Cards (Bold dark/light split, massive price, use for fashion/shoes)
+    - Variant I: Luxury Serif Favorites Picks (Jewelry / Luxury store)
+    - Variant J: Indian Royal Heritage Romance Grid (Polki & 92.5 Silver)
+    - Variant K: Fresh Off The Workbench New Arrivals Grid
+    - Variant L: Direct Storefront & Product Catalog (Circular category stories bar, filters, high-density grid. Perfect when user wants NO hero and NO about sections, just pure products with categories!)
 
     Available variants for 'testimonials':
     - Variant A: Simple cards with quotes
     - Variant B: Dark bold quote blocks
     - Variant C: Minimalist centered quotes
     - Variant D: App-Style Profile Stat Cards (Includes rating, earned, rate stats. Use for freelancers, team members, experts)
+    - Variant E: Celebrity Spotted in Turquoise Banner (Use for fashion/jewelry/luxury)
 
     Available variants for 'footer':
     - Variant A: Standard 3-column dark layout
@@ -61,31 +66,38 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant F: Editorial Minimalist (Symmetrical, black and white, great for blogs/luxury)
     - Variant G: Corporate Trust (Heavy 5-column grid with a massive background watermark text, perfect for SaaS/FinTech/Enterprise)
     - Variant H: Creative Agency (Highly rounded top corners, built-in top CTA bar, perfect for portfolios and agencies)
+    - Variant J: Royal Teal Concierge & VIP Newsletter Footer
+    - Variant K: Minimal Clean E-Commerce Catalog Footer
 
-    Available variants for other sections (about, gallery, contact, cta): A, B, C, D, E.
+    Available variants for 'productDetail':
+    - Variant A: Masterpiece Product Showcase (Zoom gallery, metal finish & size selector, instant WhatsApp buy, trust pillars, craftsmanship specs accordion, related products)
+
+    Available variants for other sections (about, gallery, contact, cta): A, B, C, D, E, F.
 CRITICAL INSTRUCTION 1: If the user explicitly lists specific sections they want, or explicitly asks to ignore/skip certain sections (e.g. "ignore testimonials and cta"), you MUST strictly adhere to their request. DO NOT include any extra sections they didn't ask for. Map their requested sections to the closest match from the allowed list above (ignore 'Navbar' and 'Footer' as they are built-in). If they ask for "Why Choose Us" or "Features", map it to 'about' or 'services'.
 CRITICAL INSTRUCTION 2: If the user explicitly asks for specific pages (e.g. "only home page and product page"), you MUST ONLY return those exact pages in pagesStructure. DO NOT generate any extra pages (like About or Contact) unless they asked for them or didn't specify.
+CRITICAL INSTRUCTION 3: If the user wants a direct product-first or catalog-only site (e.g. "only show products", "no hero or about, just products", "product catalog with categories", "crystal/gemstone storefront"), you MUST return a single 'home' page containing ONLY ["products"], use products variant "L" (or "F"/"G"/"H" based on aesthetic), and populate categories + rich product items in generatedContent.
+CRITICAL INSTRUCTION 4: For any store or e-commerce website, you can also add a "product-detail" page containing ["productDetail"] in pagesStructure so users can click on products and view full specifications and WhatsApp purchase options.
 
 You also have full permission to automatically generate stunning custom designs for these sections. 
 Feel free to inject beautiful CSS gradients, custom layouts, and interactive effects if it matches the business vibe!
-
-  E (Modern Dark Bento layout)
 
 Return exactly this JSON structure and nothing else:
 {
   "pagesStructure": [
     { "id": "home", "title": "Home", "sections": ["hero", "about"] },
-    { "id": "products", "title": "Shop", "sections": ["products"] }
+    { "id": "products", "title": "Shop", "sections": ["products"] },
+    { "id": "product-detail", "title": "Product Details", "sections": ["productDetail"] }
   ],
   "recommendedSections": {
-    "hero": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I",
-    "about": "A" | "B" | "C" | "D" | "E",
-    "services": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H",
-    "gallery": "A" | "B" | "C",
-    "testimonials": "A" | "B" | "C" | "D",
-    "contact": "A" | "B" | "C",
-    "products": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H",
-    "footer": "A" | "D" | "E" | "F" | "G" | "H"
+    "hero": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K",
+    "about": "A" | "B" | "C" | "D" | "E" | "F",
+    "services": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J",
+    "gallery": "A" | "B" | "C" | "D" | "E",
+    "testimonials": "A" | "B" | "C" | "D" | "E",
+    "contact": "A" | "B" | "C" | "D",
+    "products": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L",
+    "productDetail": "A",
+    "footer": "A" | "D" | "E" | "F" | "G" | "H" | "J" | "K"
   },
   "recommendedThemeColor": "#hexcode",
   "reasoning": "short explanation of why these choices fit their business",

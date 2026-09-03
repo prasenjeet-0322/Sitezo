@@ -1,13 +1,14 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, User, ShoppingBag, Menu, X, Sparkles, CheckCircle } from "lucide-react";
-import Link from "next/link";
+import { Search, User, ShoppingBag, Menu, X, Sparkles, CheckCircle, Heart } from "lucide-react";
 
-export default function NavbarVariantA({ data, themeColor }) {
+export default function NavbarVariantA({ data = {}, themeColor }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notification, setNotification] = useState(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const showNotification = (msg) => {
     setNotification(msg);
@@ -22,15 +23,15 @@ export default function NavbarVariantA({ data, themeColor }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const businessName = data.business_name || "L U M I N A";
-  const tagline = data.tagline || "J E W E L R Y";
+  const businessName = data.business_name || "YOUR BUSINESS NAME";
+  const tagline = data.tagline || "FINE JEWELLERY & LUXURY";
   
   const links = data.links || [
     { name: "HOME", href: "?pageId=home" },
     { name: "SHOP", href: "?pageId=shop" },
     { name: "COLLECTIONS", href: "?pageId=collections" },
-    { name: "ABOUT US", href: "#" },
-    { name: "CONTACT", href: "#" },
+    { name: "ABOUT US", href: "?pageId=about" },
+    { name: "CONTACT", href: "?pageId=contact" },
   ];
 
   const primaryColor = themeColor || "#B58455";
@@ -39,14 +40,13 @@ export default function NavbarVariantA({ data, themeColor }) {
   return (
     <div className="w-full relative z-50">
       {/* Top Banner */}
-      {/* Top Banner - Hidden on mobile */}
       <div 
-        className="hidden md:flex w-full py-2 px-4 items-center justify-center gap-2 text-xs md:text-sm tracking-widest uppercase font-bold text-white relative z-50"
+        className="w-full py-2 px-4 flex items-center justify-center gap-2 text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-bold text-white relative z-50"
         style={{ backgroundColor: topBarColor }}
       >
         <Sparkles className="w-3 h-3 md:w-4 md:h-4" style={{ color: primaryColor }} />
-        {data.announcement || "FREE SHIPPING ON ALL ORDERS OVER $100"}
-        <Sparkles className="w-3 h-3 md:w-4 md:h-4" style={{ color: primaryColor }} />
+        <span>{data.announcement || "FREE SHIPPING ON ALL ORDERS OVER $100"}</span>
+        <Sparkles className="w-3 h-3 md:w-4 md:h-4 hidden sm:inline" style={{ color: primaryColor }} />
       </div>
 
       {/* Main Navbar */}
@@ -57,19 +57,25 @@ export default function NavbarVariantA({ data, themeColor }) {
           
           {/* Mobile Burger (Left) */}
           <div className="lg:hidden flex items-center w-1/3">
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-slate-900">
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <button 
+              onClick={() => setMobileMenuOpen(true)} 
+              className="p-2 text-slate-900 hover:text-amber-700 transition-colors"
+              aria-label="Open Navigation Menu"
+            >
+              <Menu className="w-6 h-6" />
             </button>
           </div>
 
           {/* Logo Area (Center on mobile, Left on desktop) */}
-          <div className="flex flex-col items-center justify-center w-1/3 lg:w-auto">
-            <h1 className="font-serif text-2xl md:text-3xl font-black tracking-widest text-slate-900 text-center whitespace-nowrap" style={{ fontFamily: "Playfair Display, serif" }}>
-              {businessName}
-            </h1>
-            <span className="text-[9px] md:text-[10px] tracking-[0.3em] font-light text-slate-500 uppercase mt-0.5 text-center whitespace-nowrap">
-              {tagline}
-            </span>
+          <div className="flex flex-col items-center justify-center w-1/3 lg:w-auto text-center">
+            <a href="?pageId=home" className="group">
+              <h1 className="font-serif text-lg sm:text-2xl md:text-3xl font-black tracking-widest text-slate-900 text-center uppercase" style={{ fontFamily: "Playfair Display, serif" }}>
+                {businessName}
+              </h1>
+              <span className="text-[8px] md:text-[10px] tracking-[0.3em] font-light text-slate-500 uppercase mt-0.5 block text-center">
+                {tagline}
+              </span>
+            </a>
           </div>
 
           {/* Desktop Links (Center) */}
@@ -87,69 +93,158 @@ export default function NavbarVariantA({ data, themeColor }) {
           </div>
 
           {/* Icons Area (Right) */}
-          <div className="flex items-center justify-end gap-4 lg:gap-6 w-1/3 lg:w-auto">
-            <button onClick={() => showNotification('Search coming soon!')} className="text-slate-600 hover:text-slate-900 transition-colors hidden sm:block">
-              <Search className="w-5 h-5 font-light" />
+          <div className="flex items-center justify-end gap-3 sm:gap-5 w-1/3 lg:w-auto">
+            <button 
+              onClick={() => setSearchOpen(!searchOpen)} 
+              className="p-1 text-slate-600 hover:text-slate-900 transition-colors"
+              title="Search"
+            >
+              <Search className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
-            <button onClick={() => showNotification('Account coming soon!')} className="text-slate-600 hover:text-slate-900 transition-colors hidden sm:block">
-              <User className="w-5 h-5 font-light" />
-            </button>
-            <button onClick={() => showNotification('Cart is currently empty')} className="text-slate-600 hover:text-slate-900 transition-colors relative">
-              <ShoppingBag className="w-5 h-5 font-light" />
-              <span className="absolute -top-1.5 -right-2 w-4 h-4 rounded-full text-[9px] font-bold text-white flex items-center justify-center bg-slate-900">0</span>
-            </button>
+
+            <a 
+              href="?pageId=wishlist" 
+              className="p-1 text-slate-600 hover:text-slate-900 transition-colors relative"
+              title="View Wishlist"
+            >
+              <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="absolute -top-1.5 -right-2 w-4 h-4 rounded-full text-[9px] font-bold text-white flex items-center justify-center shadow-xs" style={{ backgroundColor: primaryColor }}>
+                2
+              </span>
+            </a>
+
+            <a 
+              href="?pageId=cart" 
+              className="p-1 text-slate-600 hover:text-slate-900 transition-colors relative"
+              title="View Shopping Cart"
+            >
+              <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="absolute -top-1.5 -right-2 w-4 h-4 rounded-full text-[9px] font-bold text-white flex items-center justify-center bg-slate-900 shadow-xs">
+                2
+              </span>
+            </a>
           </div>
         </div>
       </nav>
 
       {/* Spacer to prevent layout shift when navbar becomes fixed */}
-      {isScrolled && <div className="h-24 w-full"></div>}
+      {isScrolled && <div className="h-20 sm:h-24 w-full"></div>}
 
-      {/* Mobile Menu Overlay */}
+      {/* Full Screen Slide-Over Mobile Menu Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className={`lg:hidden w-full bg-white shadow-xl overflow-hidden border-b border-slate-100 ${isScrolled ? "fixed top-20 left-0" : "absolute top-24 left-0"} z-40`}
-          >
-            <div className="flex flex-col py-6 px-6 gap-6">
-              {links.map((link, idx) => (
-                <a 
-                  key={idx} 
-                  href={link.href}
-                  className="text-sm font-bold tracking-widest text-slate-800 uppercase"
-                >
-                  {link.name}
-                </a>
-              ))}
-              <div className="flex items-center gap-6 pt-6 border-t border-slate-100">
-                <button onClick={() => { setMobileMenuOpen(false); showNotification('Search coming soon!'); }} className="flex items-center gap-2 text-sm font-bold text-slate-600 uppercase tracking-wider">
-                  <Search className="w-4 h-4" /> Search
-                </button>
-                <button onClick={() => { setMobileMenuOpen(false); showNotification('Account coming soon!'); }} className="flex items-center gap-2 text-sm font-bold text-slate-600 uppercase tracking-wider">
-                  <User className="w-4 h-4" /> Account
-                </button>
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="fixed inset-0 bg-black/60 z-[110] backdrop-blur-xs"
+            />
+
+            {/* Slide Drawer */}
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="fixed inset-y-0 left-0 w-[85%] max-w-sm bg-white z-[120] p-6 flex flex-col justify-between shadow-2xl overflow-y-auto"
+            >
+              <div>
+                {/* Header */}
+                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                  <span className="font-serif font-bold tracking-widest text-base text-slate-900">{businessName}</span>
+                  <button onClick={() => setMobileMenuOpen(false)} className="p-2 text-slate-500 hover:text-slate-900">
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
+
+                {/* Nav Links */}
+                <div className="flex flex-col py-6 space-y-1">
+                  {links.map((link, idx) => (
+                    <a 
+                      key={idx} 
+                      href={link.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-xs font-bold tracking-widest text-slate-800 hover:text-amber-700 uppercase py-3 border-b border-slate-50 flex items-center justify-between"
+                    >
+                      <span>{link.name}</span>
+                      <span className="text-slate-400 text-xs">→</span>
+                    </a>
+                  ))}
+                  <a 
+                    href="?pageId=wishlist" 
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-xs font-bold tracking-widest text-slate-800 hover:text-amber-700 uppercase py-3 border-b border-slate-50 flex items-center justify-between"
+                  >
+                    <span>MY WISHLIST (2)</span>
+                    <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" />
+                  </a>
+                  <a 
+                    href="?pageId=cart" 
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-xs font-bold tracking-widest text-slate-800 hover:text-amber-700 uppercase py-3 border-b border-slate-50 flex items-center justify-between"
+                  >
+                    <span>MY SHOPPING CART (2)</span>
+                    <ShoppingBag className="w-3.5 h-3.5 text-slate-700" />
+                  </a>
+                </div>
               </div>
+
+              {/* Bottom Quick Contact */}
+              <div className="pt-6 border-t border-slate-100">
+                <a
+                  href="?pageId=contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full py-3.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs tracking-widest uppercase rounded-sm flex items-center justify-center text-center shadow-md"
+                >
+                  CONTACT / BOOK APPOINTMENT
+                </a>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Search Modal */}
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-0 inset-x-0 bg-white z-[130] shadow-xl p-4 sm:p-6 border-b border-slate-200"
+          >
+            <div className="max-w-3xl mx-auto flex items-center gap-3">
+              <Search className="w-5 h-5 text-slate-400" />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Search jewellery, collections, rings, necklaces..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full text-sm sm:text-base border-none outline-none text-slate-900 placeholder:text-slate-400"
+              />
+              <button onClick={() => setSearchOpen(false)} className="p-2 text-slate-400 hover:text-slate-900">
+                <X className="w-5 h-5" />
+              </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      {/* Custom Toast Notification */}
+
+      {/* Toast Notification */}
       <AnimatePresence>
         {notification && (
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 text-sm font-medium"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[150] bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 text-sm font-medium"
           >
             <CheckCircle className="w-4 h-4 text-emerald-400" />
             {notification}
-            <button onClick={() => setNotification(null)} className="ml-2 text-slate-400 hover:text-white">
-              <X className="w-4 h-4" />
-            </button>
           </motion.div>
         )}
       </AnimatePresence>

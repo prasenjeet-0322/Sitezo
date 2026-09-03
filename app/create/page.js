@@ -156,7 +156,7 @@ Extra Instructions: ${extraInstructions}
       }
 
       // 2. Build Modular Data Structure with Placeholder Data
-      const pagesArray = [];
+      let pagesArray = [];
       const addPage = (id, title, sections) => {
         pagesArray.push({
           id, title, 
@@ -211,6 +211,16 @@ Extra Instructions: ${extraInstructions}
         aiRecommendations.pagesStructure.forEach(page => {
           addPage(page.id, page.title, page.sections || []);
         });
+      } else if (typeConfig?.defaultPages) {
+        pagesArray = typeConfig.defaultPages.map(page => ({
+          id: page.id,
+          title: page.name || page.title || page.id,
+          sections: page.sections.map(sec => ({
+            type: sec.type,
+            variant: sec.variant,
+            data: sec.data || {}
+          }))
+        }));
       } else {
         const homeSections = ['hero'];
         if (customRequirements.toLowerCase().includes('product') || customRequirements.toLowerCase().includes('sell')) {
@@ -263,19 +273,23 @@ Extra Instructions: ${extraInstructions}
       }
 
       // 4. Save to Firestore
+      const themeColor = aiRecommendations?.recommendedThemeColor || typeConfig?.theme_color || typeConfig?.themeColor || '#8B5CF6';
+      const footerVariant = aiRecommendations?.recommendedSections?.footer || typeConfig?.defaultSections?.find(s => s.type === 'Footer')?.variant || 'A';
+
       const clientData = {
-        businessType: selectedType,
-        customRequirements: creationMode === 'ai' ? combinedDescription : customRequirements,
+        businessType: selectedType || 'direct-catalog-store',
+        business_name: typeConfig?.name || 'YOUR BUSINESS NAME',
+        customRequirements: creationMode === 'ai' ? combinedDescription : (customRequirements || ''),
         paymentMethod: paymentMethod || null,
-        theme_color: aiRecommendations?.recommendedThemeColor || typeConfig.themeColor,
-        footerVariant: aiRecommendations?.recommendedSections?.footer || 'A',
+        theme_color: themeColor,
+        footerVariant: footerVariant,
         slug,
-        ownerEmail: user.email,
+        ownerEmail: user.email || '',
         ownerId: user.uid,
         created_at: new Date().toISOString(),
         pages: pagesArray,
         published: false,
-        planId: urlPlanId,
+        planId: urlPlanId || 'starter',
         planStatus: 'pending'
       };
       
@@ -429,18 +443,22 @@ Extra Instructions: ${extraInstructions}
                         <div className="h-48 relative overflow-hidden bg-slate-100">
                            {(() => {
                              const heroSection = type.defaultSections?.find(s => s.type === 'Hero');
-                             if (heroSection) {
+                             const previewSections = heroSection ? [heroSection] : (type.defaultSections?.slice(0, 2) || []);
+                             if (previewSections.length > 0) {
                                return (
                                  <div 
                                    className="absolute top-0 left-0 w-[400%] h-[400%] origin-top-left pointer-events-none select-none transition-transform duration-700 group-hover:scale-[0.26]"
                                    style={{ transform: 'scale(0.25)' }}
                                  >
-                                   <SectionRenderer 
-                                     type={heroSection.type} 
-                                     variant={heroSection.variant} 
-                                     data={heroSection.data} 
-                                     themeColor={type.theme_color || '#B58455'} 
-                                   />
+                                   {previewSections.map((sec, idx) => (
+                                     <SectionRenderer 
+                                       key={idx}
+                                       type={sec.type} 
+                                       variant={sec.variant} 
+                                       data={sec.data} 
+                                       themeColor={type.theme_color || '#B58455'} 
+                                     />
+                                   ))}
                                  </div>
                                );
                              }

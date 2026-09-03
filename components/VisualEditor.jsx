@@ -1,13 +1,107 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { db } from '../lib/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { useState, useEffect, useRef } from 'react';
+import { db, auth } from '../lib/firebase';
+import { doc, updateDoc, collection, query, where, getDocs } from 'firebase/firestore';
+import { onAuthStateChanged } from 'firebase/auth';
 import SectionRenderer from './SectionRenderer';
 import SiteFooter from './SiteFooter';
-import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2 } from 'lucide-react';
+import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { plans } from '../lib/plans';
+
+const defaultJewelryProducts = [
+  {
+    id: 1,
+    name: "Amethyst Silver Wire Chain",
+    category: "necklaces",
+    price: "Rs. 1,450.00",
+    originalPrice: "Rs. 1,950.00",
+    inStock: true,
+    tag: "BESTSELLER",
+    metal: "92.5 Sterling Silver",
+    sizes: "16 inch, 18 inch",
+    description: "Handcrafted natural amethyst suspended in pure 92.5 sterling silver wire setting.",
+    image: "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 2,
+    name: "Natural Fluorite Statement Ring",
+    category: "rings",
+    price: "Rs. 950.00",
+    originalPrice: "Rs. 1,350.00",
+    inStock: true,
+    tag: "NEW",
+    metal: "22KT Gold Polish",
+    sizes: "Size 6, 7, 8 (Adjustable)",
+    description: "Multi-tonal rainbow fluorite gem bezel-set with radiant mirror polish.",
+    image: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 3,
+    name: "Magnetic Hematite Energy Bracelet",
+    category: "bracelets",
+    price: "Rs. 650.00",
+    originalPrice: "Rs. 899.00",
+    inStock: true,
+    metal: "Natural Mineral Beads",
+    sizes: "7.5 inch Elastic",
+    description: "Polished metallic hematite beads designed for grounding and balance.",
+    image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 4,
+    name: "Zodiac Manifestation Citrine Bracelet",
+    category: "zodiac",
+    price: "Rs. 1,200.00",
+    originalPrice: "Rs. 1,600.00",
+    inStock: true,
+    tag: "POPULAR",
+    metal: "18KT Gold Accents",
+    sizes: "7 inch Stretch",
+    description: "Solar plexus citrine quartz beads paired with floral crystal spacer.",
+    image: "https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 5,
+    name: "Raw Amethyst Beaded Choker",
+    category: "necklaces",
+    price: "Rs. 1,650.00",
+    originalPrice: "Rs. 2,200.00",
+    inStock: true,
+    metal: "92.5 Sterling Silver",
+    sizes: "14 inch + 2 inch Extender",
+    description: "Hand-strung raw tumbled amethyst beads with silver lobster clasp.",
+    image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 6,
+    name: "Rose Quartz Crystal Bonsai Tree",
+    category: "trees",
+    price: "Rs. 1,850.00",
+    originalPrice: "Rs. 2,500.00",
+    inStock: true,
+    tag: "LIMITED",
+    metal: "Twisted Golden Copper",
+    sizes: "Height 7 inch",
+    description: "300 genuine rose quartz gemstone chips hand-twisted onto golden wire bonsai base.",
+    image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80"
+  }
+];
+
+const defaultJewelryCategories = [
+  { id: 'all', name: 'All Items', image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=200&q=80' },
+  { id: 'rings', name: 'Rings', image: 'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=200&q=80' },
+  { id: 'necklaces', name: 'Necklaces', image: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=200&q=80' },
+  { id: 'bracelets', name: 'Bracelets', image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=200&q=80' },
+  { id: 'anklets', name: 'Anklets', image: 'https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?auto=format&fit=crop&w=200&q=80' },
+  { id: 'zodiac', name: 'Zodiac', image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=200&q=80' },
+  { id: 'trees', name: 'Gem Trees', image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=200&q=80' },
+  { id: 'coasters', name: 'Coasters', image: 'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?auto=format&fit=crop&w=200&q=80' },
+  { id: 'decor', name: 'Frames', image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=200&q=80' },
+  { id: 'combos', name: 'Combos', image: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=200&q=80' },
+  { id: 'charms', name: 'Charms', image: 'https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?auto=format&fit=crop&w=200&q=80' }
+];
 
 export default function VisualEditor({ initialData }) {
   const router = useRouter();
@@ -23,6 +117,67 @@ export default function VisualEditor({ initialData }) {
   const [isModifyingAi, setIsModifyingAi] = useState(false);
   const [aiTargetSection, setAiTargetSection] = useState(null);
   const [aiError, setAiError] = useState(null);
+  const [showTutorial, setShowTutorial] = useState(false);
+  const [tutorialStep, setTutorialStep] = useState(0);
+  const [editingProductIndex, setEditingProductIndex] = useState(null);
+  const [productModalTab, setProductModalTab] = useState('main'); // 'main' or 'subpage'
+  const [hasActivePlan, setHasActivePlan] = useState(
+    data.planStatus === 'active' || Boolean(data.published) || Boolean(data.planId)
+  );
+
+  // Check if user already owns an active subscription across any sites or on this specific site
+  useEffect(() => {
+    if (data.planStatus === 'active' || data.published || data.planId) {
+      setHasActivePlan(true);
+      return;
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser) return;
+      try {
+        const ownerId = data.ownerId || currentUser.uid;
+        const q = query(collection(db, 'clients'), where('ownerId', '==', ownerId));
+        const querySnapshot = await getDocs(q);
+        
+        let foundPlan = false;
+        querySnapshot.forEach((docSnap) => {
+          const site = docSnap.data();
+          if (site.planStatus === 'active' && (site.planId === '6month' || docSnap.id === data.id)) {
+            foundPlan = true;
+          }
+        });
+        if (foundPlan) {
+          setHasActivePlan(true);
+        }
+      } catch (e) {
+        console.warn("Could not check user active plan:", e);
+      }
+    });
+
+    return () => unsubscribe();
+  }, [data.id, data.ownerId, data.planStatus, data.published, data.planId]);
+
+  // Auto-launch guided tutorial for first-time visitors
+  useEffect(() => {
+    try {
+      const tourCompleted = localStorage.getItem('sitezo_tour_completed');
+      if (!tourCompleted) {
+        const timer = setTimeout(() => {
+          setShowTutorial(true);
+        }, 800);
+        return () => clearTimeout(timer);
+      }
+    } catch (e) {
+      console.warn("Could not check tour status from localStorage", e);
+    }
+  }, []);
+
+  const completeTour = () => {
+    try {
+      localStorage.setItem('sitezo_tour_completed', 'true');
+    } catch (e) {}
+    setShowTutorial(false);
+  };
 
   // Debounced save
   useEffect(() => {
@@ -73,95 +228,103 @@ export default function VisualEditor({ initialData }) {
     }
     
     try {
-      if (data.planStatus !== 'active') {
-        // Show modal if they haven't explicitly selected a plan from it yet
-        if (!selectedPlanId) {
-          setShowPlanModal(true);
-          return;
-        }
-
+      // If user already has an active plan or this site is already subscribed/published, publish directly without showing pricing modal
+      if (hasActivePlan || data.planStatus === 'active' || data.published || data.planId) {
         setSaving(true);
-        let planId = selectedPlanId || data.planId || 'monthly';
-        if (planId === 'starter-monthly' || planId === 'basic') planId = 'monthly';
-        
-        const res = await loadRazorpay();
-        if (!res) {
-          alert('Razorpay SDK failed to load. Are you online?');
-          setSaving(false);
-          return;
-        }
-
-        const orderData = await fetch('/api/create-order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ planId })
-        }).then((t) => t.json());
-
-        if (orderData.error) {
-          alert(orderData.error);
-          setSaving(false);
-          return;
-        }
-
-        const options = {
-          key: orderData.keyId,
-          amount: orderData.amount,
-          currency: 'INR',
-          name: 'Sitezo',
-          description: 'Website Subscription',
-          order_id: orderData.orderId,
-          prefill: {
-            email: data.ownerEmail,
-            contact: data.global_phone || ''
-          },
-          handler: async function (response) {
-            try {
-              const verifyRes = await fetch('/api/verify-payment', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  razorpay_order_id: response.razorpay_order_id,
-                  razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_signature: response.razorpay_signature,
-                  clientId: data.id,
-                  planId: planId
-                })
-              }).then(t => t.json());
-
-              if (verifyRes.success) {
-                router.push('/dashboard');
-              } else {
-                alert('Payment verification failed.');
-                setSaving(false);
-              }
-            } catch (err) {
-              console.error(err);
-              alert('Payment verification failed.');
-              setSaving(false);
-            }
-          },
-          modal: {
-            ondismiss: function() {
-              setSaving(false);
-            }
-          },
-          theme: {
-            color: data.theme_color || '#3b82f6'
-          }
-        };
-
-        const paymentObject = new window.Razorpay(options);
-        paymentObject.on('payment.failed', function (response) {
-          alert("Payment failed, please try again.");
-          setSaving(false);
+        await updateDoc(doc(db, 'clients', data.id), { 
+          published: true, 
+          planStatus: 'active' 
         });
-        paymentObject.open();
+        setData(prev => ({ ...prev, published: true, planStatus: 'active' }));
+        setHasActivePlan(true);
+        setSaving(false);
+        alert("🎉 Your website has been published and is now live!");
+        router.push('/dashboard');
+        return;
+      }
+
+      // User does not have an active plan - show pricing modal if they haven't picked one yet
+      if (!selectedPlanId) {
+        setShowPlanModal(true);
         return;
       }
 
       setSaving(true);
-      await updateDoc(doc(db, 'clients', data.id), { published: true });
-      router.push('/dashboard');
+      let planId = selectedPlanId || data.planId || 'monthly';
+      if (planId === 'starter-monthly' || planId === 'basic') planId = 'monthly';
+      
+      const res = await loadRazorpay();
+      if (!res) {
+        alert('Razorpay SDK failed to load. Are you online?');
+        setSaving(false);
+        return;
+      }
+
+      const orderData = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId })
+      }).then((t) => t.json());
+
+      if (orderData.error) {
+        alert(orderData.error);
+        setSaving(false);
+        return;
+      }
+
+      const options = {
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: 'INR',
+        name: 'Sitezo',
+        description: 'Website Subscription',
+        order_id: orderData.orderId,
+        prefill: {
+          email: data.ownerEmail,
+          contact: data.global_phone || ''
+        },
+        handler: async function (response) {
+          try {
+            const verifyRes = await fetch('/api/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                clientId: data.id,
+                planId: planId
+              })
+            }).then(t => t.json());
+
+            if (verifyRes.success) {
+              router.push('/dashboard');
+            } else {
+              alert('Payment verification failed.');
+              setSaving(false);
+            }
+          } catch (err) {
+            console.error(err);
+            alert('Payment verification failed.');
+            setSaving(false);
+          }
+        },
+        modal: {
+          ondismiss: function() {
+            setSaving(false);
+          }
+        },
+        theme: {
+          color: data.theme_color || '#3b82f6'
+        }
+      };
+
+      const paymentObject = new window.Razorpay(options);
+      paymentObject.on('payment.failed', function (response) {
+        alert("Payment failed, please try again.");
+        setSaving(false);
+      });
+      paymentObject.open();
     } catch (err) {
       console.error(err);
       setSaving(false);
@@ -182,19 +345,16 @@ export default function VisualEditor({ initialData }) {
           targetSection: aiTargetSection
         })
       });
-      if (res.ok) {
-        const modifiedData = await res.json();
-        let nextCurrentPageId = currentPageId;
-        if (!modifiedData.pages.find(p => p.id === currentPageId)) {
-          nextCurrentPageId = modifiedData.pages[0]?.id || 'home';
-        }
-        setData({ ...data, pages: modifiedData.pages, theme_color: modifiedData.theme_color });
-        setCurrentPageId(nextCurrentPageId);
+      const result = await res.json();
+      if (result.error) {
+        setAiError(result.details || result.error);
+      } else if (result.pages) {
+        setData({
+          ...data,
+          pages: result.pages,
+          theme_color: result.theme_color || data.theme_color
+        });
         setAiPrompt("");
-        setAiError(null);
-      } else {
-        const errBody = await res.json().catch(() => ({}));
-        setAiError(errBody.details || 'AI modification failed. Please try again.');
       }
     } catch (e) {
       console.error(e);
@@ -237,37 +397,65 @@ export default function VisualEditor({ initialData }) {
     setData({ ...data, pages: newPages });
   };
 
+  const getInitialArray = (section, arrayField) => {
+    const sd = section.data || {};
+    if (sd[arrayField] && Array.isArray(sd[arrayField]) && sd[arrayField].length > 0) {
+      return [...sd[arrayField]];
+    }
+    const type = (section.type || '').toLowerCase();
+    if (type === 'products') {
+      if (arrayField === 'products') return [...defaultJewelryProducts];
+      if (arrayField === 'categories') return [...defaultJewelryCategories];
+    }
+    return [];
+  };
+
   // ARRAY HELPERS
   const updateArrayData = (arrayField, index, objectField, value) => {
     if (editingSectionIndex === null) return;
     const newPages = [...data.pages];
-    const sectionData = newPages[currentPageIndex].sections[editingSectionIndex].data;
-    
-    if (objectField === null) {
-      sectionData[arrayField][index] = value;
-    } else {
-      sectionData[arrayField][index][objectField] = value;
+    const section = newPages[currentPageIndex].sections[editingSectionIndex];
+    if (!section.data) section.data = {};
+    if (!section.data[arrayField] || !Array.isArray(section.data[arrayField]) || section.data[arrayField].length === 0) {
+      section.data[arrayField] = getInitialArray(section, arrayField);
     }
     
-    if (sectionData._isPlaceholder) delete sectionData._isPlaceholder;
+    if (objectField === null) {
+      section.data[arrayField][index] = value;
+    } else {
+      section.data[arrayField][index] = {
+        ...section.data[arrayField][index],
+        [objectField]: value
+      };
+    }
+    
+    if (section.data._isPlaceholder) delete section.data._isPlaceholder;
     setData({ ...data, pages: newPages });
   };
 
   const addArrayItem = (arrayField, emptyObject) => {
     if (editingSectionIndex === null) return;
     const newPages = [...data.pages];
-    const sectionData = newPages[currentPageIndex].sections[editingSectionIndex].data;
-    sectionData[arrayField] = [...(sectionData[arrayField] || []), emptyObject];
-    if (sectionData._isPlaceholder) delete sectionData._isPlaceholder;
+    const section = newPages[currentPageIndex].sections[editingSectionIndex];
+    if (!section.data) section.data = {};
+    if (!section.data[arrayField] || !Array.isArray(section.data[arrayField]) || section.data[arrayField].length === 0) {
+      section.data[arrayField] = getInitialArray(section, arrayField);
+    }
+    section.data[arrayField] = [emptyObject, ...section.data[arrayField]];
+    if (section.data._isPlaceholder) delete section.data._isPlaceholder;
     setData({ ...data, pages: newPages });
   };
 
   const removeArrayItem = (arrayField, index) => {
     if (editingSectionIndex === null) return;
     const newPages = [...data.pages];
-    const sectionData = newPages[currentPageIndex].sections[editingSectionIndex].data;
-    sectionData[arrayField].splice(index, 1);
-    if (sectionData._isPlaceholder) delete sectionData._isPlaceholder;
+    const section = newPages[currentPageIndex].sections[editingSectionIndex];
+    if (!section.data) section.data = {};
+    if (!section.data[arrayField] || !Array.isArray(section.data[arrayField]) || section.data[arrayField].length === 0) {
+      section.data[arrayField] = getInitialArray(section, arrayField);
+    }
+    section.data[arrayField].splice(index, 1);
+    if (section.data._isPlaceholder) delete section.data._isPlaceholder;
     setData({ ...data, pages: newPages });
   };
 
@@ -281,6 +469,102 @@ export default function VisualEditor({ initialData }) {
     } else if (editingSectionIndex > sectionIndex) {
       setEditingSectionIndex(editingSectionIndex - 1);
     }
+  };
+
+  // Reusable Image Upload & URL input component with direct file upload and instant Data URL / SVG processing
+  const ImageUploadField = ({ label, value, onChange, placeholder = "Upload image or paste link..." }) => {
+    const [mode, setMode] = useState('upload'); // 'upload' or 'url'
+    const fileInputRef = useRef(null);
+
+    const processFile = (file) => {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target.result;
+        onChange(result);
+      };
+      reader.readAsDataURL(file);
+    };
+
+    return (
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-bold text-slate-700 uppercase block">{label}</label>
+          <div className="flex items-center gap-1 text-[10px] font-bold">
+            <button
+              type="button"
+              onClick={() => setMode('upload')}
+              className={`px-2 py-0.5 rounded transition-all ${mode === 'upload' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'text-slate-400 hover:text-slate-600'}`}
+            >
+              Upload
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('url')}
+              className={`px-2 py-0.5 rounded transition-all ${mode === 'url' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'text-slate-400 hover:text-slate-600'}`}
+            >
+              URL
+            </button>
+          </div>
+        </div>
+
+        {mode === 'upload' ? (
+          <div className="flex gap-2 items-center">
+            <input 
+              type="file" 
+              ref={fileInputRef}
+              accept="image/*,.svg"
+              onChange={e => {
+                if (e.target.files?.[0]) processFile(e.target.files[0]);
+              }}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex-1 p-2.5 bg-slate-50 hover:bg-blue-50/50 border border-dashed border-slate-300 hover:border-blue-400 rounded-xl text-xs font-bold text-slate-600 hover:text-blue-700 transition-all flex items-center justify-center gap-2"
+            >
+              <Upload className="w-4 h-4 text-blue-600" />
+              <span>{value ? 'Replace Uploaded Image' : 'Choose File (SVG / PNG / JPG)'}</span>
+            </button>
+            {value && (
+              <div className="relative group shrink-0">
+                <img 
+                  src={value} 
+                  alt="" 
+                  className="w-10 h-10 rounded-xl object-cover border border-slate-200 shadow-2xs" 
+                />
+                <button 
+                  type="button" 
+                  onClick={() => onChange('')} 
+                  className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-0.5 shadow hover:bg-red-600 transition-colors"
+                  title="Remove image"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex gap-2 items-center">
+            <input 
+              type="url" 
+              value={value || ''} 
+              onChange={e => onChange(e.target.value)} 
+              className="flex-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none font-mono"
+              placeholder={placeholder}
+            />
+            {value && (
+              <img 
+                src={value} 
+                alt="" 
+                className="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0" 
+              />
+            )}
+          </div>
+        )}
+      </div>
+    );
   };
 
   // Form Renderer for active section
@@ -300,15 +584,15 @@ export default function VisualEditor({ initialData }) {
           </div>
           <div>
             <label className="text-[10px] uppercase font-bold text-slate-500">Phone</label>
-            <input placeholder="e.g. +1 (555) 123-4567" value={data.global_phone || ''} onChange={e => setData({...data, global_phone: e.target.value})} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" />
+            <input placeholder="e.g. +1 (555) 123-4567" value={data.global_phone || ''} onChange={e => setData({...data, global_phone: e.target.value})} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
           </div>
           <div>
             <label className="text-[10px] uppercase font-bold text-slate-500">Email</label>
-            <input placeholder="e.g. contact@example.com" value={data.global_email || ''} onChange={e => setData({...data, global_email: e.target.value})} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" />
+            <input placeholder="e.g. contact@example.com" value={data.global_email || ''} onChange={e => setData({...data, global_email: e.target.value})} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
           </div>
           <div>
             <label className="text-[10px] uppercase font-bold text-slate-500">Address</label>
-            <textarea placeholder="e.g. 123 Business Ave" value={data.global_address || ''} onChange={e => setData({...data, global_address: e.target.value})} rows={2} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" />
+            <textarea placeholder="e.g. 123 Business Ave" value={data.global_address || ''} onChange={e => setData({...data, global_address: e.target.value})} rows={2} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
           </div>
         </div>
       );
@@ -316,19 +600,20 @@ export default function VisualEditor({ initialData }) {
 
     const section = currentPage.sections[editingSectionIndex];
     const sd = section.data || {};
+    const type = (section.type || '').toLowerCase();
 
     return (
       <div className="space-y-6">
         {/* Global Section Effects */}
-        <details className="group p-3 bg-slate-800 rounded border border-slate-700 mb-4 [&_summary::-webkit-details-marker]:hidden">
+        <details className="group p-3 bg-slate-50 rounded-xl border border-slate-200 mb-4 [&_summary::-webkit-details-marker]:hidden">
           <summary className="flex justify-between items-center cursor-pointer list-none">
-            <h4 className="text-xs font-bold text-blue-400 uppercase">✨ Effects & Animations</h4>
-            <ChevronDown className="w-4 h-4 text-blue-400 transition-transform duration-300 group-open:rotate-180" />
+            <h4 className="text-xs font-bold text-blue-600 uppercase">✨ Effects & Animations</h4>
+            <ChevronDown className="w-4 h-4 text-blue-600 transition-transform duration-300 group-open:rotate-180" />
           </summary>
-          <div className="space-y-3 mt-4 border-t border-slate-700 pt-3">
+          <div className="space-y-3 mt-4 border-t border-slate-200 pt-3">
             <div>
               <label className="text-[10px] uppercase font-bold text-slate-500">Background Effect</label>
-              <select value={sd.backgroundEffect || 'none'} onChange={e => updateSectionData('backgroundEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+              <select value={sd.backgroundEffect || 'none'} onChange={e => updateSectionData('backgroundEffect', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-800 rounded-lg border border-slate-300 text-sm">
                 <option value="none">None</option>
                 <option value="particles">Particles</option>
                 <option value="aurora">Soft Aurora</option>
@@ -336,7 +621,7 @@ export default function VisualEditor({ initialData }) {
             </div>
             <div>
               <label className="text-[10px] uppercase font-bold text-slate-500">Interactive Cursor/Hover</label>
-              <select value={sd.cursorEffect || 'none'} onChange={e => updateSectionData('cursorEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+              <select value={sd.cursorEffect || 'none'} onChange={e => updateSectionData('cursorEffect', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-800 rounded-lg border border-slate-300 text-sm">
                 <option value="none">None</option>
                 <option value="splash">Splash Cursor (Click & Drag)</option>
                 <option value="glare">Glare Hover</option>
@@ -344,7 +629,7 @@ export default function VisualEditor({ initialData }) {
             </div>
             <div>
               <label className="text-[10px] uppercase font-bold text-slate-500">Text Animation</label>
-              <select value={sd.textEffect || 'none'} onChange={e => updateSectionData('textEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+              <select value={sd.textEffect || 'none'} onChange={e => updateSectionData('textEffect', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-800 rounded-lg border border-slate-300 text-sm">
                 <option value="none">None</option>
                 <option value="shiny">Shiny Text</option>
                 <option value="split">Split Text</option>
@@ -352,24 +637,24 @@ export default function VisualEditor({ initialData }) {
             </div>
             <div>
               <label className="text-[10px] uppercase font-bold text-slate-500">Button Style</label>
-              <select value={sd.buttonEffect || 'none'} onChange={e => updateSectionData('buttonEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+              <select value={sd.buttonEffect || 'none'} onChange={e => updateSectionData('buttonEffect', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-800 rounded-lg border border-slate-300 text-sm">
                 <option value="none">Default</option>
                 <option value="specular">Specular Glow Button</option>
               </select>
             </div>
-            {(section.type === 'about' || section.type === 'gallery') && (
+            {(type === 'about' || type === 'gallery') && (
               <div>
                 <label className="text-[10px] uppercase font-bold text-slate-500">Image Gallery Style</label>
-                <select value={sd.imageEffect || 'none'} onChange={e => updateSectionData('imageEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+                <select value={sd.imageEffect || 'none'} onChange={e => updateSectionData('imageEffect', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-800 rounded-lg border border-slate-300 text-sm">
                   <option value="none">Default Grid</option>
                   <option value="orbit">Orbiting Images</option>
                 </select>
               </div>
             )}
-            {(section.type === 'services' || section.type === 'products') && (
+            {(type === 'services' || type === 'products') && (
               <div>
                 <label className="text-[10px] uppercase font-bold text-slate-500">List/Grid Style</label>
-                <select value={sd.listEffect || 'none'} onChange={e => updateSectionData('listEffect', e.target.value)} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border-0">
+                <select value={sd.listEffect || 'none'} onChange={e => updateSectionData('listEffect', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-800 rounded-lg border border-slate-300 text-sm">
                   <option value="none">Default Grid</option>
                   <option value="bento">Magic Bento Boxes</option>
                 </select>
@@ -378,110 +663,433 @@ export default function VisualEditor({ initialData }) {
           </div>
         </details>
 
-        {section.type === 'hero' && (
-          <>
-            <div><label className="text-xs font-bold text-slate-500 uppercase">Business Name</label><input type="text" value={sd.business_name || ''} onChange={e => updateSectionData('business_name', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
-            <div><label className="text-xs font-bold text-slate-500 uppercase">Tagline</label><textarea value={sd.tagline || ''} onChange={e => updateSectionData('tagline', e.target.value)} rows={3} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
-          </>
+        {/* 1. NAVBAR */}
+        {type === 'navbar' && (
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-bold text-slate-700 uppercase">Business / Brand Name</label>
+              <input type="text" placeholder="e.g. YOUR BUSINESS NAME" value={sd.business_name || ''} onChange={e => updateSectionData('business_name', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-700 uppercase">Brand Tagline</label>
+              <input type="text" placeholder="e.g. FINE JEWELLERY & LUXURY" value={sd.tagline || ''} onChange={e => updateSectionData('tagline', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-700 uppercase">Top Announcement Banner</label>
+              <input type="text" placeholder="e.g. FREE SHIPPING ON ALL ORDERS OVER $100" value={sd.announcement || ''} onChange={e => updateSectionData('announcement', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+            </div>
+            <div>
+              <ImageUploadField 
+                label="Logo Image (SVG / PNG / JPG)" 
+                value={sd.logo_url || ''} 
+                onChange={val => updateSectionData('logo_url', val)} 
+                placeholder="https://.../logo.svg" 
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-700 uppercase">Logo Fallback Badge Text</label>
+              <input type="text" placeholder="BRAND LOGO" value={sd.logo_text || ''} onChange={e => updateSectionData('logo_text', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+            </div>
+          </div>
+        )}
+
+        {/* 2. HERO */}
+        {type === 'hero' && (
+          <div className="space-y-4">
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Business Name</label><input type="text" value={sd.business_name || ''} onChange={e => updateSectionData('business_name', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Main Heading</label><input type="text" value={sd.heading || ''} onChange={e => updateSectionData('heading', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Tagline / Subheading</label><textarea value={sd.tagline || ''} onChange={e => updateSectionData('tagline', e.target.value)} rows={3} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Button Text</label><input type="text" value={sd.button_text || ''} onChange={e => updateSectionData('button_text', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div>
+              <ImageUploadField 
+                label="Hero Background / Showcase Image" 
+                value={sd.hero_image || ''} 
+                onChange={val => updateSectionData('hero_image', val)} 
+                placeholder="https://.../hero.jpg" 
+              />
+            </div>
+          </div>
         )}
         
-        {section.type === 'about' && (
-          <div><label className="text-xs font-bold text-slate-500 uppercase">About Text</label><textarea value={sd.about_text || ''} onChange={e => updateSectionData('about_text', e.target.value)} rows={6} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
+        {/* 3. ABOUT */}
+        {type === 'about' && (
+          <div className="space-y-4">
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Section Heading</label><input type="text" value={sd.heading || ''} onChange={e => updateSectionData('heading', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Tagline</label><input type="text" value={sd.tagline || ''} onChange={e => updateSectionData('tagline', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div><label className="text-xs font-bold text-slate-700 uppercase">About Story / Text</label><textarea value={sd.about_text || sd.description || ''} onChange={e => updateSectionData('about_text', e.target.value)} rows={6} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+          </div>
         )}
 
-        {section.type === 'services' && (
+        {/* 4. PRODUCTS */}
+        {type === 'products' && (() => {
+          const currentProducts = (sd.products && Array.isArray(sd.products) && sd.products.length > 0) ? sd.products : defaultJewelryProducts;
+          const currentCategories = (sd.categories && Array.isArray(sd.categories) && sd.categories.length > 0) ? sd.categories : defaultJewelryCategories;
+
+          return (
+            <div className="space-y-6">
+              <div>
+                <label className="text-xs font-bold text-slate-700 uppercase">Optional Section Heading</label>
+                <input type="text" placeholder="e.g. Stories of Eternal Romance (Leave blank for direct catalog)" value={sd.heading || ''} onChange={e => updateSectionData('heading', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 uppercase">Optional Tagline</label>
+                <input type="text" placeholder="e.g. HANDCRAFTED IN 92.5 STERLING SILVER" value={sd.tagline || ''} onChange={e => updateSectionData('tagline', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 uppercase flex items-center justify-between">
+                  <span>WhatsApp Order Number</span>
+                  <span className="text-emerald-600 text-[10px] lowercase">(receives instant orders)</span>
+                </label>
+                <input type="text" placeholder="e.g. 919876543210" value={sd.whatsapp_number || sd.whatsapp || ''} onChange={e => updateSectionData('whatsapp_number', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+              </div>
+
+              {/* Category Stories Bar Editor */}
+              <div className="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+                <div className="flex justify-between items-center mb-3">
+                  <div>
+                    <label className="text-xs font-bold text-blue-700 uppercase block">Category Stories Bar ({ currentCategories.length })</label>
+                    <span className="text-[10px] text-slate-500">Circular story filters shown on top of the catalog</span>
+                  </div>
+                  <button onClick={() => addArrayItem('categories', { id: 'new_cat', name: 'New Category', image: 'https://images.unsplash.com/photo-1605100804763-247f67b2548e?auto=format&fit=crop&w=200&q=80' })} className="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-1 rounded flex items-center gap-1 hover:bg-blue-200 transition-colors"><Plus className="w-3.5 h-3.5"/> Add</button>
+                </div>
+                <div className="space-y-2.5 max-h-[260px] overflow-y-auto custom-scrollbar pr-1">
+                  {currentCategories.map((cat, i) => (
+                    <div key={i} className="p-2.5 bg-white rounded-lg border border-slate-200 relative text-xs space-y-2 shadow-2xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-slate-800">Category #{i + 1}: {cat.name}</span>
+                        {cat.id !== 'all' && (
+                          <button onClick={() => removeArrayItem('categories', i)} className="text-red-500 hover:text-red-700 p-1" title="Delete Category"><Trash2 className="w-3.5 h-3.5"/></button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <span className="text-[10px] text-slate-500 font-bold block">Name</span>
+                          <input type="text" placeholder="Rings / Necklaces" value={cat.name || ''} onChange={e => updateArrayData('categories', i, 'name', e.target.value)} className="w-full p-1.5 bg-white text-slate-900 rounded border border-slate-300 text-xs" />
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-500 font-bold block">Slug / Key</span>
+                          <input type="text" placeholder="rings" value={cat.id || ''} onChange={e => updateArrayData('categories', i, 'id', e.target.value)} className="w-full p-1.5 bg-white text-slate-900 rounded border border-slate-300 text-xs" />
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-500 font-bold block">Circle Thumbnail URL</span>
+                        <input type="url" placeholder="https://..." value={cat.image || ''} onChange={e => updateArrayData('categories', i, 'image', e.target.value)} className="w-full p-1.5 bg-white text-slate-900 rounded border border-slate-300 text-xs" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Products List Editor */}
+              <div className="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+                <div className="flex justify-between items-center mb-3">
+                  <div>
+                    <label className="text-xs font-bold text-emerald-700 uppercase block">Products Catalog ({ currentProducts.length })</label>
+                    <span className="text-[10px] text-slate-500">Click & edit prices, images, stock & PDP details</span>
+                  </div>
+                  <button onClick={() => addArrayItem('products', { name:'New Jewelry Piece', price:'Rs. 1,200.00', originalPrice:'Rs. 1,600.00', image:'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80', tag:'NEW', category:'necklaces', inStock: true, metal: '92.5 Sterling Silver', sizes: '16 inch, 18 inch', description: 'Handcrafted luxury jewelry piece.' })} className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-1 rounded flex items-center gap-1 hover:bg-emerald-200 transition-colors"><Plus className="w-3.5 h-3.5"/> Add Product</button>
+                </div>
+
+                <div className="space-y-2 max-h-[440px] overflow-y-auto custom-scrollbar pr-1">
+                  {currentProducts.map((prod, i) => (
+                    <div 
+                      key={i} 
+                      onClick={() => setEditingProductIndex(i)}
+                      className="group p-2.5 bg-white rounded-xl border border-slate-200 hover:border-blue-500 hover:shadow-md transition-all cursor-pointer text-xs flex items-center justify-between shadow-2xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                        <img 
+                          src={prod.image || 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=80&q=80'} 
+                          alt="" 
+                          className="w-9 h-9 rounded-lg object-cover border border-slate-200 shrink-0" 
+                        />
+                        <div className="min-w-0">
+                          <span className="font-bold text-slate-900 block text-xs group-hover:text-blue-600 transition-colors truncate">{prod.name || 'Untitled Product'}</span>
+                          <div className="flex items-center gap-1.5 text-[10px]">
+                            <span className="text-emerald-700 font-bold">{prod.price || 'Rs. 0'}</span>
+                            <span className="text-slate-300">•</span>
+                            <span className="text-slate-500 capitalize truncate">{prod.category || 'all'}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-1 rounded-lg border border-blue-200 group-hover:bg-blue-600 group-hover:text-white transition-all flex items-center gap-1">
+                          <Edit3 className="w-3 h-3" /> Edit
+                        </span>
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); removeArrayItem('products', i); }} 
+                          className="text-slate-400 hover:text-red-600 p-1 rounded-lg hover:bg-red-50 transition-colors" 
+                          title="Delete Product"
+                        >
+                          <Trash2 className="w-3.5 h-3.5"/>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+          );
+        })()}
+
+        {/* 5. PRODUCT DETAIL (PDP) */}
+        {type === 'productdetail' && (
+          <div className="space-y-5">
+            <div>
+              <label className="text-xs font-bold text-slate-700 uppercase">Product Name</label>
+              <input type="text" placeholder="e.g. Lumina Solitaire Gemstone Pendant" value={sd.product_name || sd.name || ''} onChange={e => updateSectionData('product_name', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-700 uppercase">Subtitle / Tagline</label>
+              <input type="text" placeholder="e.g. HANDCRAFTED HERITAGE PIECE IN 92.5 STERLING SILVER" value={sd.subtitle || sd.tagline || ''} onChange={e => updateSectionData('subtitle', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-xs font-bold text-slate-700 uppercase">Selling Price</label>
+                <input type="text" placeholder="₹4,800" value={sd.price || ''} onChange={e => updateSectionData('price', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 uppercase">Original Price (Strike)</label>
+                <input type="text" placeholder="₹6,200" value={sd.originalPrice || ''} onChange={e => updateSectionData('originalPrice', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-slate-700 uppercase flex items-center justify-between">
+                <span>WhatsApp Concierge Number</span>
+                <span className="text-emerald-600 text-[10px] lowercase">(receives order click)</span>
+              </label>
+              <input type="text" placeholder="e.g. 919876543210" value={sd.whatsapp_number || ''} onChange={e => updateSectionData('whatsapp_number', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+            </div>
+
+            {/* Metal / Finish Option Block */}
+            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                <input 
+                  type="checkbox" 
+                  checked={sd.show_metal_selector !== false} 
+                  onChange={e => updateSectionData('show_metal_selector', e.target.checked)} 
+                  className="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer" 
+                />
+                <span className="text-xs font-bold text-slate-800 uppercase">Enable Metal Finish Options</span>
+              </label>
+              {sd.show_metal_selector !== false && (
+                <div>
+                  <span className="text-[10px] text-slate-600 font-bold block mb-1">Metal Finish Options (Comma-separated)</span>
+                  <input 
+                    type="text" 
+                    placeholder="22KT Gold Polish, 92.5 Sterling Silver, Rose Gold Finish" 
+                    value={sd.metals_list !== undefined ? sd.metals_list : "22KT Gold Polish, 92.5 Sterling Silver, Rose Gold Finish"} 
+                    onChange={e => updateSectionData('metals_list', e.target.value)} 
+                    className="w-full p-2 bg-white text-slate-900 rounded border border-slate-300 text-xs" 
+                  />
+                  <span className="text-[10px] text-slate-500 mt-1 block">Leave empty or uncheck if this product does not have metal choices.</span>
+                </div>
+              )}
+            </div>
+
+            {/* Length / Size Option Block */}
+            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                <input 
+                  type="checkbox" 
+                  checked={sd.show_size_selector !== false} 
+                  onChange={e => updateSectionData('show_size_selector', e.target.checked)} 
+                  className="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer" 
+                />
+                <span className="text-xs font-bold text-slate-800 uppercase">Enable Length / Size Options</span>
+              </label>
+              {sd.show_size_selector !== false && (
+                <div>
+                  <span className="text-[10px] text-slate-600 font-bold block mb-1">Size / Lengths List (Comma-separated)</span>
+                  <input 
+                    type="text" 
+                    placeholder="14 inch (Choker), 16 inch (Standard), 18 inch (Princess), 20 inch (Matinee)" 
+                    value={sd.sizes_list !== undefined ? sd.sizes_list : "14 inch (Choker), 16 inch (Standard), 18 inch (Princess), 20 inch (Matinee)"} 
+                    onChange={e => updateSectionData('sizes_list', e.target.value)} 
+                    className="w-full p-2 bg-white text-slate-900 rounded border border-slate-300 text-xs" 
+                  />
+                  <span className="text-[10px] text-slate-500 mt-1 block">For rings: Size 6, Size 7, Size 8. For one-size items, uncheck above.</span>
+                </div>
+              )}
+            </div>
+
+            {/* Selectable Components Toggles */}
+            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+              <span className="text-xs font-bold text-slate-800 uppercase block mb-1">Selectable Modules & Features</span>
+              
+              <label className="flex items-center gap-2.5 cursor-pointer text-xs text-slate-700 hover:text-slate-900">
+                <input type="checkbox" checked={sd.show_ratings !== false} onChange={e => updateSectionData('show_ratings', e.target.checked)} className="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer" />
+                <span>Show Star Ratings & Review Counts</span>
+              </label>
+
+              <div>
+                <span className="text-[10px] text-slate-600 font-bold block mb-1">Optional Discount Tag (Leave blank to hide)</span>
+                <input 
+                  type="text" 
+                  placeholder="e.g. Save 15% (Leave blank to hide)" 
+                  value={sd.discount_tag || ''} 
+                  onChange={e => updateSectionData('discount_tag', e.target.value)} 
+                  className="w-full p-2 bg-white text-slate-900 rounded border border-slate-300 text-xs" 
+                />
+              </div>
+
+              <label className="flex items-center gap-2.5 cursor-pointer text-xs text-slate-700 hover:text-slate-900">
+                <input type="checkbox" checked={sd.show_cart_button !== false} onChange={e => updateSectionData('show_cart_button', e.target.checked)} className="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer" />
+                <span>Show "ADD TO SHOPPING BAG" Button</span>
+              </label>
+
+              <label className="flex items-center gap-2.5 cursor-pointer text-xs text-slate-700 hover:text-slate-900">
+                <input type="checkbox" checked={sd.show_whatsapp_button !== false} onChange={e => updateSectionData('show_whatsapp_button', e.target.checked)} className="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer" />
+                <span>Show "BUY VIA WHATSAPP CONCIERGE" Button</span>
+              </label>
+
+              <label className="flex items-center gap-2.5 cursor-pointer text-xs text-slate-700 hover:text-slate-900">
+                <input type="checkbox" checked={sd.show_trust_badges !== false} onChange={e => updateSectionData('show_trust_badges', e.target.checked)} className="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer" />
+                <span>Show Trust Pillars (BIS Hallmarking, Express Shipping, Warranty)</span>
+              </label>
+
+              <label className="flex items-center gap-2.5 cursor-pointer text-xs text-slate-700 hover:text-slate-900">
+                <input type="checkbox" checked={sd.show_accordions !== false} onChange={e => updateSectionData('show_accordions', e.target.checked)} className="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer" />
+                <span>Show Craftsmanship & Packaging Accordion Tabs</span>
+              </label>
+
+              <label className="flex items-center gap-2.5 cursor-pointer text-xs text-slate-700 hover:text-slate-900">
+                <input type="checkbox" checked={sd.show_related_products !== false} onChange={e => updateSectionData('show_related_products', e.target.checked)} className="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer" />
+                <span>Show "You May Also Adore" Related Items</span>
+              </label>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-slate-700 uppercase">Craftsmanship Description</label>
+              <textarea placeholder="Write full specifications and craftsmanship details..." value={sd.description || ''} onChange={e => updateSectionData('description', e.target.value)} rows={4} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none" />
+            </div>
+          </div>
+        )}
+
+        {/* 6. SERVICES */}
+        {type === 'services' && (
           <div>
+            <div className="mb-4">
+              <label className="text-xs font-bold text-slate-700 uppercase">Heading</label>
+              <input type="text" value={sd.heading || ''} onChange={e => updateSectionData('heading', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+            </div>
             <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Services List</label>
             {(sd.services || []).map((srv, i) => (
-              <div key={i} className="mb-4 p-3 bg-slate-800 rounded border border-slate-700 relative">
-                <button onClick={() => removeArrayItem('services', i)} className="absolute top-2 right-2 text-red-400"><Trash2 className="w-4 h-4"/></button>
-                <input type="text" placeholder="Name" value={srv.name || ''} onChange={e => updateArrayData('services', i, 'name', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
-                <input type="text" placeholder="Description" value={srv.description || ''} onChange={e => updateArrayData('services', i, 'description', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
-                <input type="text" placeholder="Price" value={srv.price || ''} onChange={e => updateArrayData('services', i, 'price', e.target.value)} className="w-full p-2 bg-slate-900 text-white rounded text-sm border-0" />
+              <div key={i} className="mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 relative">
+                <button onClick={() => removeArrayItem('services', i)} className="absolute top-2 right-2 text-red-500 hover:text-red-700"><Trash2 className="w-4 h-4"/></button>
+                <input type="text" placeholder="Name" value={srv.name || ''} onChange={e => updateArrayData('services', i, 'name', e.target.value)} className="w-full mb-2 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm" />
+                <input type="text" placeholder="Description" value={srv.description || ''} onChange={e => updateArrayData('services', i, 'description', e.target.value)} className="w-full mb-2 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm" />
+                <input type="text" placeholder="Price" value={srv.price || ''} onChange={e => updateArrayData('services', i, 'price', e.target.value)} className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm" />
               </div>
             ))}
-            <button onClick={() => addArrayItem('services', {name:'', description:'', price:''})} className="text-xs font-bold text-blue-400 flex items-center gap-1"><Plus className="w-4 h-4"/> Add Service</button>
+            <button onClick={() => addArrayItem('services', {name:'', description:'', price:''})} className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-2 rounded-lg border border-blue-200 flex items-center gap-1 hover:bg-blue-100 transition-colors"><Plus className="w-4 h-4"/> Add Service</button>
           </div>
         )}
 
-        {section.type === 'products' && (
+        {/* 7. GALLERY */}
+        {type === 'gallery' && (
           <div>
-            <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Products List</label>
-            {(sd.products || []).map((prod, i) => (
-              <div key={i} className="mb-4 p-3 bg-slate-800 rounded border border-slate-700 relative">
-                <button onClick={() => removeArrayItem('products', i)} className="absolute top-2 right-2 text-red-400"><Trash2 className="w-4 h-4"/></button>
-                <input type="text" placeholder="Product Name" value={prod.name || ''} onChange={e => updateArrayData('products', i, 'name', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
-                <input type="text" placeholder="Price" value={prod.price || ''} onChange={e => updateArrayData('products', i, 'price', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
-                <input type="text" placeholder="Description" value={prod.description || ''} onChange={e => updateArrayData('products', i, 'description', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
-                <input type="url" placeholder="Image URL" value={prod.image || ''} onChange={e => updateArrayData('products', i, 'image', e.target.value)} className="w-full p-2 bg-slate-900 text-white rounded text-sm border-0" />
-              </div>
-            ))}
-            <button onClick={() => addArrayItem('products', {name:'', price:'', description:'', image:''})} className="text-xs font-bold text-blue-400 flex items-center gap-1"><Plus className="w-4 h-4"/> Add Product</button>
-          </div>
-        )}
-
-        {section.type === 'gallery' && (
-          <div>
+            <div className="mb-4">
+              <label className="text-xs font-bold text-slate-700 uppercase">Heading</label>
+              <input type="text" value={sd.heading || ''} onChange={e => updateSectionData('heading', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+            </div>
             <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Image URLs</label>
             {(sd.images || []).map((img, i) => (
               <div key={i} className="flex gap-2 mb-2">
-                <input type="url" value={img || ''} onChange={e => updateArrayData('images', i, null, e.target.value)} className="flex-1 p-2 bg-slate-800 text-white rounded text-sm border border-slate-700" />
-                <button onClick={() => removeArrayItem('images', i)} className="text-red-400"><Trash2 className="w-4 h-4"/></button>
+                <input type="url" value={typeof img === 'string' ? img : (img?.url || '')} onChange={e => updateArrayData('images', i, typeof img === 'object' ? 'url' : null, e.target.value)} className="flex-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm" />
+                <button onClick={() => removeArrayItem('images', i)} className="text-red-500 hover:text-red-700 p-2"><Trash2 className="w-4 h-4"/></button>
               </div>
             ))}
-            <button onClick={() => addArrayItem('images', '')} className="text-xs font-bold text-blue-400 flex items-center gap-1 mt-2"><Plus className="w-4 h-4"/> Add Image</button>
+            <button onClick={() => addArrayItem('images', '')} className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-2 rounded-lg border border-blue-200 flex items-center gap-1 mt-2 hover:bg-blue-100 transition-colors"><Plus className="w-4 h-4"/> Add Image</button>
           </div>
         )}
 
-        {section.type === 'testimonials' && (
+        {/* 8. TESTIMONIALS */}
+        {type === 'testimonials' && (
           <div>
+            <div className="mb-4">
+              <label className="text-xs font-bold text-slate-700 uppercase">Heading</label>
+              <input type="text" value={sd.heading || ''} onChange={e => updateSectionData('heading', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+            </div>
             <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Testimonials</label>
             {(sd.testimonials || []).map((t, i) => (
-              <div key={i} className="mb-4 p-3 bg-slate-800 rounded border border-slate-700 relative">
-                <button onClick={() => removeArrayItem('testimonials', i)} className="absolute top-2 right-2 text-red-400"><Trash2 className="w-4 h-4"/></button>
-                <input type="text" placeholder="Client Name" value={t.name || ''} onChange={e => updateArrayData('testimonials', i, 'name', e.target.value)} className="w-full mb-2 p-2 bg-slate-900 text-white rounded text-sm border-0" />
-                <textarea placeholder="Quote" value={t.quote || ''} onChange={e => updateArrayData('testimonials', i, 'quote', e.target.value)} rows={3} className="w-full p-2 bg-slate-900 text-white rounded text-sm border-0" />
+              <div key={i} className="mb-4 p-3 bg-slate-50 rounded-xl border border-slate-200 relative">
+                <button onClick={() => removeArrayItem('testimonials', i)} className="absolute top-2 right-2 text-red-500 hover:text-red-700"><Trash2 className="w-4 h-4"/></button>
+                <input type="text" placeholder="Client Name" value={t.name || ''} onChange={e => updateArrayData('testimonials', i, 'name', e.target.value)} className="w-full mb-2 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm" />
+                <textarea placeholder="Quote" value={t.quote || ''} onChange={e => updateArrayData('testimonials', i, 'quote', e.target.value)} rows={3} className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm" />
               </div>
             ))}
-            <button onClick={() => addArrayItem('testimonials', {name:'', quote:''})} className="text-xs font-bold text-blue-400 flex items-center gap-1"><Plus className="w-4 h-4"/> Add Testimonial</button>
+            <button onClick={() => addArrayItem('testimonials', {name:'', quote:''})} className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-2 rounded-lg border border-blue-200 flex items-center gap-1 hover:bg-blue-100 transition-colors"><Plus className="w-4 h-4"/> Add Testimonial</button>
           </div>
         )}
 
-        {section.type === 'contact' && (
-          <>
-            <div><label className="text-xs font-bold text-slate-500 uppercase">Phone</label><input type="tel" value={sd.contact_phone || ''} onChange={e => updateSectionData('contact_phone', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
-            <div><label className="text-xs font-bold text-slate-500 uppercase">Email</label><input type="email" value={sd.contact_email || ''} onChange={e => updateSectionData('contact_email', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
-            <div><label className="text-xs font-bold text-slate-500 uppercase">Address</label><textarea value={sd.address || ''} onChange={e => updateSectionData('address', e.target.value)} rows={3} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
-          </>
+        {/* 9. CONTACT */}
+        {type === 'contact' && (
+          <div className="space-y-4">
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Business Name</label><input type="text" value={sd.business_name || ''} onChange={e => updateSectionData('business_name', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Phone & WhatsApp</label><input type="tel" value={sd.phone || sd.contact_phone || ''} onChange={e => updateSectionData('phone', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Email</label><input type="email" value={sd.email || sd.contact_email || ''} onChange={e => updateSectionData('email', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Address / Showroom</label><textarea value={sd.address || sd.contact_address || ''} onChange={e => updateSectionData('address', e.target.value)} rows={3} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+          </div>
         )}
 
-        {section.type === 'cta' && (
-          <>
-            <div><label className="text-xs font-bold text-slate-500 uppercase">Heading</label><input type="text" value={sd.text || ''} onChange={e => updateSectionData('text', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
-            <div><label className="text-xs font-bold text-slate-500 uppercase">Button Text</label><input type="text" value={sd.button_text || ''} onChange={e => updateSectionData('button_text', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
-            <div><label className="text-xs font-bold text-slate-500 uppercase flex items-center gap-2">WhatsApp Number <span className="text-green-400 normal-case text-[10px]">(Redirects button)</span></label><input type="text" placeholder="e.g. 15551234567" value={sd.whatsapp || ''} onChange={e => updateSectionData('whatsapp', e.target.value)} className="w-full mt-1 p-2 bg-slate-800 text-white rounded border border-slate-700" /></div>
-          </>
+        {/* 10. CTA */}
+        {type === 'cta' && (
+          <div className="space-y-4">
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Heading</label><input type="text" value={sd.heading || sd.text || ''} onChange={e => updateSectionData('heading', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div><label className="text-xs font-bold text-slate-700 uppercase">Button Text</label><input type="text" value={sd.button_text || ''} onChange={e => updateSectionData('button_text', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+            <div><label className="text-xs font-bold text-slate-700 uppercase flex items-center gap-2">WhatsApp Number <span className="text-emerald-600 normal-case text-[10px]">(Redirects button)</span></label><input type="text" placeholder="e.g. 919876543210" value={sd.whatsapp || sd.whatsapp_number || ''} onChange={e => updateSectionData('whatsapp', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+          </div>
+        )}
+
+        {/* 11. CART / WISHLIST */}
+        {(type === 'cart' || type === 'wishlist') && (
+          <div className="space-y-4">
+            <div><label className="text-xs font-bold text-slate-700 uppercase">WhatsApp Checkout Number</label><input type="text" placeholder="e.g. 919876543210" value={sd.whatsapp_number || ''} onChange={e => updateSectionData('whatsapp_number', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
+          </div>
         )}
       </div>
     );
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-900">
+    <div className="flex h-screen overflow-hidden bg-slate-100">
       
-      {/* SIDEBAR / TOOLBAR */}
-      <div className="w-72 flex-shrink-0 bg-slate-900 text-white flex flex-col border-r border-slate-800 overflow-y-auto">
-        <div className="p-4 border-b border-slate-800 sticky top-0 bg-slate-900 z-10">
+      {/* SIDEBAR / TOOLBAR (White / Light Theme) */}
+      <div className="w-72 flex-shrink-0 bg-white text-slate-800 flex flex-col border-r border-slate-200 overflow-y-auto">
+        <div className="p-4 border-b border-slate-200 sticky top-0 bg-white z-10">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 font-bold text-lg">
-              <Monitor className="w-5 h-5 text-blue-500" /> Site Builder
+            <div className="flex items-center">
+              <img 
+                src="/logo-transparent.png" 
+                alt="Sitezo" 
+                className="h-6 w-auto object-contain"
+                onError={(e) => { 
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = "/logo.png";
+                }}
+              />
             </div>
-            {editingSectionIndex !== null && (
-              <button onClick={() => setEditingSectionIndex(null)} className="p-1 hover:bg-slate-800 rounded"><X className="w-5 h-5"/></button>
-            )}
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => { setTutorialStep(0); setShowTutorial(true); }}
+                className="px-2 py-1 text-[11px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg flex items-center gap-1 transition-all"
+                title="View interactive guide"
+              >
+                <HelpCircle className="w-3.5 h-3.5" />
+                <span>Guide</span>
+              </button>
+              {editingSectionIndex !== null && (
+                <button onClick={() => setEditingSectionIndex(null)} className="p-1 hover:bg-slate-100 text-slate-500 hover:text-slate-800 rounded transition-colors"><X className="w-5 h-5"/></button>
+              )}
+            </div>
           </div>
-          <div className="text-xs text-slate-400 mt-2 flex items-center gap-2">
-            {saving ? <><Loader2 className="w-3 h-3 animate-spin" /> Saving...</> : <><CheckCircle className="w-3 h-3 text-green-500" /> Saved</>}
+          <div className="text-xs text-slate-500 mt-2 flex items-center gap-2">
+            {saving ? <><Loader2 className="w-3 h-3 animate-spin text-blue-600" /> Saving...</> : <><CheckCircle className="w-3 h-3 text-emerald-600" /> Saved</>}
           </div>
         </div>
 
@@ -489,8 +1097,8 @@ export default function VisualEditor({ initialData }) {
           {editingSectionIndex !== null ? (
             // CONTENT EDITOR MODE
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-300 mb-6 flex items-center gap-2">
-                <Edit3 className="w-4 h-4"/> Edit {editingSectionIndex === 'footer' ? 'Footer' : currentPage.sections[editingSectionIndex].type}
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-6 flex items-center gap-2">
+                <Edit3 className="w-4 h-4 text-blue-600"/> Edit {editingSectionIndex === 'footer' ? 'Footer' : currentPage.sections[editingSectionIndex].type}
               </h3>
               {renderEditForm()}
             </div>
@@ -500,13 +1108,13 @@ export default function VisualEditor({ initialData }) {
               
               {/* Pages Nav */}
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><LayoutTemplate className="w-4 h-4"/> Navigate Pages</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"><LayoutTemplate className="w-4 h-4 text-slate-500"/> Navigate Pages</h3>
                 <div className="space-y-1">
                   {data.pages.map(page => (
                     <button 
                       key={page.id}
                       onClick={() => setCurrentPageId(page.id)}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors ${currentPageId === page.id ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800'}`}
+                      className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${currentPageId === page.id ? 'bg-blue-600 text-white font-bold shadow-xs' : 'text-slate-700 hover:bg-slate-100'}`}
                     >
                       {page.title}
                     </button>
@@ -516,7 +1124,7 @@ export default function VisualEditor({ initialData }) {
 
               {/* Global Template */}
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><LayoutTemplate className="w-4 h-4"/> Global Template</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"><LayoutTemplate className="w-4 h-4 text-slate-500"/> Global Template</h3>
                 <div className="flex flex-col gap-2">
                   {[
                     { id: 'A', name: 'Modern Minimal' },
@@ -526,10 +1134,10 @@ export default function VisualEditor({ initialData }) {
                     <button
                       key={template.id}
                       onClick={() => setGlobalVariant(template.id)}
-                      className="w-full py-3 rounded-lg font-bold text-sm transition-colors bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700 text-left px-4 flex justify-between items-center"
+                      className="w-full py-2.5 rounded-xl font-bold text-sm transition-colors bg-slate-50 text-slate-800 hover:bg-slate-100 border border-slate-200 text-left px-3.5 flex justify-between items-center"
                     >
                       <span>{template.name}</span>
-                      <span className="text-[10px] text-slate-500 font-normal border border-slate-600 px-2 py-0.5 rounded">Apply</span>
+                      <span className="text-[10px] text-slate-600 font-medium bg-white border border-slate-200 px-2 py-0.5 rounded-md shadow-2xs">Apply</span>
                     </button>
                   ))}
                 </div>
@@ -538,21 +1146,21 @@ export default function VisualEditor({ initialData }) {
 
               {/* Theme Color */}
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><Palette className="w-4 h-4"/> Global Theme</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"><Palette className="w-4 h-4 text-slate-500"/> Global Theme</h3>
                 <input 
                   type="color" 
                   value={data.theme_color || '#3b82f6'}
                   onChange={e => setData({...data, theme_color: e.target.value})}
-                  className="w-full h-10 p-0 rounded cursor-pointer border-0"
+                  className="w-full h-10 p-0 rounded-xl cursor-pointer border border-slate-200"
                 />
-                <div className="text-center text-xs font-mono mt-1 text-slate-400 uppercase">{data.theme_color || '#3b82f6'}</div>
+                <div className="text-center text-xs font-mono mt-1 text-slate-500 uppercase">{data.theme_color || '#3b82f6'}</div>
               </div>
 
               {/* Custom Requirements */}
               {data.customRequirements && (
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2"><Edit3 className="w-4 h-4"/> Custom Requests</h3>
-                  <div className="p-3 bg-slate-800 rounded-lg border border-slate-700 text-sm text-slate-300 italic">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"><Edit3 className="w-4 h-4 text-slate-500"/> Custom Requests</h3>
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm text-slate-700 italic">
                     "{data.customRequirements}"
                   </div>
                   <p className="text-[10px] text-slate-500 mt-2 leading-tight">These requests are saved to your profile for future custom development.</p>
@@ -560,27 +1168,26 @@ export default function VisualEditor({ initialData }) {
               )}
               
               {hasPlaceholders() && (
-                <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
-                  <p className="text-xs text-amber-400">Your site contains dummy content. Hover over sections and click 'Edit Content' to add your real details.</p>
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-amber-800">Your site contains dummy content. Hover over sections and click 'Edit Content' to add your real details.</p>
                 </div>
               )}
-
 
             </div>
           )}
         </div>
 
-        <div className="p-4 border-t border-slate-800 sticky bottom-0 bg-slate-900 flex gap-3">
+        <div className="p-4 border-t border-slate-200 sticky bottom-0 bg-white flex gap-3 shadow-sm">
           <button 
             onClick={() => window.open(`/site/${data.slug}`, '_blank')}
-            className="flex-1 bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
+            className="flex-1 bg-slate-100 border border-slate-300 hover:bg-slate-200 text-slate-700 font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
           >
             <ExternalLink className="w-4 h-4" /> Preview
           </button>
           <button 
             onClick={() => handlePublish()}
-            className="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm shadow-sm"
           >
             Publish Site
           </button>
@@ -697,22 +1304,22 @@ export default function VisualEditor({ initialData }) {
           )}
         </div>
 
-        {/* Floating Iterative AI Edit */}
+        {/* Floating Iterative AI Edit (White Theme) */}
         <div className="fixed bottom-6 left-[calc(50%+144px)] -translate-x-1/2 z-50 w-full max-w-2xl px-4 animate-in slide-in-from-bottom-8 duration-500">
-          <div className="bg-slate-900/95 backdrop-blur-xl border border-slate-700 shadow-[0_20px_50px_rgba(0,0,0,0.5)] rounded-2xl p-2 flex flex-col">
+          <div className="bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_20px_60px_rgba(0,0,0,0.12)] rounded-2xl p-2 flex flex-col">
             
             {aiTargetSection && (
-              <div className="w-full px-3 pt-2 pb-2 border-b border-slate-800 flex items-center gap-2">
-                <span className="text-[10px] uppercase font-bold text-slate-500">Targeting:</span>
-                <div className="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs font-bold px-2 py-0.5 rounded flex items-center gap-1 uppercase tracking-wider">
+              <div className="w-full px-3 pt-2 pb-2 border-b border-slate-100 flex items-center gap-2">
+                <span className="text-[10px] uppercase font-bold text-slate-400">Targeting:</span>
+                <div className="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2 py-0.5 rounded flex items-center gap-1 uppercase tracking-wider">
                   {aiTargetSection}
-                  <button onClick={() => setAiTargetSection(null)} className="hover:text-white transition-colors ml-1 p-0.5"><X className="w-3 h-3" /></button>
+                  <button onClick={() => setAiTargetSection(null)} className="hover:text-blue-900 transition-colors ml-1 p-0.5"><X className="w-3 h-3" /></button>
                 </div>
               </div>
             )}
 
             <div className="w-full relative flex items-center">
-              <Wand2 className="w-5 h-5 text-blue-400 absolute left-4 pointer-events-none" />
+              <Wand2 className="w-5 h-5 text-blue-600 absolute left-4 pointer-events-none" />
               <input 
                 type="text"
                 value={aiPrompt}
@@ -724,28 +1331,28 @@ export default function VisualEditor({ initialData }) {
                   }
                 }}
                 placeholder="Ask AI to modify your site..."
-                className="w-full bg-transparent border-0 focus:ring-0 outline-none pl-12 pr-16 py-4 text-white placeholder:text-slate-500 text-base"
+                className="w-full bg-transparent border-0 focus:ring-0 outline-none pl-12 pr-16 py-3.5 text-slate-900 placeholder:text-slate-400 text-base"
               />
               <button 
                 onClick={handleAiModify}
                 disabled={isModifyingAi || !aiPrompt.trim()}
-                className="absolute right-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-xl p-2 transition-colors flex items-center justify-center shadow-lg"
+                className="absolute right-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl p-2.5 transition-colors flex items-center justify-center shadow-md"
               >
                 {isModifyingAi ? <Loader2 className="w-5 h-5 animate-spin" /> : <Wand2 className="w-5 h-5" />}
               </button>
             </div>
             {isModifyingAi && (
-              <div className="w-full text-center pb-2 pt-1 border-t border-slate-800">
-                <span className="text-xs font-medium text-blue-400 animate-pulse flex items-center justify-center gap-2">
+              <div className="w-full text-center pb-2 pt-1 border-t border-slate-100">
+                <span className="text-xs font-semibold text-blue-600 animate-pulse flex items-center justify-center gap-2">
                   <Loader2 className="w-3 h-3 animate-spin" /> AI is magically updating your site...
                 </span>
               </div>
             )}
             {!isModifyingAi && aiError && (
-              <div className="w-full px-4 pb-2 pt-1 border-t border-red-900/40">
-                <span className="text-xs font-medium text-red-400 flex items-center gap-2">
+              <div className="w-full px-4 pb-2 pt-1 border-t border-red-100 bg-red-50/50 rounded-b-xl">
+                <span className="text-xs font-semibold text-red-600 flex items-center gap-2">
                   <X className="w-3 h-3 flex-shrink-0" /> {aiError}
-                  <button onClick={() => setAiError(null)} className="ml-auto text-slate-500 hover:text-slate-300 transition-colors"><X className="w-3 h-3" /></button>
+                  <button onClick={() => setAiError(null)} className="ml-auto text-slate-400 hover:text-slate-700 transition-colors"><X className="w-3 h-3" /></button>
                 </span>
               </div>
             )}
@@ -839,6 +1446,551 @@ export default function VisualEditor({ initialData }) {
           </div>
         </div>
       )}
+
+      {/* Interactive Onboarding Tutorial Modal (Light/White Theme) */}
+      {showTutorial && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 font-sans animate-in fade-in duration-300">
+          <div className="bg-white border border-slate-200 text-slate-900 rounded-3xl w-full max-w-xl shadow-[0_25px_70px_rgba(0,0,0,0.25)] relative overflow-hidden flex flex-col">
+            
+            {/* Top Glowing Header Bar */}
+            <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-500" />
+
+            {/* Header Content */}
+            <div className="p-6 pb-4 flex items-center justify-between border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                  Step {tutorialStep + 1} of 5
+                </span>
+                <span className="text-xs text-slate-500 font-semibold">Quick Builder Guide</span>
+              </div>
+              <button 
+                onClick={completeTour}
+                className="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100 transition-colors"
+                title="Close tutorial"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Step Content */}
+            <div className="p-6 sm:p-8 space-y-4">
+              
+              {/* Step 0: Welcome */}
+              {tutorialStep === 0 && (
+                <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <Sparkles className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                      Welcome to Sitezo Visual Editor!
+                    </h2>
+                    <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                      You can customize every part of your store using two super-fast methods:
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <div className="p-4 bg-blue-50/70 rounded-2xl border border-blue-200/80 space-y-1.5">
+                      <div className="flex items-center gap-2 text-blue-700 font-bold text-xs uppercase">
+                        <Edit3 className="w-4 h-4" /> 1. Edit Content Button
+                      </div>
+                      <p className="text-xs text-slate-700 leading-relaxed">
+                        Point & click on any section to customize products, prices, images, sizes, and colors directly.
+                      </p>
+                    </div>
+
+                    <div className="p-4 bg-purple-50/70 rounded-2xl border border-purple-200/80 space-y-1.5">
+                      <div className="flex items-center gap-2 text-purple-700 font-bold text-xs uppercase">
+                        <Wand2 className="w-4 h-4" /> 2. AI Magic Assistant
+                      </div>
+                      <p className="text-xs text-slate-700 leading-relaxed">
+                        Type in plain English (e.g. <i>"change colors to Emerald"</i> or <i>"add a neck size column"</i>) to modify anything instantly.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 1: Method 1 - Edit Content Button */}
+              {tutorialStep === 1 && (
+                <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
+                    <Edit3 className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                      Method 1: Click "Edit Content" on Any Section
+                    </h2>
+                    <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                      Hover your mouse over any section in the live preview to reveal the action buttons.
+                    </p>
+                  </div>
+
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
+                    <div className="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200 shadow-sm">
+                      <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                        <MousePointerClick className="w-4 h-4 text-blue-600" />
+                        <span>Hover over Hero, Products, Navbar, etc.</span>
+                      </div>
+                      <span className="bg-blue-600 text-white text-[11px] font-bold px-3 py-1 rounded-lg flex items-center gap-1.5 shadow-sm">
+                        <Edit3 className="w-3.5 h-3.5" /> Edit Content
+                      </span>
+                    </div>
+
+                    <div className="text-xs text-slate-600 space-y-1.5 pl-1 leading-relaxed">
+                      <p>✨ <b>Products & Categories:</b> Add/remove products, edit selling prices, or change category story icons.</p>
+                      <p>✨ <b>Product Details:</b> Toggle or remove metal finish selectors, chain sizes, star ratings, and trust badges.</p>
+                      <p>✨ <b>Branding:</b> Update your store logo, phone number, and top announcement banner.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 2: Method 2 - AI Magic Assistant */}
+              {tutorialStep === 2 && (
+                <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                  <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-600">
+                    <Wand2 className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                      Method 2: Edit with Natural Language AI
+                    </h2>
+                    <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                      Use the floating prompt bar at the bottom of your screen to tell AI what to do.
+                    </p>
+                  </div>
+
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
+                    <div className="p-3 bg-slate-900 rounded-xl border border-slate-800 flex items-center gap-2.5 shadow-inner">
+                      <Wand2 className="w-4 h-4 text-purple-400 shrink-0" />
+                      <span className="text-xs font-mono text-purple-200 truncate">
+                        "add a neck size column below the price"
+                      </span>
+                    </div>
+
+                    <div className="text-xs text-slate-600 space-y-1.5 pl-1 leading-relaxed">
+                      <p>🎯 <b>Pinpoint Targeting:</b> Click on any section in the preview to target it before sending your prompt.</p>
+                      <p>🎨 <b>Design Changes:</b> Say <i>"change theme color to Royal Emerald"</i> or <i>"make product cards rounded with a shadow"</i>.</p>
+                      <p>⚡ <b>Ultra Fast:</b> AI processes and updates the live preview in 1-2 seconds.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: Multi-Page Catalog */}
+              {tutorialStep === 3 && (
+                <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                    <LayoutTemplate className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                      Multi-Page Store Navigation
+                    </h2>
+                    <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                      Your website includes ready-to-use e-commerce subpages.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800">
+                      <span className="font-bold text-slate-900 block mb-0.5">🏠 Home</span>
+                      <span className="text-slate-500 text-[11px]">Main storefront & highlights</span>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800">
+                      <span className="font-bold text-slate-900 block mb-0.5">🛍️ Shop / Catalog</span>
+                      <span className="text-slate-500 text-[11px]">Categorized jewelry feed</span>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800">
+                      <span className="font-bold text-slate-900 block mb-0.5">💎 Product Detail</span>
+                      <span className="text-slate-500 text-[11px]">PDP with sizes & WhatsApp CTA</span>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800">
+                      <span className="font-bold text-slate-900 block mb-0.5">🛒 Cart & Wishlist</span>
+                      <span className="text-slate-500 text-[11px]">Direct checkout bag</span>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Click <b>'Navigate Pages'</b> in the left sidebar to edit any subpage.
+                  </p>
+                </div>
+              )}
+
+              {/* Step 4: Ready to Go Live */}
+              {tutorialStep === 4 && (
+                <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                    <CheckCircle2 className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                      You're All Set to Build!
+                    </h2>
+                    <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                      All your edits save automatically as you design.
+                    </p>
+                  </div>
+
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 text-xs text-slate-700 leading-relaxed">
+                    <p>🚀 When you are happy with your designs, click <b>'Publish Site'</b> at the bottom left to go live.</p>
+                    <p>💡 You can reopen this guide anytime by clicking the <b>'Guide'</b> button in the top left sidebar.</p>
+                  </div>
+                </div>
+              )}
+
+            </div>
+
+            {/* Navigation Footer */}
+            <div className="p-6 pt-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/80">
+              
+              {/* Step Dots */}
+              <div className="flex items-center gap-1.5">
+                {[0, 1, 2, 3, 4].map(idx => (
+                  <button
+                    key={idx}
+                    onClick={() => setTutorialStep(idx)}
+                    className={`h-2 rounded-full transition-all ${tutorialStep === idx ? 'w-6 bg-blue-600' : 'w-2 bg-slate-300 hover:bg-slate-400'}`}
+                    title={`Go to step ${idx + 1}`}
+                  />
+                ))}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2">
+                {tutorialStep > 0 && (
+                  <button
+                    onClick={() => setTutorialStep(tutorialStep - 1)}
+                    className="px-3.5 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-200/70 transition-colors flex items-center gap-1"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" /> Back
+                  </button>
+                )}
+
+                {tutorialStep < 4 ? (
+                  <button
+                    onClick={() => setTutorialStep(tutorialStep + 1)}
+                    className="px-5 py-2.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md transition-all flex items-center gap-1.5 active:scale-95"
+                  >
+                    Next <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={completeTour}
+                    className="px-6 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all flex items-center gap-1.5 active:scale-95"
+                  >
+                    Start Creating <Sparkles className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      )}
+      {/* Interactive Product Edit Modal Popup with Dual Live Previews */}
+      {editingProductIndex !== null && editingSectionIndex !== null && (() => {
+        const section = currentPage.sections[editingSectionIndex];
+        const sd = section?.data || {};
+        const currentProducts = (sd.products && Array.isArray(sd.products) && sd.products.length > 0) ? sd.products : defaultJewelryProducts;
+        const prod = currentProducts[editingProductIndex] || currentProducts[0];
+        if (!prod) return null;
+
+        return (
+          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[110] flex items-center justify-center p-3 sm:p-6 font-sans animate-in fade-in duration-200">
+            <div className="bg-white border border-slate-200 text-slate-900 rounded-3xl w-full max-w-5xl max-h-[92vh] shadow-[0_25px_80px_rgba(0,0,0,0.3)] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+              
+              {/* Modal Top Header */}
+              <div className="p-4 sm:p-5 px-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+                <div className="flex items-center gap-3 min-w-0 pr-4">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
+                    <Edit3 className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight truncate">
+                        {prod.name || 'Untitled Product'}
+                      </h2>
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md shrink-0">
+                        {prod.category || 'Jewelry'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 hidden sm:block">Edit details and review real-time preview for storefront & product subpage</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button 
+                    onClick={() => setEditingProductIndex(null)}
+                    className="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition-all flex items-center gap-1.5 active:scale-95"
+                  >
+                    <CheckCircle2 className="w-4 h-4" /> Done
+                  </button>
+                  <button 
+                    onClick={() => setEditingProductIndex(null)}
+                    className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 rounded-xl transition-colors"
+                    title="Close"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Modal Body - 2 Columns (Form on Left, Live Previews on Right) */}
+              <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+                
+                {/* Left Column: Form Fields (7 cols) */}
+                <div className="lg:col-span-7 p-5 sm:p-6 overflow-y-auto space-y-4 border-b lg:border-b-0 lg:border-r border-slate-200 custom-scrollbar max-h-[50vh] lg:max-h-[calc(92vh-85px)]">
+                  
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 uppercase block mb-1">Product Title</label>
+                    <input 
+                      type="text" 
+                      value={prod.name || ''} 
+                      onChange={e => updateArrayData('products', editingProductIndex, 'name', e.target.value)} 
+                      className="w-full p-2.5 bg-white text-slate-900 rounded-xl border border-slate-300 text-sm focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none font-semibold shadow-2xs"
+                      placeholder="e.g. Amethyst Silver Wire Chain"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 uppercase block mb-1">Selling Price</label>
+                      <input 
+                        type="text" 
+                        value={prod.price || ''} 
+                        onChange={e => updateArrayData('products', editingProductIndex, 'price', e.target.value)} 
+                        className="w-full p-2.5 bg-white text-slate-900 rounded-xl border border-slate-300 text-sm focus:border-blue-600 outline-none font-bold text-emerald-700 shadow-2xs"
+                        placeholder="Rs. 1,450.00"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 uppercase block mb-1">MRP / Strike Price</label>
+                      <input 
+                        type="text" 
+                        value={prod.originalPrice || ''} 
+                        onChange={e => updateArrayData('products', editingProductIndex, 'originalPrice', e.target.value)} 
+                        className="w-full p-2.5 bg-white text-slate-900 rounded-xl border border-slate-300 text-sm focus:border-blue-600 outline-none text-slate-500 shadow-2xs"
+                        placeholder="Rs. 1,950.00"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 uppercase block mb-1">Category Filter</label>
+                      <input 
+                        type="text" 
+                        value={prod.category || ''} 
+                        onChange={e => updateArrayData('products', editingProductIndex, 'category', e.target.value)} 
+                        className="w-full p-2.5 bg-white text-slate-900 rounded-xl border border-slate-300 text-sm focus:border-blue-600 outline-none shadow-2xs"
+                        placeholder="necklaces / rings / bracelets"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 uppercase block mb-1">Badge Tag</label>
+                      <input 
+                        type="text" 
+                        value={prod.tag || ''} 
+                        onChange={e => updateArrayData('products', editingProductIndex, 'tag', e.target.value)} 
+                        className="w-full p-2.5 bg-white text-slate-900 rounded-xl border border-slate-300 text-sm focus:border-blue-600 outline-none shadow-2xs"
+                        placeholder="BESTSELLER / NEW / SALE"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <ImageUploadField 
+                      label="Product Image (SVG / PNG / JPG)" 
+                      value={prod.image || ''} 
+                      onChange={val => updateArrayData('products', editingProductIndex, 'image', val)} 
+                      placeholder="Upload file or paste image URL..."
+                    />
+                  </div>
+
+                  {/* Subpage Specifications Box */}
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3 shadow-2xs">
+                    <div className="flex items-center gap-1.5 text-blue-700 font-extrabold text-xs uppercase tracking-wider">
+                      <Sparkles className="w-3.5 h-3.5" /> Product Subpage (PDP) Details
+                    </div>
+                    
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-600 uppercase block mb-1">Metal / Finish Options (Comma-separated)</label>
+                      <input 
+                        type="text" 
+                        value={prod.metal || ''} 
+                        onChange={e => updateArrayData('products', editingProductIndex, 'metal', e.target.value)} 
+                        className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none"
+                        placeholder="e.g. 92.5 Sterling Silver, 22KT Gold Polish, Rose Gold"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-600 uppercase block mb-1">Available Sizes / Lengths (Comma-separated)</label>
+                      <input 
+                        type="text" 
+                        value={prod.sizes || ''} 
+                        onChange={e => updateArrayData('products', editingProductIndex, 'sizes', e.target.value)} 
+                        className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none"
+                        placeholder="e.g. 14 inch (Choker), 16 inch (Standard), 18 inch (Princess)"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-600 uppercase block mb-1">Artisan Craftsmanship & Story Description</label>
+                      <textarea 
+                        value={prod.description || ''} 
+                        onChange={e => updateArrayData('products', editingProductIndex, 'description', e.target.value)} 
+                        rows={3}
+                        className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none"
+                        placeholder="Write gemstone origins, purity specifications, weight, and artisan crafting details..."
+                      />
+                    </div>
+                  </div>
+
+                </div>
+
+                {/* Right Column: Dual Real-Time Previews (5 cols) */}
+                <div className="lg:col-span-5 bg-slate-50/80 p-5 sm:p-6 flex flex-col justify-between overflow-y-auto max-h-[50vh] lg:max-h-[calc(92vh-85px)] custom-scrollbar">
+                  
+                  <div>
+                    {/* View Switcher Tabs */}
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Live Preview Mode</span>
+                      <div className="flex items-center bg-slate-200/80 p-1 rounded-xl gap-1">
+                        <button
+                          onClick={() => setProductModalTab('main')}
+                          className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${productModalTab === 'main' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                        >
+                          Main Page Card
+                        </button>
+                        <button
+                          onClick={() => setProductModalTab('subpage')}
+                          className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${productModalTab === 'subpage' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                        >
+                          Subpage Detail
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Preview 1: Main Page Storefront Card */}
+                    {productModalTab === 'main' && (
+                      <div className="max-w-[270px] mx-auto bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                        <div className="relative aspect-square bg-slate-100 overflow-hidden">
+                          <img 
+                            src={prod.image || 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80'} 
+                            alt={prod.name} 
+                            className="w-full h-full object-cover" 
+                          />
+                          {prod.tag && (
+                            <span className="absolute top-2.5 left-2.5 bg-blue-600 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow-sm">
+                              {prod.tag}
+                            </span>
+                          )}
+                          <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-slate-400 shadow-xs">
+                            <Heart className="w-3.5 h-3.5" />
+                          </div>
+                        </div>
+
+                        <div className="p-3.5 space-y-2">
+                          <h3 className="font-bold text-xs text-slate-900 line-clamp-1">{prod.name || 'Untitled Piece'}</h3>
+                          <div className="flex items-baseline gap-2">
+                            <span className="font-extrabold text-sm text-slate-900">{prod.price || 'Rs. 0'}</span>
+                            {prod.originalPrice && (
+                              <span className="text-[11px] text-slate-400 line-through">{prod.originalPrice}</span>
+                            )}
+                          </div>
+                          <div className="w-full py-2 bg-slate-900 text-white rounded-xl text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm">
+                            <MessageCircle className="w-3 h-3 text-emerald-400" /> WhatsApp Order
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Preview 2: Subpage (PDP) Detail */}
+                    {productModalTab === 'subpage' && (
+                      <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-4 space-y-3 animate-in fade-in zoom-in-95 duration-200 text-xs">
+                        <div className="flex gap-3">
+                          <img 
+                            src={prod.image || 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=300&q=80'} 
+                            alt="" 
+                            className="w-20 h-24 rounded-xl object-cover border border-slate-200 shrink-0 shadow-2xs" 
+                          />
+                          <div className="space-y-1 min-w-0">
+                            <span className="text-[9px] text-blue-600 uppercase font-black tracking-widest block">FINE JEWELRY</span>
+                            <h3 className="font-extrabold text-xs text-slate-900 leading-tight line-clamp-2">{prod.name || 'Untitled Piece'}</h3>
+                            <div className="flex items-center gap-1 text-amber-500 text-[10px] font-bold">
+                              <span>★★★★★</span>
+                              <span className="text-slate-500 font-medium">(4.9 • 128)</span>
+                            </div>
+                            <div className="flex items-baseline gap-1.5 pt-0.5">
+                              <span className="text-sm font-black text-slate-900">{prod.price || 'Rs. 0'}</span>
+                              {prod.originalPrice && <span className="text-[10px] text-slate-400 line-through">{prod.originalPrice}</span>}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Metal Options Preview */}
+                        {prod.metal && (
+                          <div className="space-y-1 border-t border-slate-100 pt-2">
+                            <span className="text-[10px] font-bold text-slate-500 uppercase block">Metal Finish Options</span>
+                            <div className="flex flex-wrap gap-1">
+                              {prod.metal.split(',').map((m, idx) => (
+                                <span key={idx} className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${idx === 0 ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 text-slate-700 bg-slate-50'}`}>
+                                  {m.trim()}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Sizes Preview */}
+                        {prod.sizes && (
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-bold text-slate-500 uppercase block">Available Sizes</span>
+                            <div className="flex flex-wrap gap-1">
+                              {prod.sizes.split(',').map((s, idx) => (
+                                <span key={idx} className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${idx === 0 ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-700 bg-slate-50'}`}>
+                                  {s.trim()}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Action Buttons */}
+                        <div className="space-y-1 pt-1">
+                          <div className="w-full py-2 bg-slate-900 text-white font-bold rounded-xl flex items-center justify-center gap-1 text-[11px]">
+                            <ShoppingBag className="w-3 h-3" /> Add to Shopping Bag
+                          </div>
+                          <div className="w-full py-2 bg-emerald-600 text-white font-bold rounded-xl flex items-center justify-center gap-1 text-[11px] shadow-xs">
+                            <MessageCircle className="w-3 h-3" /> Buy via WhatsApp Concierge
+                          </div>
+                        </div>
+
+                        {/* Craftsmanship snippet */}
+                        <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[10px] text-slate-600 leading-relaxed">
+                          <span className="font-bold text-slate-800 block mb-0.5">Artisan Craftsmanship:</span>
+                          <span className="line-clamp-2">{prod.description || 'Handcrafted luxury piece made with genuine gemstones.'}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-4 text-center">
+                    <span className="text-[11px] text-slate-400 font-medium">✨ Edits sync automatically to your website</span>
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

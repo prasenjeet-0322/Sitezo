@@ -68,19 +68,23 @@ export default function LandingPage() {
           <div className="flex gap-6 px-4 py-4 justify-center flex-wrap">
             {businessTypes.map((template, i) => {
               const heroSection = template.defaultSections?.find(s => s.type === 'Hero');
+              const previewSections = heroSection ? [heroSection] : (template.defaultSections?.slice(0, 2) || []);
               
               return (
                 <Link href={`/template-preview/${template.id}`} key={i} className="block group">
                   <div className="flex-shrink-0 w-72 md:w-96 aspect-video bg-slate-100 rounded-3xl shadow-xl shadow-slate-200/50 border border-white overflow-hidden relative cursor-pointer hover:-translate-y-3 transition-transform duration-300">
                     <div className="absolute inset-0 bg-white pointer-events-none overflow-hidden">
-                      {heroSection ? (
+                      {previewSections.length > 0 ? (
                         <div style={{ width: '1536px', height: '864px', transform: 'scale(0.25)', transformOrigin: 'top left' }}>
-                          <SectionRenderer 
-                            type={heroSection.type} 
-                            variant={heroSection.variant} 
-                            data={heroSection.data} 
-                            themeColor={template.theme_color} 
-                          />
+                          {previewSections.map((sec, idx) => (
+                            <SectionRenderer 
+                              key={idx}
+                              type={sec.type} 
+                              variant={sec.variant} 
+                              data={sec.data} 
+                              themeColor={template.theme_color} 
+                            />
+                          ))}
                         </div>
                       ) : (
                         <div className="w-full h-full opacity-80" style={{ backgroundColor: template.theme_color }} />
