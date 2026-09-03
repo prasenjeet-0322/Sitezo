@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { db, auth } from '../../lib/firebase';
 import { collection, query, where, getDocs, doc, deleteDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { Loader2, Plus, LogOut, LayoutDashboard, Settings, ExternalLink, Globe, Trash2, CreditCard, AlertCircle } from 'lucide-react';
+import { Loader2, Plus, LogOut, LayoutDashboard, Settings, ExternalLink, Globe, Trash2, CreditCard, AlertCircle, Eye, Edit3, Sparkles } from 'lucide-react';
 
 export default function MySites() {
   const router = useRouter();
@@ -189,40 +189,112 @@ export default function MySites() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {sites.map((site) => (
-                <div key={site.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow">
-                  <div className="h-32 bg-slate-100 relative overflow-hidden flex items-center justify-center group">
-                    {site.theme_color && (
-                      <div className="absolute inset-0 opacity-20" style={{ backgroundColor: site.theme_color }}></div>
-                    )}
-                    <Globe className="w-10 h-10 text-slate-300 relative z-10" />
-                  </div>
-                  <div className="p-6 flex flex-col flex-grow">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="text-lg font-bold text-slate-900 truncate pr-4">{site.business_name || site.businessType || 'Untitled Site'}</h3>
-                      {site.planStatus === 'active' ? (
-                        <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Active</span>
-                      ) : (
-                        <span className="bg-amber-100 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Pending</span>
-                      )}
+              {sites.map((site) => {
+                // Extract hero section data from pages
+                const firstPage = site.pages?.[0];
+                const heroSection = firstPage?.sections?.find(s => (s.type || '').toLowerCase() === 'hero') || firstPage?.sections?.[0];
+                const heroData = heroSection?.data || {};
+                const heroImage = heroData.hero_image || heroData.image || firstPage?.sections?.find(s => (s.type || '').toLowerCase() === 'products')?.data?.products?.[0]?.image || 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80';
+                const heroHeading = heroData.heading || site.business_name || site.businessType || 'My Website';
+                const themeColor = site.theme_color || '#3b82f6';
+
+                return (
+                  <div key={site.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-lg transition-all duration-300 group">
+                    {/* Hero Section Banner Preview with clickable link */}
+                    <a 
+                      href={`/site/${site.slug}`} 
+                      target="_blank" 
+                      rel="noreferrer"
+                      className="h-36 bg-slate-900 relative overflow-hidden flex flex-col justify-end p-4 group/banner cursor-pointer"
+                      title="Click to open live website"
+                    >
+                      {/* Background Hero Image with subtle zoom */}
+                      <img 
+                        src={heroImage} 
+                        alt={heroHeading}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80";
+                        }}
+                        className="absolute inset-0 w-full h-full object-cover group-hover/banner:scale-105 transition-transform duration-700 opacity-90" 
+                      />
+                      
+                      {/* Gradient Dark Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+                      
+                      {/* Floating View Live Badge on hover */}
+                      <div className="absolute top-3 right-3 z-10 opacity-0 group-hover/banner:opacity-100 transition-opacity">
+                        <span className="bg-white/95 backdrop-blur-sm text-slate-900 text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
+                          <Eye className="w-3 h-3 text-blue-600" /> View Live
+                        </span>
+                      </div>
+
+                      {/* Hero Heading Snippet inside banner */}
+                      <div className="relative z-10">
+                        <span className="text-[9px] uppercase font-bold tracking-widest text-white/80 block mb-0.5" style={{ color: themeColor }}>
+                          {site.businessType || 'Website'}
+                        </span>
+                        <h4 className="text-white text-sm font-black leading-tight line-clamp-1 group-hover/banner:text-blue-300 transition-colors">
+                          {heroHeading}
+                        </h4>
+                      </div>
+                    </a>
+
+                    <div className="p-5 flex flex-col flex-grow">
+                      <div className="flex justify-between items-start mb-1.5">
+                        <h3 className="text-base font-bold text-slate-900 truncate pr-3">{site.business_name || site.businessType || 'Untitled Site'}</h3>
+                        {site.planStatus === 'active' ? (
+                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">Active</span>
+                        ) : (
+                          <span className="bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">Pending</span>
+                        )}
+                      </div>
+
+                      {/* Clickable Website Subdomain Link */}
+                      <div className="mb-4">
+                        <a 
+                          href={`/site/${site.slug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-blue-600 hover:text-blue-800 hover:underline transition-colors group/link truncate max-w-full"
+                          title="Click to open live site in a new tab"
+                        >
+                          <Globe className="w-3.5 h-3.5 text-blue-500 shrink-0 group-hover/link:rotate-12 transition-transform" />
+                          <span className="truncate">{site.slug}.sitezo.com</span>
+                          <ExternalLink className="w-3 h-3 text-slate-400 group-hover/link:text-blue-600 shrink-0" />
+                        </a>
+                      </div>
+                      
+                      {/* Action Footer */}
+                      <div className="mt-auto pt-4 border-t border-slate-100 flex items-center gap-2">
+                        <button 
+                          onClick={() => handleDeleteSite(site.id, site.business_name)}
+                          className="flex-none bg-red-50 hover:bg-red-100 text-red-600 p-2.5 rounded-xl text-sm font-medium transition-colors flex items-center justify-center"
+                          title="Delete Site"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                        
+                        <a
+                          href={`/site/${site.slug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                        >
+                          <Eye className="w-3.5 h-3.5" /> View Live
+                        </a>
+
+                        <Link 
+                          href={`/preview/${site.slug}`} 
+                          className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" /> Editor
+                        </Link>
+                      </div>
                     </div>
-                    <p className="text-sm text-slate-500 mb-4">{site.slug}.sitezo.com</p>
-                    
-                    <div className="mt-auto pt-4 border-t border-slate-100 flex gap-2">
-                      <button 
-                        onClick={() => handleDeleteSite(site.id, site.business_name)}
-                        className="flex-none bg-red-50 hover:bg-red-100 text-red-600 px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center"
-                        title="Delete Site"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                      <Link href={`/preview/${site.slug}`} className="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-center py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1">
-                        Editor <ExternalLink className="w-3 h-3" />
-                      </Link>
-                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
