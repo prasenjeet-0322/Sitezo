@@ -724,11 +724,12 @@ Extra Instructions: ${extraInstructions}
                   </button>
 
                   {/* Divider */}
-                  <div className="relative flex items-center justify-center">
-                    <div className="border-t border-slate-200 w-full"></div>
-                    <span className="bg-white/80 backdrop-blur-sm px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider relative">
+                  <div className="flex items-center gap-3 my-2">
+                    <div className="flex-1 h-px bg-slate-200" />
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 select-none">
                       or continue with email
                     </span>
+                    <div className="flex-1 h-px bg-slate-200" />
                   </div>
                 </div>
               )}
