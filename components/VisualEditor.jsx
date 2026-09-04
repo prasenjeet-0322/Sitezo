@@ -139,14 +139,13 @@ const sanitizeSiteData = (raw) => {
 
 export default function VisualEditor({ initialData }) {
   const router = useRouter();
-  const [data, setData] = useState(() => sanitizeSiteData(initialData));
-  const [saving, setSaving] = useState(false);
-  const [showPlanModal, setShowPlanModal] = useState(false);
-  const [showWarningModal, setShowWarningModal] = useState(false);
-  const [pendingPlanId, setPendingPlanId] = useState(null);
-  const [currentPageId, setCurrentPageId] = useState(data.pages[0]?.id || 'home');
+  const [data, setData] = useState(initialData);
+  const [currentPageId, setCurrentPageId] = useState(initialData.pages[0]?.id || 'home');
   const [editingSectionIndex, setEditingSectionIndex] = useState(null);
-  const [showAiReasoning, setShowAiReasoning] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [showWarningModal, setShowWarningModal] = useState(false);
+  const [showPlanModal, setShowPlanModal] = useState(false);
+  const [pendingPlanId, setPendingPlanId] = useState(null);
   const [aiPrompt, setAiPrompt] = useState("");
   const [isModifyingAi, setIsModifyingAi] = useState(false);
   const [aiTargetSection, setAiTargetSection] = useState(null);
@@ -156,7 +155,7 @@ export default function VisualEditor({ initialData }) {
   const [editingProductIndex, setEditingProductIndex] = useState(null);
   const [productModalTab, setProductModalTab] = useState('main'); // 'main' or 'subpage'
   const [hasActivePlan, setHasActivePlan] = useState(
-    data.planStatus === 'active' || Boolean(data.published) || Boolean(data.planId)
+    data.planStatus === 'active' && Boolean(data.published) && (!data.planExpiryDate || new Date(data.planExpiryDate) > new Date())
   );
 
   // Publish Name & Subdomain configuration state
@@ -180,37 +179,85 @@ export default function VisualEditor({ initialData }) {
     setSlugError('');
   };
 
-  // Check if user already owns an active subscription across any sites or on this specific site
+  // Check if user already owns an active subscription across any sites, on this specific site, or on user account
   useEffect(() => {
-    if (data.planStatus === 'active' || data.published || data.planId) {
-      setHasActivePlan(true);
-      return;
+    // If THIS specific site is already published with active, unexpired plan
+    if (data.planStatus === 'active' && data.published) {
+      if (!data.planExpiryDate || new Date(data.planExpiryDate) > new Date()) {
+        setHasActivePlan(true);
+        return;
+      }
     }
 
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (!currentUser) return;
       try {
         const ownerId = data.ownerId || currentUser.uid;
+        
+        // 1. Check user account subscription first
+        let userPlan = null;
+        try {
+          const userDoc = await getDoc(doc(db, 'users', ownerId));
+          if (userDoc.exists() && userDoc.data().subscription) {
+            const sub = userDoc.data().subscription;
+            if (sub.planStatus === 'active' && (!sub.planExpiryDate || new Date(sub.planExpiryDate) > new Date())) {
+              userPlan = sub;
+            }
+          }
+        } catch (e) {}
+
+        // 2. Query all client sites owned by this user
         const q = query(collection(db, 'clients'), where('ownerId', '==', ownerId));
         const querySnapshot = await getDocs(q);
         
-        let foundPlan = false;
+        const otherSites = [];
+        let siteWithActivePlan = null;
+
         querySnapshot.forEach((docSnap) => {
-          const site = docSnap.data();
-          if (site.planStatus === 'active' && (site.planId === '6month' || docSnap.id === data.id)) {
-            foundPlan = true;
+          const s = docSnap.data();
+          if (docSnap.id !== data.id) {
+            otherSites.push({ id: docSnap.id, ...s });
+          }
+          if (s.planStatus === 'active' && (!s.planExpiryDate || new Date(s.planExpiryDate) > new Date())) {
+            siteWithActivePlan = s;
           }
         });
-        if (foundPlan) {
-          setHasActivePlan(true);
+
+        // If active plan found on a site but not on user account, sync it to user doc
+        if (!userPlan && siteWithActivePlan) {
+          userPlan = {
+            planId: siteWithActivePlan.planId || 'monthly',
+            planStatus: 'active',
+            planStartDate: siteWithActivePlan.planStartDate || siteWithActivePlan.createdAt || new Date().toISOString(),
+            planExpiryDate: siteWithActivePlan.planExpiryDate,
+            durationDays: siteWithActivePlan.planId === '6month' ? 180 : 30
+          };
+          try {
+            await setDoc(doc(db, 'users', ownerId), { subscription: userPlan }, { merge: true });
+          } catch (e) {}
         }
+
+        // Check if user has available plan quota
+        if (userPlan && userPlan.planStatus === 'active') {
+          const publishedOtherSites = otherSites.filter(s => s.published && s.planStatus === 'active');
+          const maxAllowed = userPlan.planId === '6month' ? 3 : 1;
+          
+          // If this site is already active OR total other published sites is less than maxAllowed
+          if (data.planStatus === 'active' || publishedOtherSites.length < maxAllowed) {
+            setHasActivePlan(true);
+            return;
+          }
+        }
+
+        setHasActivePlan(false);
       } catch (e) {
         console.warn("Could not check user active plan:", e);
+        setHasActivePlan(false);
       }
     });
 
     return () => unsubscribe();
-  }, [data.id, data.ownerId, data.planStatus, data.published, data.planId]);
+  }, [data.id, data.ownerId, data.planStatus, data.published, data.planExpiryDate]);
 
   // Auto-launch guided tutorial for first-time visitors
   useEffect(() => {
@@ -324,8 +371,8 @@ export default function VisualEditor({ initialData }) {
       setShowPublishNameModal(false);
       setSlugChecking(false);
 
-      // Now proceed to publish (if has plan -> live; if not -> pricing modal)
-      if (hasActivePlan || data.planStatus === 'active' || data.published || data.planId) {
+      // Now proceed to publish (if has active plan -> live; if not -> pricing modal)
+      if (hasActivePlan) {
         setSaving(true);
         await updateDoc(doc(db, 'clients', data.id), { 
           published: true, 
@@ -334,7 +381,6 @@ export default function VisualEditor({ initialData }) {
           slug: cleanSlug
         });
         setData(prev => ({ ...prev, published: true, planStatus: 'active', slug: cleanSlug, business_name: newBusinessName }));
-        setHasActivePlan(true);
         setSaving(false);
         setPublishedLiveUrl(`${window.location.origin}/site/${cleanSlug}`);
       } else {
@@ -355,15 +401,14 @@ export default function VisualEditor({ initialData }) {
     }
     
     try {
-      // If user already has an active plan or this site is already subscribed/published, publish directly without showing pricing modal
-      if (hasActivePlan || data.planStatus === 'active' || data.published || data.planId) {
+      // If user already has an active plan quota or this site is already subscribed/published, publish directly
+      if (hasActivePlan) {
         setSaving(true);
         await updateDoc(doc(db, 'clients', data.id), { 
           published: true, 
           planStatus: 'active' 
         });
         setData(prev => ({ ...prev, published: true, planStatus: 'active' }));
-        setHasActivePlan(true);
         setSaving(false);
         setPublishedLiveUrl(`${window.location.origin}/site/${data.slug || publishSlug}`);
         return;

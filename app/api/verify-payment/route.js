@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { plans } from '../../../lib/plans';
 import { db } from '../../../lib/firebase';
-import { doc, updateDoc, getDoc } from 'firebase/firestore';
+import { doc, updateDoc, getDoc, setDoc } from 'firebase/firestore';
 
 export async function POST(req) {
   try {
@@ -34,9 +34,6 @@ export async function POST(req) {
 
     // Update Firestore
     const clientRef = doc(db, 'clients', clientId);
-    
-    // Compute expiry date stacking if already active
-    const startDate = new Date();
     const clientSnap = await getDoc(clientRef);
     
     if (!clientSnap.exists()) {
@@ -44,24 +41,67 @@ export async function POST(req) {
     }
     
     const clientData = clientSnap.data();
+    const ownerId = clientData.ownerId;
     
+    // Check if user already has an active subscription to stack or extend
+    const startDate = new Date();
     let expiryDate = new Date();
+    
+    if (ownerId) {
+      try {
+        const userSubSnap = await getDoc(doc(db, 'users', ownerId));
+        if (userSubSnap.exists() && userSubSnap.data().subscription?.planExpiryDate) {
+          const curExp = new Date(userSubSnap.data().subscription.planExpiryDate);
+          if (curExp > startDate) {
+            expiryDate = curExp;
+          }
+        }
+      } catch (e) {
+        console.warn("Could not check user doc expiry:", e);
+      }
+    }
+
     if (clientData.planStatus === 'active' && clientData.planExpiryDate) {
       const currentExpiry = new Date(clientData.planExpiryDate);
-      if (currentExpiry > startDate) {
-        expiryDate = currentExpiry; // Start from current expiry
+      if (currentExpiry > expiryDate) {
+        expiryDate = currentExpiry;
       }
     }
     
-    expiryDate.setDate(expiryDate.getDate() + plan.durationDays);
+    expiryDate.setDate(expiryDate.getDate() + (plan.durationDays || (plan.id === '6month' ? 180 : 30)));
 
-    await updateDoc(clientRef, {
+    const subscriptionData = {
       planId: plan.id,
       planStatus: 'active',
       planStartDate: startDate.toISOString(),
       planExpiryDate: expiryDate.toISOString(),
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      durationDays: plan.durationDays || (plan.id === '6month' ? 180 : 30),
+      updatedAt: new Date().toISOString()
+    };
+
+    // 1. Update the client site doc
+    await updateDoc(clientRef, {
+      ...subscriptionData,
       published: true
     });
+
+    // 2. Persist subscription at user account level (so deleting a site does not delete the user's plan)
+    if (ownerId) {
+      try {
+        await setDoc(doc(db, 'users', ownerId), {
+          subscription: subscriptionData
+        }, { merge: true });
+
+        await setDoc(doc(db, 'subscriptions', ownerId), {
+          ownerId,
+          ...subscriptionData
+        }, { merge: true });
+      } catch (userErr) {
+        console.error("Error saving user subscription record:", userErr);
+      }
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

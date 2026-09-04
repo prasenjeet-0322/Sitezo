@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { db, auth } from '../../../lib/firebase';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { Loader2, LogOut, LayoutDashboard, Settings, CreditCard, CheckCircle2, AlertCircle, Calendar, Clock, Sparkles, ShieldCheck } from 'lucide-react';
 import { plans, getPlan } from '../../../lib/plans';
@@ -14,6 +14,7 @@ export default function BillingPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [sites, setSites] = useState([]);
+  const [userSubscription, setUserSubscription] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,17 +27,52 @@ export default function BillingPage() {
       setUser(currentUser);
       
       try {
+        // 1. Fetch user doc for persistent subscription
+        const userDocRef = doc(db, 'users', currentUser.uid);
+        let subData = null;
+        try {
+          const userSnap = await getDoc(userDocRef);
+          if (userSnap.exists() && userSnap.data()?.subscription) {
+            subData = userSnap.data().subscription;
+          }
+        } catch (e) {
+          console.warn("Could not read user subscription doc:", e);
+        }
+
+        // 2. Fetch sites owned by user
         const q = query(collection(db, 'clients'), where('ownerId', '==', currentUser.uid));
         const querySnapshot = await getDocs(q);
         
         const fetchedSites = [];
-        querySnapshot.forEach((doc) => {
-          fetchedSites.push({ id: doc.id, ...doc.data() });
+        let siteWithActivePlan = null;
+        querySnapshot.forEach((docSnap) => {
+          const s = { id: docSnap.id, ...docSnap.data() };
+          fetchedSites.push(s);
+          if (s.planStatus === 'active' && s.planId) {
+            if (!siteWithActivePlan || s.planId === '6month') {
+              siteWithActivePlan = s;
+            }
+          }
         });
-        
+
+        // If an active plan was found on a site but not in user doc, sync it to user doc
+        if (!subData && siteWithActivePlan) {
+          subData = {
+            planId: siteWithActivePlan.planId,
+            planStatus: 'active',
+            planStartDate: siteWithActivePlan.planStartDate || siteWithActivePlan.createdAt || new Date().toISOString(),
+            planExpiryDate: siteWithActivePlan.planExpiryDate,
+            durationDays: siteWithActivePlan.planId === '6month' ? 180 : 30
+          };
+          try {
+            await setDoc(userDocRef, { subscription: subData }, { merge: true });
+          } catch (e) {}
+        }
+
+        setUserSubscription(subData);
         setSites(fetchedSites);
       } catch (error) {
-        console.error("Error fetching sites:", error);
+        console.error("Error fetching billing details:", error);
       } finally {
         setLoading(false);
       }
@@ -58,22 +94,34 @@ export default function BillingPage() {
     );
   }
 
-  // Determine current active plan from sites
-  let highestPlan = null;
-  let activeSiteWithPlan = null;
-  sites.forEach(site => {
-    if (site.planStatus === 'active' && site.planId) {
-      if (!highestPlan) {
-        highestPlan = site.planId;
-        activeSiteWithPlan = site;
-      } else if (site.planId === '6month') {
-        highestPlan = '6month';
-        activeSiteWithPlan = site;
-      }
-    }
-  });
+  // Determine current active plan from user account or sites
+  let activePlanId = null;
+  let activePlanMeta = null;
 
-  const activePlanDetails = highestPlan ? getPlan(highestPlan) : null;
+  if (userSubscription && userSubscription.planStatus === 'active') {
+    const isNotExpired = !userSubscription.planExpiryDate || new Date(userSubscription.planExpiryDate) > new Date();
+    if (isNotExpired) {
+      activePlanId = userSubscription.planId;
+      activePlanMeta = userSubscription;
+    }
+  }
+
+  // Fallback to active site if any
+  if (!activePlanId) {
+    sites.forEach(site => {
+      if (site.planStatus === 'active' && site.planId) {
+        if (!activePlanId) {
+          activePlanId = site.planId;
+          activePlanMeta = site;
+        } else if (site.planId === '6month') {
+          activePlanId = '6month';
+          activePlanMeta = site;
+        }
+      }
+    });
+  }
+
+  const activePlanDetails = activePlanId ? getPlan(activePlanId) : null;
 
   // Format Date Helper
   const formatDate = (dateInput) => {
@@ -96,12 +144,12 @@ export default function BillingPage() {
   let expiryDateFormatted = null;
   let daysRemaining = null;
 
-  if (activePlanDetails) {
+  if (activePlanDetails && activePlanMeta) {
     let sDate = null;
-    if (activeSiteWithPlan?.planStartDate) {
-      sDate = new Date(activeSiteWithPlan.planStartDate);
-    } else if (activeSiteWithPlan?.createdAt) {
-      sDate = typeof activeSiteWithPlan.createdAt === 'string' ? new Date(activeSiteWithPlan.createdAt) : (activeSiteWithPlan.createdAt.toDate ? activeSiteWithPlan.createdAt.toDate() : new Date());
+    if (activePlanMeta.planStartDate) {
+      sDate = new Date(activePlanMeta.planStartDate);
+    } else if (activePlanMeta.createdAt) {
+      sDate = typeof activePlanMeta.createdAt === 'string' ? new Date(activePlanMeta.createdAt) : (activePlanMeta.createdAt.toDate ? activePlanMeta.createdAt.toDate() : new Date());
     } else {
       sDate = new Date();
     }
@@ -109,8 +157,8 @@ export default function BillingPage() {
     startDateFormatted = formatDate(sDate);
 
     let eDate = null;
-    if (activeSiteWithPlan?.planExpiryDate) {
-      eDate = new Date(activeSiteWithPlan.planExpiryDate);
+    if (activePlanMeta.planExpiryDate) {
+      eDate = new Date(activePlanMeta.planExpiryDate);
     } else {
       const durationDays = activePlanDetails.durationDays || (activePlanDetails.id === '6month' ? 180 : 30);
       eDate = new Date(sDate.getTime() + durationDays * 24 * 60 * 60 * 1000);

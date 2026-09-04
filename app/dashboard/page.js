@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { db, auth } from '../../lib/firebase';
-import { collection, query, where, getDocs, doc, deleteDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, deleteDoc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { Loader2, Plus, LogOut, LayoutDashboard, Settings, ExternalLink, Globe, Trash2, CreditCard, AlertCircle, Eye, Edit3, Sparkles } from 'lucide-react';
 
@@ -27,21 +27,55 @@ export default function MySites() {
       setUser(currentUser);
       
       try {
+        // 1. Fetch user doc for persistent subscription
+        const userDocRef = doc(db, 'users', currentUser.uid);
+        let subData = null;
+        try {
+          const userSnap = await getDoc(userDocRef);
+          if (userSnap.exists() && userSnap.data()?.subscription) {
+            subData = userSnap.data().subscription;
+          }
+        } catch (e) {
+          console.warn("Could not read user subscription doc:", e);
+        }
+
+        // 2. Query sites
         const q = query(collection(db, 'clients'), where('ownerId', '==', currentUser.uid));
         const querySnapshot = await getDocs(q);
         
         const fetchedSites = [];
-        querySnapshot.forEach((doc) => {
-          fetchedSites.push({ id: doc.id, ...doc.data() });
-        });
-        
-        let highest = null;
-        fetchedSites.forEach(site => {
-          if (site.planStatus === 'active' && site.planId) {
-            if (!highest) highest = site.planId;
-            else if (site.planId === '6month') highest = '6month';
+        let siteWithActivePlan = null;
+        querySnapshot.forEach((docSnap) => {
+          const s = { id: docSnap.id, ...docSnap.data() };
+          fetchedSites.push(s);
+          if (s.planStatus === 'active' && s.planId) {
+            if (!siteWithActivePlan || s.planId === '6month') {
+              siteWithActivePlan = s;
+            }
           }
         });
+
+        // If an active plan was found on a site but not in user doc, sync it to user doc
+        if (!subData && siteWithActivePlan) {
+          subData = {
+            planId: siteWithActivePlan.planId,
+            planStatus: 'active',
+            planStartDate: siteWithActivePlan.planStartDate || siteWithActivePlan.createdAt || new Date().toISOString(),
+            planExpiryDate: siteWithActivePlan.planExpiryDate,
+            durationDays: siteWithActivePlan.planId === '6month' ? 180 : 30
+          };
+          try {
+            await setDoc(userDocRef, { subscription: subData }, { merge: true });
+          } catch (e) {}
+        }
+        
+        let highest = null;
+        if (subData && subData.planStatus === 'active' && (!subData.planExpiryDate || new Date(subData.planExpiryDate) > new Date())) {
+          highest = subData.planId;
+        } else if (siteWithActivePlan) {
+          highest = siteWithActivePlan.planId;
+        }
+
         setHighestPlan(highest);
         setSites(fetchedSites);
       } catch (error) {
