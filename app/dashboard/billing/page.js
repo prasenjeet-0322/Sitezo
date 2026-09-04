@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { db, auth } from '../../../lib/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { Loader2, LogOut, LayoutDashboard, Settings, CreditCard, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Loader2, LogOut, LayoutDashboard, Settings, CreditCard, CheckCircle2, AlertCircle, Calendar, Clock, Sparkles, ShieldCheck } from 'lucide-react';
 import { plans, getPlan } from '../../../lib/plans';
 
 export default function BillingPage() {
@@ -60,14 +60,70 @@ export default function BillingPage() {
 
   // Determine current active plan from sites
   let highestPlan = null;
+  let activeSiteWithPlan = null;
   sites.forEach(site => {
     if (site.planStatus === 'active' && site.planId) {
-      if (!highestPlan) highestPlan = site.planId;
-      else if (site.planId === '6month') highestPlan = '6month';
+      if (!highestPlan) {
+        highestPlan = site.planId;
+        activeSiteWithPlan = site;
+      } else if (site.planId === '6month') {
+        highestPlan = '6month';
+        activeSiteWithPlan = site;
+      }
     }
   });
 
   const activePlanDetails = highestPlan ? getPlan(highestPlan) : null;
+
+  // Format Date Helper
+  const formatDate = (dateInput) => {
+    if (!dateInput) return null;
+    try {
+      const d = typeof dateInput === 'string' ? new Date(dateInput) : (dateInput.toDate ? dateInput.toDate() : new Date(dateInput));
+      if (isNaN(d.getTime())) return null;
+      return d.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    } catch {
+      return null;
+    }
+  };
+
+  // Determine Plan Start and Expiry Dates
+  let startDateFormatted = null;
+  let expiryDateFormatted = null;
+  let daysRemaining = null;
+
+  if (activePlanDetails) {
+    let sDate = null;
+    if (activeSiteWithPlan?.planStartDate) {
+      sDate = new Date(activeSiteWithPlan.planStartDate);
+    } else if (activeSiteWithPlan?.createdAt) {
+      sDate = typeof activeSiteWithPlan.createdAt === 'string' ? new Date(activeSiteWithPlan.createdAt) : (activeSiteWithPlan.createdAt.toDate ? activeSiteWithPlan.createdAt.toDate() : new Date());
+    } else {
+      sDate = new Date();
+    }
+
+    startDateFormatted = formatDate(sDate);
+
+    let eDate = null;
+    if (activeSiteWithPlan?.planExpiryDate) {
+      eDate = new Date(activeSiteWithPlan.planExpiryDate);
+    } else {
+      const durationDays = activePlanDetails.durationDays || (activePlanDetails.id === '6month' ? 180 : 30);
+      eDate = new Date(sDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
+    }
+
+    expiryDateFormatted = formatDate(eDate);
+
+    if (eDate) {
+      const now = new Date();
+      const diffTime = eDate - now;
+      daysRemaining = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+    }
+  }
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
@@ -119,21 +175,58 @@ export default function BillingPage() {
           {/* Current Plan Section */}
           <section className="mb-12">
             <h2 className="text-xl font-bold text-slate-900 mb-4">Current Plan</h2>
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-xs">
               {activePlanDetails ? (
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="text-lg font-bold text-slate-900">{activePlanDetails.name}</h3>
-                      <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> Active
-                      </span>
+                <div>
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-slate-100">
+                    <div>
+                      <div className="flex items-center gap-2.5 mb-1.5">
+                        <h3 className="text-xl font-extrabold text-slate-900">{activePlanDetails.name}</h3>
+                        <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Active
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-500">
+                        Your subscription is active and provides hosting for {activePlanDetails.id === '6month' ? 'up to 3 custom websites' : '1 custom website'}.
+                      </p>
                     </div>
-                    <p className="text-sm text-slate-500">Your account is active and you have access to {activePlanDetails.id === '6month' ? 'up to 3 sites' : '1 site'}.</p>
+                    <div className="sm:text-right">
+                      <p className="text-3xl font-black text-slate-900">₹{activePlanDetails.price}</p>
+                      <p className="text-xs text-slate-500 font-semibold">{activePlanDetails.period}</p>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-slate-900">₹{activePlanDetails.price}</p>
-                    <p className="text-xs text-slate-500 font-medium">{activePlanDetails.period}</p>
+
+                  {/* Plan Start & Expiry Dates Info Cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+                    <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                      <div className="flex items-center gap-2 text-slate-400 mb-1">
+                        <Calendar className="w-4 h-4 text-blue-600" />
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Plan Started</span>
+                      </div>
+                      <p className="text-base font-bold text-slate-900 mt-0.5">
+                        {startDateFormatted || 'Recent'}
+                      </p>
+                    </div>
+
+                    <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                      <div className="flex items-center gap-2 text-slate-400 mb-1">
+                        <Clock className="w-4 h-4 text-indigo-600" />
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Renews / Ends On</span>
+                      </div>
+                      <p className="text-base font-bold text-slate-900 mt-0.5">
+                        {expiryDateFormatted || 'Auto-renewing'}
+                      </p>
+                    </div>
+
+                    <div className="bg-indigo-50/60 rounded-xl p-4 border border-indigo-100/80">
+                      <div className="flex items-center gap-2 text-indigo-600 mb-1">
+                        <Sparkles className="w-4 h-4" />
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-800">Status</span>
+                      </div>
+                      <p className="text-base font-bold text-indigo-900 mt-0.5 flex items-center gap-1.5">
+                        {daysRemaining !== null ? `${daysRemaining} Days Left` : 'Active Period'}
+                      </p>
+                    </div>
                   </div>
                 </div>
               ) : (
