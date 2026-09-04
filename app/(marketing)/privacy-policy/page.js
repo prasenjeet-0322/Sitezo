@@ -142,7 +142,7 @@ export default function PrivacyPolicyPage() {
             <li>Request permanent deletion of your account, published websites, and associated records.</li>
           </ul>
           <p className="text-sm">
-            To submit a data deletion or privacy request, email us at: <a href="mailto:[EDIT: CONTACT_EMAIL]" className="font-bold text-indigo-600 hover:underline">[EDIT: CONTACT_EMAIL]</a>.
+            To submit a data deletion or privacy request, email us at: <a href="mailto:sitezocontact@gmail.com" className="font-bold text-indigo-600 hover:underline">sitezocontact@gmail.com</a>.
           </p>
         </section>
 
@@ -168,8 +168,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <div className="text-sm font-semibold space-y-1 text-slate-800">
             <p><strong>Brand / Platform:</strong> Sitezo</p>
-            <p><strong>Email:</strong> <a href="mailto:[EDIT: CONTACT_EMAIL]" className="text-indigo-600 hover:underline">[EDIT: CONTACT_EMAIL]</a></p>
-            <p><strong>Phone / WhatsApp:</strong> <a href="tel:[EDIT: CONTACT_PHONE]" className="text-indigo-600 hover:underline">[EDIT: CONTACT_PHONE]</a></p>
+            <p><strong>Email:</strong> <a href="mailto:sitezocontact@gmail.com" className="text-indigo-600 hover:underline">sitezocontact@gmail.com</a></p>
           </div>
         </section>
 

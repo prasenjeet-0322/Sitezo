@@ -116,7 +116,7 @@ export default function RefundPolicyPage() {
             If you are a Sitezo subscriber seeking assistance with a subscription billing issue, please follow these steps:
           </p>
           <ol className="list-decimal pl-6 space-y-2 text-sm sm:text-base">
-            <li>Send an email to <a href="mailto:[EDIT: CONTACT_EMAIL]" className="font-bold text-indigo-600 hover:underline">[EDIT: CONTACT_EMAIL]</a>.</li>
+            <li>Send an email to <a href="mailto:sitezocontact@gmail.com" className="font-bold text-indigo-600 hover:underline">sitezocontact@gmail.com</a>.</li>
             <li>Use the subject line: <code>Subscription Refund Request - [Your Registered Email]</code>.</li>
             <li>Provide your Razorpay Payment ID / Order ID and a brief explanation of your request.</li>
             <li>Our support team will review and respond within <strong>24 to 48 business hours</strong>. Approved refunds are credited back to the original payment source within 5–7 business days according to bank processing timelines.</li>
@@ -134,8 +134,7 @@ export default function RefundPolicyPage() {
           </p>
           <div className="text-sm font-semibold space-y-1 text-slate-800">
             <p><strong>Platform:</strong> Sitezo</p>
-            <p><strong>Email:</strong> <a href="mailto:[EDIT: CONTACT_EMAIL]" className="text-indigo-600 hover:underline">[EDIT: CONTACT_EMAIL]</a></p>
-            <p><strong>Phone / WhatsApp:</strong> <a href="tel:[EDIT: CONTACT_PHONE]" className="text-indigo-600 hover:underline">[EDIT: CONTACT_PHONE]</a></p>
+            <p><strong>Email:</strong> <a href="mailto:sitezocontact@gmail.com" className="text-indigo-600 hover:underline">sitezocontact@gmail.com</a></p>
           </div>
         </section>
 

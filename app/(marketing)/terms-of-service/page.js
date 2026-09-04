@@ -176,8 +176,7 @@ export default function TermsOfServicePage() {
           </p>
           <div className="text-sm font-semibold space-y-1 text-slate-800">
             <p><strong>Platform:</strong> Sitezo</p>
-            <p><strong>Email:</strong> <a href="mailto:[EDIT: CONTACT_EMAIL]" className="text-indigo-600 hover:underline">[EDIT: CONTACT_EMAIL]</a></p>
-            <p><strong>Phone / WhatsApp:</strong> <a href="tel:[EDIT: CONTACT_PHONE]" className="text-indigo-600 hover:underline">[EDIT: CONTACT_PHONE]</a></p>
+            <p><strong>Email:</strong> <a href="mailto:sitezocontact@gmail.com" className="text-indigo-600 hover:underline">sitezocontact@gmail.com</a></p>
           </div>
         </section>
 

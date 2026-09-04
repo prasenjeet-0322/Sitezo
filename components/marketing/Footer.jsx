@@ -64,16 +64,11 @@ export default function Footer() {
               <Link href="/contact" className="hover:text-indigo-600 transition-colors">Contact Us</Link>
             </li>
             <li>
-              <a href="mailto:[EDIT: CONTACT_EMAIL]" className="hover:text-indigo-600 transition-colors block truncate">
-                [EDIT: CONTACT_EMAIL]
+              <a href="mailto:sitezocontact@gmail.com" className="hover:text-indigo-600 transition-colors block truncate">
+                sitezocontact@gmail.com
               </a>
             </li>
-            <li>
-              <a href="tel:[EDIT: CONTACT_PHONE]" className="hover:text-indigo-600 transition-colors block">
-                [EDIT: CONTACT_PHONE]
-              </a>
-            </li>
-            <li className="pt-2 flex items-center gap-1.5 text-xs text-slate-400">
+            <li className="pt-1 flex items-center gap-1.5 text-xs text-slate-400">
               <Lock className="w-3.5 h-3.5 text-slate-400" />
               <span>256-Bit SSL Encrypted</span>
             </li>

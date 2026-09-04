@@ -84,62 +84,47 @@ export default function ContactPage() {
 
             {/* Info Cards */}
             <div className="space-y-4">
-              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
-                  <Mail className="w-5 h-5" />
+              <div className="p-6 bg-slate-50 rounded-3xl border border-slate-200 flex items-start gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                  <Mail className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Email Support</span>
-                  <a href="mailto:[EDIT: CONTACT_EMAIL]" className="text-sm sm:text-base font-bold text-slate-900 hover:text-indigo-600 transition-colors">
-                    [EDIT: CONTACT_EMAIL]
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Official Email Support</span>
+                  <a href="mailto:sitezocontact@gmail.com" className="text-base sm:text-lg font-bold text-slate-900 hover:text-indigo-600 transition-colors">
+                    sitezocontact@gmail.com
                   </a>
-                  <p className="text-xs text-slate-500 mt-0.5">Response within 24 hours</p>
+                  <p className="text-xs text-slate-500 mt-1">Direct support & inquiries • Quick response within 24 hours</p>
                 </div>
               </div>
 
-              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5" />
+              <div className="p-6 bg-slate-50 rounded-3xl border border-slate-200 flex items-start gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                  <MapPin className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Phone & WhatsApp</span>
-                  <a href="tel:[EDIT: CONTACT_PHONE]" className="text-sm sm:text-base font-bold text-slate-900 hover:text-emerald-600 transition-colors">
-                    [EDIT: CONTACT_PHONE]
-                  </a>
-                  <p className="text-xs text-slate-500 mt-0.5">Mon - Sat, 10:00 AM - 7:00 PM IST</p>
-                </div>
-              </div>
-
-              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Office / Business Location</span>
-                  <p className="text-sm font-bold text-slate-900">
-                    [EDIT: BUSINESS_ADDRESS]
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Platform Jurisdiction</span>
+                  <p className="text-base font-bold text-slate-900">
+                    India
                   </p>
-                  <p className="text-xs text-slate-500 mt-0.5">India</p>
+                  <p className="text-xs text-slate-500 mt-1">Operating nationwide across all states</p>
                 </div>
               </div>
             </div>
 
-            {/* Quick WhatsApp Concierge Card */}
-            <div className="p-5 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl shadow-sm space-y-2">
+            {/* Direct Email Card */}
+            <div className="p-6 bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-3xl shadow-sm space-y-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-emerald-200" />
-                <h3 className="font-bold text-sm">Need Instant Assistance?</h3>
+                <Sparkles className="w-5 h-5 text-indigo-200" />
+                <h3 className="font-bold text-base">Quick Support Channel</h3>
               </div>
-              <p className="text-xs text-emerald-100 leading-relaxed">
-                Connect directly with our dedicated website concierge on WhatsApp for quick setup assistance.
+              <p className="text-xs text-indigo-100 leading-relaxed">
+                For urgent account or website assistance, reach out directly to our support inbox.
               </p>
               <a 
-                href="https://wa.me/[EDIT: CONTACT_PHONE]" 
-                target="_blank" 
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-emerald-800 text-xs font-bold rounded-xl hover:bg-emerald-50 transition-colors mt-2"
+                href="mailto:sitezocontact@gmail.com" 
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white text-indigo-900 text-xs font-bold rounded-xl hover:bg-indigo-50 transition-colors mt-2 shadow-sm"
               >
-                Chat on WhatsApp
+                <Mail className="w-3.5 h-3.5" /> Email sitezocontact@gmail.com
               </a>
             </div>
           </div>
