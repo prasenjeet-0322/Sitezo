@@ -2,12 +2,18 @@
 import { motion } from 'framer-motion';
 
 export default function GalleryVariantC({ data, themeColor }) {
-  const images = data.images || [
+  const defaultImages = [
     'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1513506003901-1e6a229e9d15?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1580196969807-cc6de06c05be?auto=format&fit=crop&w=800&q=80'
   ];
+
+  const rawImages = (data?.images && Array.isArray(data.images) && data.images.length > 0)
+    ? data.images
+    : defaultImages;
+
+  const images = rawImages.map(img => typeof img === 'string' ? img : (img?.url || img?.image || ''));
 
   return (
     <section className="py-16 bg-[#fafafa] relative overflow-hidden">

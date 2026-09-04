@@ -6,7 +6,7 @@ import { Sparkles, Eye, Camera } from 'lucide-react';
 export default function GalleryVariantE({ data = {}, themeColor }) {
   const primaryColor = themeColor || '#20B2AA'; // Teal
 
-  const lookbooks = [
+  const defaultLookbooks = [
     {
       title: "The Royal Hand-Stack",
       category: "Kadas & Haathphools",
@@ -32,6 +32,19 @@ export default function GalleryVariantE({ data = {}, themeColor }) {
       image: "https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?auto=format&fit=crop&w=700&q=80",
     },
   ];
+
+  const rawList = (data.lookbooks && Array.isArray(data.lookbooks) && data.lookbooks.length > 0)
+    ? data.lookbooks
+    : (data.images && Array.isArray(data.images) && data.images.length > 0)
+      ? data.images
+      : defaultLookbooks;
+
+  const lookbooks = rawList.map(item => ({
+    title: typeof item === 'string' ? 'Lookbook' : (item.title || item.caption || item.name || 'Lookbook'),
+    category: typeof item === 'string' ? 'Collection' : (item.category || item.tag || 'Bridal Collection'),
+    price: typeof item === 'string' ? '' : (item.price || ''),
+    image: typeof item === 'string' ? item : (item.image || item.url || '')
+  }));
 
   return (
     <section className="py-20 sm:py-28 bg-[#FAF8F5] relative overflow-hidden">

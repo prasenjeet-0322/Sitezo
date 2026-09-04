@@ -523,6 +523,14 @@ export default function VisualEditor({ initialData }) {
     setData({ ...data, pages: newPages });
   };
 
+  const defaultGalleryItems = [
+    { url: 'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=600&q=80', caption: 'RINGS' },
+    { url: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80', caption: 'NECKLACES' },
+    { url: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80', caption: 'EARRINGS' },
+    { url: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=80', caption: 'BRACELETS' },
+    { url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80', caption: 'WATCHES' },
+  ];
+
   const getInitialArray = (section, arrayField) => {
     const sd = section.data || {};
     if (sd[arrayField] && Array.isArray(sd[arrayField]) && sd[arrayField].length > 0) {
@@ -532,6 +540,22 @@ export default function VisualEditor({ initialData }) {
     if (type === 'products') {
       if (arrayField === 'products') return [...defaultJewelryProducts];
       if (arrayField === 'categories') return [...defaultJewelryCategories];
+    }
+    if (type === 'gallery' && (arrayField === 'images' || arrayField === 'items')) {
+      return defaultGalleryItems.map(item => ({ ...item }));
+    }
+    if (type === 'services' && arrayField === 'services') {
+      return [
+        { name: 'Custom Design', description: 'Bespoke custom designs tailored to you', price: '₹5,000' },
+        { name: 'Jewelry Polishing', description: 'Restore shine and pristine brilliance', price: '₹1,200' },
+        { name: 'Ring Resizing', description: 'Precision sizing for comfort and perfect fit', price: '₹800' }
+      ];
+    }
+    if (type === 'testimonials' && arrayField === 'testimonials') {
+      return [
+        { name: 'Priya Sharma', quote: 'Absolutely loved the finish and quality. The packaging was stunning!' },
+        { name: 'Ananya Verma', quote: 'Ordered for my wedding and received endless compliments. Highly recommended.' }
+      ];
     }
     return [];
   };
@@ -549,8 +573,10 @@ export default function VisualEditor({ initialData }) {
     if (objectField === null) {
       section.data[arrayField][index] = value;
     } else {
+      const curr = section.data[arrayField][index];
+      const baseObj = (typeof curr === 'object' && curr !== null) ? { ...curr } : { url: curr || '' };
       section.data[arrayField][index] = {
-        ...section.data[arrayField][index],
+        ...baseObj,
         [objectField]: value
       };
     }
@@ -567,7 +593,7 @@ export default function VisualEditor({ initialData }) {
     if (!section.data[arrayField] || !Array.isArray(section.data[arrayField]) || section.data[arrayField].length === 0) {
       section.data[arrayField] = getInitialArray(section, arrayField);
     }
-    section.data[arrayField] = [emptyObject, ...section.data[arrayField]];
+    section.data[arrayField] = [...section.data[arrayField], emptyObject];
     if (section.data._isPlaceholder) delete section.data._isPlaceholder;
     setData({ ...data, pages: newPages });
   };
@@ -1190,22 +1216,100 @@ export default function VisualEditor({ initialData }) {
         )}
 
         {/* 7. GALLERY */}
-        {type === 'gallery' && (
-          <div>
-            <div className="mb-4">
-              <label className="text-xs font-bold text-slate-700 uppercase">Heading</label>
-              <input type="text" value={sd.heading || ''} onChange={e => updateSectionData('heading', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
-            </div>
-            <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Image URLs</label>
-            {(sd.images || []).map((img, i) => (
-              <div key={i} className="flex gap-2 mb-2">
-                <input type="url" value={typeof img === 'string' ? img : (img?.url || '')} onChange={e => updateArrayData('images', i, typeof img === 'object' ? 'url' : null, e.target.value)} className="flex-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm" />
-                <button onClick={() => removeArrayItem('images', i)} className="text-red-500 hover:text-red-700 p-2"><Trash2 className="w-4 h-4"/></button>
+        {type === 'gallery' && (() => {
+          const currentImages = (sd.images && Array.isArray(sd.images) && sd.images.length > 0)
+            ? sd.images
+            : defaultGalleryItems;
+
+          return (
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs font-bold text-slate-700 uppercase">Section Heading</label>
+                <input 
+                  type="text" 
+                  placeholder="e.g. SHOP BY CATEGORY / Visual Portfolio" 
+                  value={sd.heading || ''} 
+                  onChange={e => updateSectionData('heading', e.target.value)} 
+                  className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" 
+                />
               </div>
-            ))}
-            <button onClick={() => addArrayItem('images', '')} className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-2 rounded-lg border border-blue-200 flex items-center gap-1 mt-2 hover:bg-blue-100 transition-colors"><Plus className="w-4 h-4"/> Add Image</button>
-          </div>
-        )}
+
+              <div className="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+                <div className="flex justify-between items-center mb-3">
+                  <div>
+                    <label className="text-xs font-bold text-blue-700 uppercase block">Category & Gallery Cards ({currentImages.length})</label>
+                    <span className="text-[10px] text-slate-500">Upload photos, set category titles & manage items</span>
+                  </div>
+                  <button 
+                    type="button" 
+                    onClick={() => addArrayItem('images', { 
+                      caption: 'NEW CATEGORY', 
+                      url: 'https://images.unsplash.com/photo-1605100804763-247f67b2548e?auto=format&fit=crop&w=600&q=80' 
+                    })} 
+                    className="text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1 hover:bg-blue-200 transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5"/> Add Card
+                  </button>
+                </div>
+
+                <div className="space-y-3 max-h-[460px] overflow-y-auto custom-scrollbar pr-1">
+                  {currentImages.map((img, i) => {
+                    const itemUrl = typeof img === 'string' ? img : (img?.url || img?.image || '');
+                    const itemCaption = typeof img === 'string' ? '' : (img?.caption || img?.title || img?.name || '');
+
+                    return (
+                      <div key={i} className="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-2.5 relative group">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-800">Card #{i + 1}: {itemCaption || 'Category Item'}</span>
+                          <button 
+                            type="button" 
+                            onClick={() => removeArrayItem('images', i)} 
+                            className="text-slate-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition-colors" 
+                            title="Delete Item"
+                          >
+                            <Trash2 className="w-3.5 h-3.5"/>
+                          </button>
+                        </div>
+
+                        <div>
+                          <label className="text-[10px] text-slate-600 font-bold block mb-1">Category Title / Caption</label>
+                          <input 
+                            type="text" 
+                            placeholder="e.g. RINGS, NECKLACES, WATCHES" 
+                            value={itemCaption} 
+                            onChange={e => {
+                              if (typeof img === 'string') {
+                                updateArrayData('images', i, null, { url: img, caption: e.target.value });
+                              } else {
+                                updateArrayData('images', i, 'caption', e.target.value);
+                              }
+                            }} 
+                            className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none" 
+                          />
+                        </div>
+
+                        <div>
+                          <ImageUploadField 
+                            label="Photo / Thumbnail" 
+                            value={itemUrl} 
+                            onChange={val => {
+                              if (typeof img === 'string') {
+                                updateArrayData('images', i, null, { url: val, caption: itemCaption });
+                              } else {
+                                updateArrayData('images', i, 'url', val);
+                              }
+                            }} 
+                            placeholder="Upload photo or paste link..." 
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* 8. TESTIMONIALS */}
         {type === 'testimonials' && (

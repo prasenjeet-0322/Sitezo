@@ -5,13 +5,19 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 export default function GalleryVariantB({ data, themeColor }) {
   const containerRef = useRef(null);
   
-  const images = data.images || [
+  const defaultImages = [
     'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80'
   ];
+
+  const rawImages = (data?.images && Array.isArray(data.images) && data.images.length > 0)
+    ? data.images
+    : defaultImages;
+
+  const images = rawImages.map(img => typeof img === 'string' ? img : (img?.url || img?.image || ''));
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
