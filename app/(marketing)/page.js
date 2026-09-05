@@ -2,11 +2,27 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { MousePointerClick, LayoutTemplate, Rocket, CheckCircle2, Layout, Zap, Edit3, Shield, Wand2, Sparkles, MessageSquare, CreditCard, Instagram, Globe, TrendingUp, MessageCircle, ShoppingBag, Smartphone, ShieldCheck, ArrowRight } from 'lucide-react';
+import { MousePointerClick, LayoutTemplate, Rocket, CheckCircle2, Layout, Zap, Edit3, Shield, Wand2, Sparkles, MessageSquare, CreditCard, Globe, TrendingUp, MessageCircle, ShoppingBag, Smartphone, ShieldCheck, ArrowRight } from 'lucide-react';
 import ShapeGrid from '../../components/marketing/ShapeGrid';
 import { plans } from '../../lib/plans';
 import { businessTypes } from '../../lib/businessTypes';
 import SectionRenderer from '../../components/SectionRenderer';
+
+const InstagramIcon = ({ className = "w-5 h-5" }) => (
+  <svg 
+    className={className} 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2" 
+    strokeLinecap="round" 
+    strokeLinejoin="round"
+  >
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+  </svg>
+);
 
 export default function LandingPage() {
   const fadeInUp = {
@@ -164,7 +180,7 @@ export default function LandingPage() {
             <div>
               <div className="flex items-center gap-2.5 mb-5">
                 <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-pink-500/20">
-                  <Instagram className="w-5 h-5" />
+                  <InstagramIcon className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="font-extrabold text-slate-900 text-base">Stop The DM Chaos</h3>
