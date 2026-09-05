@@ -23,6 +23,7 @@ const InstagramIcon = ({ className = "w-5 h-5" }) => (
     <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
   </svg>
 );
+const Instagram = InstagramIcon;
 
 export default function LandingPage() {
   const fadeInUp = {
@@ -154,7 +155,7 @@ export default function LandingPage() {
       <section id="instagram-sellers" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-indigo-500/10 border border-pink-200 text-xs font-bold text-pink-700 uppercase tracking-wider mb-4 shadow-2xs">
-            <Instagram className="w-3.5 h-3.5 text-pink-600" />
+            <InstagramIcon className="w-3.5 h-3.5 text-pink-600" />
             <span>Built Specifically For Instagram Sellers & Small Brands</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
