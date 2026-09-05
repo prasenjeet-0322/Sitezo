@@ -341,12 +341,11 @@ export default function LandingPage() {
 
         </div>
 
-        {/* 4 Feature Highlights Pills */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+        {/* 3 Feature Highlights Pills */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
           {[
             { icon: Smartphone, title: "100% Mobile First", desc: "Designed for phone screens" },
             { icon: Zap, title: "Live in 60 Seconds", desc: "No tech skills required" },
-            { icon: Edit3, title: "Easy Phone Updates", desc: "Change products anytime" },
             { icon: ShieldCheck, title: "Build Instant Trust", desc: "Professional brand presence" }
           ].map((item, idx) => (
             <div key={idx} className="bg-slate-50/60 hover:bg-slate-50 p-4 rounded-2xl border border-slate-200/70 transition-colors flex items-center gap-3.5">
