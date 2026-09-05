@@ -155,20 +155,17 @@ export default function LandingPage() {
       <section id="instagram-sellers" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-700 uppercase tracking-wider mb-4">
-            <InstagramIcon className="w-3.5 h-3.5 text-pink-500" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-xs font-semibold text-indigo-700 uppercase tracking-wider mb-4">
+            <InstagramIcon className="w-3.5 h-3.5 text-indigo-600" />
             <span>Built For Instagram Brands & Creators</span>
           </div>
           
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
-            Turn your Instagram Bio into a <br className="hidden sm:inline" />
-            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
-              24/7 automated storefront
-            </span>
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-slate-900 tracking-tight leading-tight mb-4">
+            Turn your Instagram bio into an <span className="text-indigo-600">automated storefront</span>
           </h2>
           
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            No ₹40,000 agency bills. No endless "DM for price" delays. Launch a high-converting catalog with direct WhatsApp ordering in 60 seconds.
+          <p className="text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
+            No expensive agency fees or endless chat delays. Launch a high-converting catalog with direct WhatsApp ordering in 60 seconds.
           </p>
         </div>
 
@@ -183,11 +180,11 @@ export default function LandingPage() {
           >
             <div>
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-2xl bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-600">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
                   <InstagramIcon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-base">Eliminate DM Chaos</h3>
+                  <h3 className="font-semibold text-slate-900 text-base">Eliminate DM Chaos</h3>
                   <p className="text-xs text-slate-500">Automate browsing & price inquiries</p>
                 </div>
               </div>
@@ -237,7 +234,7 @@ export default function LandingPage() {
                   <TrendingUp className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-base">Agency Quality for ₹299</h3>
+                  <h3 className="font-semibold text-slate-900 text-base">Agency Quality for ₹299</h3>
                   <p className="text-xs text-slate-500">Save your initial business capital</p>
                 </div>
               </div>
@@ -249,10 +246,10 @@ export default function LandingPage() {
                   <span className="text-slate-400 line-through font-medium">₹35,000 – ₹50,000</span>
                 </div>
                 <div className="flex justify-between items-center text-xs py-2 px-3 rounded-xl bg-indigo-50/80 border border-indigo-100">
-                  <span className="font-bold text-indigo-950 flex items-center gap-1.5">
+                  <span className="font-semibold text-indigo-950 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-indigo-600" /> Sitezo Plan
                   </span>
-                  <span className="font-extrabold text-indigo-600 text-sm">₹299 <span className="text-[11px] font-normal text-slate-500">/mo</span></span>
+                  <span className="font-bold text-indigo-600 text-sm">₹299 <span className="text-[11px] font-normal text-slate-500">/mo</span></span>
                 </div>
               </div>
 
@@ -279,7 +276,7 @@ export default function LandingPage() {
                   <MessageCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-base">Direct WhatsApp Orders</h3>
+                  <h3 className="font-semibold text-slate-900 text-base">Direct WhatsApp Orders</h3>
                   <p className="text-xs text-slate-500">1-Click checkout to your phone</p>
                 </div>
               </div>
