@@ -209,20 +209,32 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Clean Preview Widget */}
-              <div className="bg-slate-50/80 rounded-2xl p-4 border border-slate-100 mb-6 space-y-3">
-                <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-200/60">
-                  <span className="font-semibold text-slate-500">Instagram Bio Link</span>
-                  <span className="text-[11px] font-mono text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md font-medium">yourbrand.sitezo.com</span>
-                </div>
-                <div className="space-y-2">
-                  <div className="bg-white p-3 rounded-xl border border-slate-100 text-xs flex items-center justify-between text-slate-700 shadow-2xs">
-                    <span className="font-medium text-slate-800">✨ Live Product Catalog</span>
-                    <span className="text-[11px] text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full">Updated Live</span>
+              {/* Micro Instagram DM Preview Widget */}
+              <div className="bg-slate-50/90 rounded-2xl p-3.5 border border-slate-100 mb-6 space-y-2.5 text-xs">
+                {/* Micro DM Header */}
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 text-[11px]">
+                  <div className="flex items-center gap-1.5 text-slate-700 font-semibold">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                    <span>Instagram Direct</span>
                   </div>
-                  <div className="bg-white p-3 rounded-xl border border-slate-100 text-xs flex items-center justify-between text-slate-700 shadow-2xs">
-                    <span className="font-medium text-slate-800">⚡ Instant Clear Pricing</span>
-                    <span className="text-[11px] text-slate-400">Zero DM Lag</span>
+                  <span className="text-[10px] text-slate-400">Active now</span>
+                </div>
+
+                {/* Incoming Buyer Bubble */}
+                <div className="flex items-end gap-2">
+                  <div className="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center text-[10px] text-slate-600 font-bold shrink-0">
+                    👤
+                  </div>
+                  <div className="bg-white border border-slate-200/80 text-slate-700 px-3 py-2 rounded-2xl rounded-bl-xs text-[11px] shadow-2xs max-w-[82%]">
+                    Price please? Is this still available?
+                  </div>
+                </div>
+
+                {/* Automated Seller Bubble */}
+                <div className="flex items-end justify-end">
+                  <div className="bg-indigo-600 text-white px-3 py-2 rounded-2xl rounded-br-xs text-[11px] shadow-2xs max-w-[88%] leading-snug">
+                    <span className="block font-medium">Browse & order directly 👇</span>
+                    <span className="text-[10px] text-indigo-100 font-mono underline decoration-indigo-300 underline-offset-2">yourbrand.sitezo.com</span>
                   </div>
                 </div>
               </div>
