@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { MousePointerClick, LayoutTemplate, Rocket, CheckCircle2, Layout, Zap, Edit3, Shield, Wand2, Sparkles, MessageSquare, CreditCard } from 'lucide-react';
+import { MousePointerClick, LayoutTemplate, Rocket, CheckCircle2, Layout, Zap, Edit3, Shield, Wand2, Sparkles, MessageSquare, CreditCard, Instagram, Globe, TrendingUp, MessageCircle, ShoppingBag, Smartphone, ShieldCheck, ArrowRight } from 'lucide-react';
 import ShapeGrid from '../../components/marketing/ShapeGrid';
 import { plans } from '../../lib/plans';
 import { businessTypes } from '../../lib/businessTypes';
@@ -134,53 +134,198 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 3. TEMPLATES PREVIEW SECTION */}
-      <section id="templates" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-semibold text-slate-900 mb-4">Beautifully Crafted Templates</h2>
-          <p className="text-xl text-slate-600">Built to convert visitors into customers.</p>
+      {/* 3. INSTAGRAM SELLERS & SMALL BUSINESS SUPERPOWER SECTION */}
+      <section id="instagram-sellers" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-indigo-500/10 border border-pink-200 text-xs font-bold text-pink-700 uppercase tracking-wider mb-4 shadow-2xs">
+            <Instagram className="w-3.5 h-3.5 text-pink-600" />
+            <span>Built Specifically For Instagram Sellers & Small Brands</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+            Don’t spend <span className="text-red-500 line-through decoration-red-400">₹40,000</span> on an agency. <br className="hidden sm:inline" />
+            Launch your store for <span className="text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-xl border border-indigo-100">₹299</span>.
+          </h2>
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+            Stop losing buyers to "DM for price", endless chat delays, and manual UPI screenshot checks. 
+            Turn your Instagram Bio link into a 24/7 automated luxury storefront in 60 seconds.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-          {/* Template 1: Modern Minimal */}
-          <motion.div whileHover={{ y: -10 }} className="group relative bg-slate-100 rounded-3xl overflow-hidden aspect-[4/3] cursor-pointer shadow-sm border border-slate-200">
-            <div className="absolute inset-0 bg-blue-100" />
-            <div className="absolute inset-0 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900/40 backdrop-blur-sm z-10">
-              <span className="px-6 py-3 bg-white text-slate-900 font-semibold rounded-full shadow-lg">View Template</span>
+        {/* 3-Column Bento Graphics Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
+          
+          {/* Card 1: The Instagram DM Chaos vs The Link in Bio Solution */}
+          <motion.div 
+            whileHover={{ y: -6 }} 
+            transition={{ duration: 0.3 }}
+            className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden group hover:border-pink-300 transition-colors"
+          >
+            <div className="absolute -top-12 -right-12 w-32 h-32 bg-pink-100/60 rounded-full blur-2xl pointer-events-none" />
+            <div>
+              <div className="flex items-center gap-2.5 mb-5">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-pink-500/20">
+                  <Instagram className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 text-base">Stop The DM Chaos</h3>
+                  <span className="text-xs text-slate-400">Automate your Instagram sales</span>
+                </div>
+              </div>
+
+              {/* Chat Simulation Visual */}
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-2.5 mb-6 text-xs">
+                <div className="flex items-start gap-2">
+                  <div className="w-6 h-6 rounded-full bg-slate-300 flex-shrink-0 flex items-center justify-center text-[10px] font-bold text-slate-600">👤</div>
+                  <div className="bg-white p-2.5 rounded-2xl rounded-tl-none border border-slate-200 text-slate-700 shadow-2xs">
+                    "Price please? Is this ring in stock?"
+                  </div>
+                </div>
+                <div className="flex items-start gap-2 justify-end">
+                  <div className="bg-indigo-600 text-white p-2.5 rounded-2xl rounded-tr-none shadow-2xs">
+                    "Check our bio link! Full catalog & instant WhatsApp checkout 👇"
+                  </div>
+                </div>
+                <div className="p-2.5 bg-pink-50 rounded-xl border border-pink-100 flex items-center gap-2 text-[11px] text-pink-700 font-bold">
+                  <Globe className="w-3.5 h-3.5 text-pink-600 shrink-0" />
+                  <span className="truncate">yourbrand.sitezo.com</span>
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Customers want instant prices, clear photos, and quick ordering. Sitezo gives your Instagram followers a clean, premium shopping experience.
+              </p>
             </div>
-            <div className="absolute bottom-6 left-6 right-6 p-6 bg-white/90 backdrop-blur rounded-2xl">
-              <h3 className="text-xl font-semibold text-slate-900">Modern Minimal</h3>
-              <p className="text-sm text-slate-600">Clean, spacious, professional.</p>
+
+            <div className="pt-6 border-t border-slate-100 mt-6 flex items-center justify-between text-xs font-bold text-pink-600">
+              <span>⚡ 24/7 Automated Orders</span>
+              <CheckCircle2 className="w-4 h-4 text-pink-500" />
             </div>
           </motion.div>
 
-          {/* Template 2: Bold Vibrant */}
-          <motion.div whileHover={{ y: -10 }} className="group relative bg-slate-100 rounded-3xl overflow-hidden aspect-[4/3] cursor-pointer shadow-sm border border-slate-200">
-            <div className="absolute inset-0 bg-pink-100" />
-            <div className="absolute inset-0 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900/40 backdrop-blur-sm z-10">
-              <span className="px-6 py-3 bg-white text-slate-900 font-semibold rounded-full shadow-lg">View Template</span>
+          {/* Card 2: Cost Comparison Breakdown */}
+          <motion.div 
+            whileHover={{ y: -6 }} 
+            transition={{ duration: 0.3 }}
+            className="bg-gradient-to-b from-indigo-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 border border-indigo-700 shadow-xl flex flex-col justify-between relative overflow-hidden group"
+          >
+            <div className="absolute top-0 right-0 bg-indigo-500/20 text-indigo-300 text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-bl-xl border-l border-b border-indigo-500/30">
+              Unbeatable Value
             </div>
-            <div className="absolute bottom-6 left-6 right-6 p-6 bg-white/90 backdrop-blur rounded-2xl">
-              <h3 className="text-xl font-semibold text-slate-900">Bold & Vibrant</h3>
-              <p className="text-sm text-slate-600">High energy, gradients, animations.</p>
+
+            <div>
+              <div className="flex items-center gap-2.5 mb-5">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                  <TrendingUp className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-white text-base">Cost & Time Comparison</h3>
+                  <span className="text-xs text-indigo-300">Save 99% of initial capital</span>
+                </div>
+              </div>
+
+              {/* Comparison visual cards */}
+              <div className="space-y-3 mb-6">
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5">
+                  <div className="flex justify-between items-center text-xs mb-1">
+                    <span className="text-slate-400 font-medium">Custom Web Agency</span>
+                    <span className="text-red-400 font-black">₹35,000 – ₹50,000</span>
+                  </div>
+                  <span className="text-[11px] text-slate-400 block">• 4–6 weeks delay + ₹5,000 maintenance</span>
+                </div>
+
+                <div className="bg-indigo-600/30 border border-indigo-400/40 rounded-2xl p-3.5 shadow-inner">
+                  <div className="flex justify-between items-center text-xs mb-1">
+                    <span className="text-indigo-200 font-bold flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-yellow-300" /> Sitezo Platform
+                    </span>
+                    <span className="text-emerald-400 font-black text-sm">₹299 / month</span>
+                  </div>
+                  <span className="text-[11px] text-indigo-200 block">• Live in 60 seconds + Free hosting + AI Editor</span>
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-indigo-200 leading-relaxed">
+                Reinvest your hard-earned money into inventory, photoshoot, and Instagram ads instead of paying ₹40,000 to web developers.
+              </p>
+            </div>
+
+            <div className="pt-6 border-t border-white/10 mt-6 flex items-center justify-between text-xs font-bold text-emerald-400">
+              <span>💰 Save ₹34,700+ Upfront</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
             </div>
           </motion.div>
 
-          {/* Template 3: Elegant Classic */}
-          <motion.div whileHover={{ y: -10 }} className="group relative bg-slate-100 rounded-3xl overflow-hidden aspect-[4/3] cursor-pointer shadow-sm border border-slate-200">
-            <div className="absolute inset-0 bg-amber-100" />
-            <div className="absolute inset-0 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900/40 backdrop-blur-sm z-10">
-              <span className="px-6 py-3 bg-white text-slate-900 font-semibold rounded-full shadow-lg">View Template</span>
+          {/* Card 3: WhatsApp Concierge + Instant Trust */}
+          <motion.div 
+            whileHover={{ y: -6 }} 
+            transition={{ duration: 0.3 }}
+            className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden group hover:border-emerald-300 transition-colors"
+          >
+            <div className="absolute -top-12 -right-12 w-32 h-32 bg-emerald-100/60 rounded-full blur-2xl pointer-events-none" />
+            <div>
+              <div className="flex items-center gap-2.5 mb-5">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20">
+                  <MessageCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 text-base">Direct WhatsApp Concierge</h3>
+                  <span className="text-xs text-slate-400">1-Click Order Direct to Phone</span>
+                </div>
+              </div>
+
+              {/* Interactive WhatsApp Order Pill Visual */}
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-2 mb-6">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                  <ShoppingBag className="w-4 h-4 text-indigo-600" />
+                  <span>Customer Taps "Buy via WhatsApp"</span>
+                </div>
+                <div className="bg-emerald-50 text-emerald-900 p-2.5 rounded-xl border border-emerald-200 text-[11px] leading-relaxed font-mono">
+                  "Hi! I want to order Emerald Green Choker (Qty: 1) for ₹3,200. My delivery pincode is 110001."
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Receive perfectly formatted order messages directly on your personal WhatsApp without asking customers for item names or prices over and over again.
+              </p>
             </div>
-            <div className="absolute bottom-6 left-6 right-6 p-6 bg-white/90 backdrop-blur rounded-2xl">
-              <h3 className="text-xl font-semibold text-slate-900">Elegant Classic</h3>
-              <p className="text-sm text-slate-600">Refined, sophisticated, serif fonts.</p>
+
+            <div className="pt-6 border-t border-slate-100 mt-6 flex items-center justify-between text-xs font-bold text-emerald-600">
+              <span>💬 100% Direct Payouts</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
             </div>
           </motion.div>
+
+        </div>
+
+        {/* 4 Feature Highlights Pills */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-10">
+          {[
+            { icon: Smartphone, title: "100% Mobile Optimized", desc: "Crafted for phone screens" },
+            { icon: Zap, title: "Live in 60 Seconds", desc: "No coding or wait times" },
+            { icon: Edit3, title: "Edit from Phone", desc: "Update photos & prices anytime" },
+            { icon: ShieldCheck, title: "Trust & Hallmarks", desc: "Build instant buyer credibility" }
+          ].map((item, idx) => (
+            <div key={idx} className="bg-slate-50 hover:bg-slate-100 p-4 rounded-2xl border border-slate-200/80 transition-colors flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-indigo-600 shadow-2xs border border-slate-100 shrink-0">
+                <item.icon className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs font-bold text-slate-900 truncate">{item.title}</h4>
+                <p className="text-[10px] text-slate-500 truncate">{item.desc}</p>
+              </div>
+            </div>
+          ))}
         </div>
         
+        {/* Action Button */}
         <div className="text-center">
-          <button className="text-indigo-600 font-semibold hover:text-indigo-700 hover:underline">View All Templates &rarr;</button>
+          <Link 
+            href="/create" 
+            className="inline-flex items-center gap-2 px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base rounded-full shadow-lg shadow-indigo-200 hover:scale-105 transition-all"
+          >
+            <span>Create Your Instagram Store in 60s</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </section>
 
