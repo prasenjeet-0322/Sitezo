@@ -8,21 +8,41 @@ import { plans } from '../../lib/plans';
 import { businessTypes } from '../../lib/businessTypes';
 import SectionRenderer from '../../components/SectionRenderer';
 
-const InstagramIcon = ({ className = "w-5 h-5" }) => (
-  <svg 
-    className={className} 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    strokeWidth="2" 
-    strokeLinecap="round" 
-    strokeLinejoin="round"
-  >
-    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-  </svg>
-);
+const InstagramIcon = ({ className = "w-5 h-5", gradient = false }) => {
+  if (gradient) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none">
+        <defs>
+          <linearGradient id="igRealGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#fdf497" />
+            <stop offset="10%" stopColor="#fdf497" />
+            <stop offset="45%" stopColor="#fd5949" />
+            <stop offset="65%" stopColor="#d6249f" />
+            <stop offset="90%" stopColor="#285AEB" />
+          </linearGradient>
+        </defs>
+        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" stroke="url(#igRealGradient)" strokeWidth="2" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" stroke="url(#igRealGradient)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" stroke="url(#igRealGradient)" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg 
+      className={className} 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+    </svg>
+  );
+};
 const Instagram = InstagramIcon;
 
 export default function LandingPage() {
@@ -155,8 +175,8 @@ export default function LandingPage() {
       <section id="instagram-sellers" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-xs font-semibold text-indigo-700 uppercase tracking-wider mb-4">
-            <InstagramIcon className="w-3.5 h-3.5 text-indigo-600" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 uppercase tracking-wider mb-4 shadow-2xs">
+            <InstagramIcon className="w-4 h-4" gradient={true} />
             <span>Built For Instagram Brands & Creators</span>
           </div>
           
@@ -180,8 +200,8 @@ export default function LandingPage() {
           >
             <div>
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
-                  <InstagramIcon className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] flex items-center justify-center text-white shadow-sm shadow-pink-500/20">
+                  <InstagramIcon className="w-5 h-5 text-white" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-slate-900 text-base">Eliminate DM Chaos</h3>
