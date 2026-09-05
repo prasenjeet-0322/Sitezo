@@ -154,6 +154,7 @@ export default function VisualEditor({ initialData }) {
   const [tutorialStep, setTutorialStep] = useState(0);
   const [editingProductIndex, setEditingProductIndex] = useState(null);
   const [productModalTab, setProductModalTab] = useState('main'); // 'main' or 'subpage'
+  const [authStatus, setAuthStatus] = useState('checking'); // 'checking', 'authorized', 'forbidden'
   const [hasActivePlan, setHasActivePlan] = useState(
     data.planStatus === 'active' && Boolean(data.published) && (!data.planExpiryDate || new Date(data.planExpiryDate) > new Date())
   );
@@ -181,16 +182,28 @@ export default function VisualEditor({ initialData }) {
 
   // Check if user already owns an active subscription across any sites, on this specific site, or on user account
   useEffect(() => {
-    // If THIS specific site is already published with active, unexpired plan
-    if (data.planStatus === 'active' && data.published) {
-      if (!data.planExpiryDate || new Date(data.planExpiryDate) > new Date()) {
-        setHasActivePlan(true);
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser) {
+        router.push('/login');
         return;
       }
-    }
 
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (!currentUser) return;
+      // Security check: Only the owner of this website can edit it
+      if (data.ownerId && currentUser.uid !== data.ownerId) {
+        setAuthStatus('forbidden');
+        return;
+      }
+
+      setAuthStatus('authorized');
+
+      // If THIS specific site is already published with active, unexpired plan
+      if (data.planStatus === 'active' && data.published) {
+        if (!data.planExpiryDate || new Date(data.planExpiryDate) > new Date()) {
+          setHasActivePlan(true);
+          return;
+        }
+      }
+
       try {
         const ownerId = data.ownerId || currentUser.uid;
         
@@ -1403,6 +1416,36 @@ export default function VisualEditor({ initialData }) {
       </div>
     );
   };
+
+  if (authStatus === 'checking') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <Loader2 className="w-10 h-10 animate-spin text-blue-600" />
+      </div>
+    );
+  }
+
+  if (authStatus === 'forbidden') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-lg">
+          <div className="w-14 h-14 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-7 h-7" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900 mb-2">Access Denied</h2>
+          <p className="text-sm text-slate-600 mb-6">
+            You do not have permission to edit this website. Only the verified owner can access this visual builder.
+          </p>
+          <a 
+            href="/dashboard" 
+            className="inline-block w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-colors"
+          >
+            Return to My Dashboard
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-100">
