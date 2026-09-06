@@ -152,10 +152,10 @@ export default function LandingPage() {
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-4 text-center"
           >
             {[
-              { icon: MessageSquare, title: "1. Tell Us Your Requirements", desc: "Create an account and share a few details about your business and goals." },
-              { icon: Wand2, title: "2. Your Website is Ready", desc: "Our AI instantly processes your details and generates a complete, professional website." },
-              { icon: Sparkles, title: "3. Edit with AI", desc: "Need changes? Just ask our AI editor to tweak the site exactly how you want it." },
-              { icon: CreditCard, title: "4. Choose Plan & Publish", desc: "Select a plan that fits your needs and publish your site to the world instantly!" }
+              { icon: LayoutTemplate, title: "1. Choose AI or Template", desc: "Build instantly from a single AI prompt, or pick a designer-crafted niche template." },
+              { icon: MessageSquare, title: "2. Tell Us Your Details", desc: "Add your business name, select required pages, and configure your products & services." },
+              { icon: Sparkles, title: "3. Visual & AI Editor", desc: "Point, click, and tweak on the live canvas or ask the AI assistant to refine any section." },
+              { icon: Rocket, title: "4. Launch & Get Orders", desc: "Connect your WhatsApp & payments, publish your live link, and start receiving orders!" }
             ].map((step, i) => (
               <motion.div key={i} variants={fadeInUp} className="relative px-2">
                 <div className="w-16 h-16 md:w-20 md:h-20 mx-auto bg-indigo-100 rounded-2xl flex items-center justify-center mb-6 text-indigo-600 transform rotate-3 hover:rotate-6 transition-transform">
