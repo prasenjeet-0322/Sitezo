@@ -177,7 +177,7 @@ export default function LandingPage() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 uppercase tracking-wider mb-4 shadow-2xs">
             <InstagramIcon className="w-4 h-4" gradient={true} />
-            <span>Built For Instagram Brands & Creators</span>
+            <span>Built for Small Businesses & Brands to Start Online</span>
           </div>
           
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-slate-900 tracking-tight leading-tight mb-4">
