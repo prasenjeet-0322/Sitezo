@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import Link from 'next/link';
-import { MousePointerClick, LayoutTemplate, Rocket, CheckCircle2, Layout, Zap, Edit3, Shield, Wand2, Sparkles, MessageSquare, CreditCard, Globe, TrendingUp, MessageCircle, ShoppingBag, Smartphone, ShieldCheck, ArrowRight } from 'lucide-react';
+import { MousePointerClick, LayoutTemplate, Rocket, CheckCircle2, Layout, Zap, Edit3, Shield, Wand2, Sparkles, MessageSquare, CreditCard, Globe, TrendingUp, MessageCircle, ShoppingBag, Smartphone, ShieldCheck, ArrowRight, Eye, ChevronRight } from 'lucide-react';
 import ShapeGrid from '../../components/marketing/ShapeGrid';
+import TemplateExplorerModal from '../../components/marketing/TemplateExplorerModal';
 import { plans } from '../../lib/plans';
-import { businessTypes } from '../../lib/businessTypes';
+import { businessTypes, templateCategories } from '../../lib/businessTypes';
 import SectionRenderer from '../../components/SectionRenderer';
 
 const InstagramIcon = ({ className = "w-5 h-5", gradient = false }) => {
@@ -99,6 +100,14 @@ function MagneticButton({ children, className = "", range = 220, strength = 0.4 
 }
 
 export default function LandingPage() {
+  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
+  const [selectedModalCategory, setSelectedModalCategory] = useState('all');
+
+  const handleOpenCategoryModal = (categoryId = 'all') => {
+    setSelectedModalCategory(categoryId);
+    setIsTemplateModalOpen(true);
+  };
+
   const fadeInUp = {
     hidden: { opacity: 0, y: 40 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
@@ -138,13 +147,17 @@ export default function LandingPage() {
             <Link href="/create" className="px-8 py-4 bg-indigo-600 text-white font-semibold text-lg rounded-full hover:bg-indigo-700 hover:scale-105 transition-all shadow-xl shadow-indigo-200">
               Get Started for Free
             </Link>
-            <Link href="/plans" className="px-8 py-4 bg-white text-slate-700 border border-slate-200 font-semibold text-lg rounded-full hover:bg-slate-50 hover:border-slate-300 transition-all">
-              View Plans
-            </Link>
+            <button
+              onClick={() => handleOpenCategoryModal('all')}
+              className="px-8 py-4 bg-white text-slate-700 border border-slate-200 font-semibold text-lg rounded-full hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer shadow-sm hover:shadow-md flex items-center justify-center gap-2"
+            >
+              <span>Explore All Templates</span>
+              <Sparkles className="w-4 h-4 text-indigo-600" />
+            </button>
           </motion.div>
         </motion.div>
 
-        {/* Template Marquee Carousel Overlapping Bottom (Single Row Infinite Loop) */}
+        {/* Category Marquee Carousel Overlapping Bottom (Single Row Infinite Loop) */}
         <motion.div 
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
@@ -156,38 +169,59 @@ export default function LandingPage() {
           <div className="absolute inset-y-0 right-0 w-16 md:w-36 bg-gradient-to-l from-white via-white/80 to-transparent z-30 pointer-events-none" />
           
           <div className="flex flex-nowrap gap-6 py-6 animate-marquee-ltr select-none">
-            {[...businessTypes, ...businessTypes].map((template, i) => {
-              const heroSection = template.defaultSections?.find(s => s.type === 'Hero');
-              const previewSections = heroSection ? [heroSection] : (template.defaultSections?.slice(0, 2) || []);
-              
+            {[...templateCategories, ...templateCategories, ...templateCategories].map((cat, i) => {
+              const count = businessTypes.filter(t => t.category === cat.id).length;
               return (
-                <Link href={`/template-preview/${template.id}`} key={i} className="block group flex-shrink-0">
-                  <div className="w-72 md:w-96 aspect-video bg-slate-100 rounded-3xl shadow-xl shadow-slate-200/60 border border-white overflow-hidden relative cursor-pointer hover:-translate-y-2 transition-transform duration-300">
-                    <div className="absolute inset-0 bg-white pointer-events-none overflow-hidden">
-                      {previewSections.length > 0 ? (
-                        <div style={{ width: '1536px', height: '864px', transform: 'scale(0.25)', transformOrigin: 'top left' }}>
-                          {previewSections.map((sec, idx) => (
-                            <SectionRenderer 
-                              key={idx}
-                              type={sec.type} 
-                              variant={sec.variant} 
-                              data={sec.data} 
-                              themeColor={template.theme_color} 
-                            />
-                          ))}
+                <button
+                  key={i}
+                  onClick={() => handleOpenCategoryModal(cat.id)}
+                  className="block text-left group flex-shrink-0 cursor-pointer focus:outline-hidden"
+                >
+                  <div className="w-80 md:w-[420px] h-48 md:h-56 bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/70 border-2 border-white overflow-hidden relative transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-2xl">
+                    
+                    {/* Background Cover Image with Zoom Effect */}
+                    <img 
+                      src={cat.thumbnail} 
+                      alt={cat.name}
+                      className="absolute inset-0 w-full h-full object-cover opacity-45 group-hover:opacity-55 group-hover:scale-110 transition-all duration-700 ease-out"
+                    />
+
+                    {/* Gradient Tint */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-900/30 transition-opacity" />
+
+                    {/* Card Content Overlay */}
+                    <div className="absolute inset-0 p-6 md:p-7 flex flex-col justify-between z-10 text-white">
+                      
+                      {/* Top Header Pill Row */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-black shadow-xs">
+                          <span className="text-base">{cat.icon}</span>
+                          <span className="uppercase tracking-wider text-[11px]">{cat.shortName}</span>
                         </div>
-                      ) : (
-                        <div className="w-full h-full opacity-80" style={{ backgroundColor: template.theme_color }} />
-                      )}
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none transition-opacity duration-300 opacity-80 group-hover:opacity-100" />
-                    <div className="absolute inset-0 flex flex-col items-center justify-end pb-6 transition-all">
-                      <span className="text-white font-semibold text-lg md:text-xl drop-shadow-md text-center px-4 translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
-                        {template.name}
-                      </span>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white/90">
+                          {count} {count === 1 ? 'Design' : 'Designs'}
+                        </span>
+                      </div>
+
+                      {/* Bottom Info Row */}
+                      <div>
+                        <h3 className="text-xl md:text-2xl font-black text-white tracking-tight mb-1 group-hover:text-indigo-300 transition-colors">
+                          {cat.name}
+                        </h3>
+                        <p className="text-xs md:text-sm text-slate-300 font-medium line-clamp-1 mb-3">
+                          {cat.tagline || cat.description}
+                        </p>
+
+                        {/* Interactive Click Button Pill */}
+                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white group-hover:translate-x-1 transition-transform">
+                          <span className="underline decoration-indigo-400 underline-offset-4">Explore {cat.shortName}</span>
+                          <ArrowRight className="w-3.5 h-3.5 text-indigo-400" />
+                        </div>
+                      </div>
+
                     </div>
                   </div>
-                </Link>
+                </button>
               );
             })}
           </div>
@@ -518,6 +552,15 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Categorized Template Explorer Modal / Popup */}
+      <TemplateExplorerModal
+        isOpen={isTemplateModalOpen}
+        onClose={() => setIsTemplateModalOpen(false)}
+        initialCategory={selectedModalCategory}
+        templates={businessTypes}
+        categories={templateCategories}
+      />
 
     </div>
   );
