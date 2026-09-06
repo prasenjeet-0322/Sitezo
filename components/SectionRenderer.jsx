@@ -14,6 +14,7 @@ const components = {
     I: dynamic(() => import('./sections/Hero/VariantI')),
     J: dynamic(() => import('./sections/Hero/VariantJ')),
     K: dynamic(() => import('./sections/Hero/VariantK')),
+    L: dynamic(() => import('./sections/Hero/VariantL')),
   },
   About: {
     A: dynamic(() => import('./sections/About/VariantA')),
@@ -22,6 +23,7 @@ const components = {
     D: dynamic(() => import('./sections/About/VariantD')),
     E: dynamic(() => import('./sections/About/VariantE')),
     F: dynamic(() => import('./sections/About/VariantF')),
+    G: dynamic(() => import('./sections/About/VariantG')),
   },
   Services: {
     A: dynamic(() => import('./sections/Services/VariantA')),
@@ -34,6 +36,7 @@ const components = {
     H: dynamic(() => import('./sections/Services/VariantH')),
     I: dynamic(() => import('./sections/Services/VariantI')),
     J: dynamic(() => import('./sections/Services/VariantJ')),
+    K: dynamic(() => import('./sections/Services/VariantK')),
   },
   Gallery: {
     A: dynamic(() => import('./sections/Gallery/VariantA')),
@@ -41,6 +44,7 @@ const components = {
     C: dynamic(() => import('./sections/Gallery/VariantC')),
     D: dynamic(() => import('./sections/Gallery/VariantD')),
     E: dynamic(() => import('./sections/Gallery/VariantE')),
+    F: dynamic(() => import('./sections/Gallery/VariantF')),
   },
   Testimonials: {
     A: dynamic(() => import('./sections/Testimonials/VariantA')),
@@ -48,6 +52,7 @@ const components = {
     C: dynamic(() => import('./sections/Testimonials/VariantC')),
     D: dynamic(() => import('./sections/Testimonials/VariantD')),
     E: dynamic(() => import('./sections/Testimonials/VariantE')),
+    F: dynamic(() => import('./sections/Testimonials/VariantF')),
   },
   Contact: {
     A: dynamic(() => import('./sections/Contact/VariantA')),
@@ -70,6 +75,7 @@ const components = {
     C: dynamic(() => import('./sections/Cta/VariantC')),
     D: dynamic(() => import('./sections/Cta/VariantD')),
     E: dynamic(() => import('./sections/Cta/VariantE')),
+    F: dynamic(() => import('./sections/Cta/VariantF')),
   },
   Products: {
     A: dynamic(() => import('./sections/Products/VariantA')),
@@ -91,9 +97,16 @@ const components = {
     C: dynamic(() => import('./sections/Navbar/VariantC')),
   },
   Footer: {
+    A: dynamic(() => import('./sections/Footer/VariantA')),
+    D: dynamic(() => import('./sections/Footer/VariantD')),
+    E: dynamic(() => import('./sections/Footer/VariantE')),
+    F: dynamic(() => import('./sections/Footer/VariantF')),
+    G: dynamic(() => import('./sections/Footer/VariantG')),
+    H: dynamic(() => import('./sections/Footer/VariantH')),
     I: dynamic(() => import('./sections/Footer/VariantI')),
     J: dynamic(() => import('./sections/Footer/VariantJ')),
     K: dynamic(() => import('./sections/Footer/VariantK')),
+    L: dynamic(() => import('./sections/Footer/VariantL')),
   },
 };
 
