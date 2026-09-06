@@ -157,7 +157,7 @@ export default function LandingPage() {
           </motion.div>
         </motion.div>
 
-        {/* Category Marquee Carousel Overlapping Bottom (Single Row Infinite Loop) */}
+        {/* Category Marquee Carousel Overlapping Bottom (Single Row Infinite Loop - Light Theme) */}
         <motion.div 
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
@@ -169,7 +169,7 @@ export default function LandingPage() {
           <div className="absolute inset-y-0 right-0 w-16 md:w-36 bg-gradient-to-l from-white via-white/80 to-transparent z-30 pointer-events-none" />
           
           <div className="flex flex-nowrap gap-6 py-6 animate-marquee-ltr select-none">
-            {[...templateCategories, ...templateCategories, ...templateCategories].map((cat, i) => {
+            {[...templateCategories, ...templateCategories, ...templateCategories, ...templateCategories].map((cat, i) => {
               const count = businessTypes.filter(t => t.category === cat.id).length;
               return (
                 <button
@@ -177,49 +177,55 @@ export default function LandingPage() {
                   onClick={() => handleOpenCategoryModal(cat.id)}
                   className="block text-left group flex-shrink-0 cursor-pointer focus:outline-hidden"
                 >
-                  <div className="w-80 md:w-[420px] h-48 md:h-56 bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/70 border-2 border-white overflow-hidden relative transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-2xl">
+                  <div className="w-80 sm:w-96 md:w-[460px] h-52 sm:h-56 bg-white rounded-3xl shadow-xl shadow-slate-200/80 border border-slate-200/90 group-hover:border-indigo-300 group-hover:shadow-2xl group-hover:shadow-indigo-100/60 overflow-hidden relative transition-all duration-300 group-hover:-translate-y-2 p-6 sm:p-7 flex items-center justify-between gap-4">
                     
-                    {/* Background Cover Image with Zoom Effect */}
-                    <img 
-                      src={cat.thumbnail} 
-                      alt={cat.name}
-                      className="absolute inset-0 w-full h-full object-cover opacity-45 group-hover:opacity-55 group-hover:scale-110 transition-all duration-700 ease-out"
+                    {/* Soft Ambient Background Tint */}
+                    <div 
+                      className="absolute top-0 right-0 w-48 h-48 rounded-full blur-3xl opacity-30 pointer-events-none group-hover:opacity-60 transition-opacity"
+                      style={{ backgroundColor: cat.themeColor || '#6366F1' }}
                     />
 
-                    {/* Gradient Tint */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-900/30 transition-opacity" />
-
-                    {/* Card Content Overlay */}
-                    <div className="absolute inset-0 p-6 md:p-7 flex flex-col justify-between z-10 text-white">
-                      
-                      {/* Top Header Pill Row */}
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-black shadow-xs">
-                          <span className="text-base">{cat.icon}</span>
-                          <span className="uppercase tracking-wider text-[11px]">{cat.shortName}</span>
-                        </div>
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white/90">
-                          {count} {count === 1 ? 'Design' : 'Designs'}
-                        </span>
-                      </div>
-
-                      {/* Bottom Info Row */}
+                    {/* Left Details */}
+                    <div className="flex-1 flex flex-col justify-between h-full z-10">
                       <div>
-                        <h3 className="text-xl md:text-2xl font-black text-white tracking-tight mb-1 group-hover:text-indigo-300 transition-colors">
+                        {/* Top Category Badge */}
+                        <div className="flex items-center gap-2 mb-3">
+                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border shadow-2xs ${cat.pillBg || 'bg-indigo-50 text-indigo-700 border-indigo-200'}`}>
+                            <span>{cat.icon}</span>
+                            <span>{cat.shortName}</span>
+                          </span>
+                        </div>
+
+                        {/* Title */}
+                        <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug group-hover:text-indigo-600 transition-colors mb-1.5">
                           {cat.name}
                         </h3>
-                        <p className="text-xs md:text-sm text-slate-300 font-medium line-clamp-1 mb-3">
+
+                        {/* Subtitle */}
+                        <p className="text-xs sm:text-sm text-slate-500 font-medium line-clamp-2 leading-relaxed">
                           {cat.tagline || cat.description}
                         </p>
-
-                        {/* Interactive Click Button Pill */}
-                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white group-hover:translate-x-1 transition-transform">
-                          <span className="underline decoration-indigo-400 underline-offset-4">Explore {cat.shortName}</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-indigo-400" />
-                        </div>
                       </div>
 
+                      {/* Interactive Button */}
+                      <div className="pt-3">
+                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-100 group-hover:bg-indigo-600 text-slate-700 group-hover:text-white font-bold text-xs transition-all shadow-2xs">
+                          <span>View Templates</span>
+                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        </span>
+                      </div>
                     </div>
+
+                    {/* Right Thumbnail Showcase */}
+                    <div className="w-32 sm:w-40 md:w-44 h-full rounded-2xl overflow-hidden shadow-md border border-slate-100 relative shrink-0">
+                      <img 
+                        src={cat.thumbnail} 
+                        alt={cat.name}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-40 group-hover:opacity-20 transition-opacity" />
+                    </div>
+
                   </div>
                 </button>
               );
