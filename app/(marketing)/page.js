@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 import Link from 'next/link';
 import { MousePointerClick, LayoutTemplate, Rocket, CheckCircle2, Layout, Zap, Edit3, Shield, Wand2, Sparkles, MessageSquare, CreditCard, Globe, TrendingUp, MessageCircle, ShoppingBag, Smartphone, ShieldCheck, ArrowRight } from 'lucide-react';
 import ShapeGrid from '../../components/marketing/ShapeGrid';
@@ -44,6 +45,58 @@ const InstagramIcon = ({ className = "w-5 h-5", gradient = false }) => {
   );
 };
 const Instagram = InstagramIcon;
+
+function MagneticButton({ children, className = "", range = 220, strength = 0.4 }) {
+  const ref = useRef(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const springConfig = { damping: 15, stiffness: 150, mass: 0.1 };
+  const springX = useSpring(x, springConfig);
+  const springY = useSpring(y, springConfig);
+
+  const handleMouseMove = (e) => {
+    if (!ref.current) return;
+    const { clientX, clientY } = e;
+    const rect = ref.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const distanceX = clientX - centerX;
+    const distanceY = clientY - centerY;
+    const distance = Math.hypot(distanceX, distanceY);
+
+    if (distance < range) {
+      x.set(distanceX * strength);
+      y.set(distanceY * strength);
+    } else {
+      x.set(0);
+      y.set(0);
+    }
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`inline-flex items-center justify-center p-8 -m-8 ${className}`}
+    >
+      <motion.div
+        style={{ x: springX, y: springY }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
 
 export default function LandingPage() {
   const fadeInUp = {
@@ -451,11 +504,16 @@ export default function LandingPage() {
         <div className="max-w-3xl mx-auto">
           <h2 className="text-4xl md:text-5xl font-semibold text-white mb-6">Ready to get your business online?</h2>
           <p className="text-xl text-indigo-100 mb-10">Join thousands of businesses growing their digital presence today.</p>
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            <Link href="/create" className="inline-block px-10 py-5 bg-white text-indigo-600 font-black text-xl rounded-full shadow-2xl hover:shadow-white/20 transition-all">
-              Create Your Website Now
-            </Link>
-          </motion.div>
+          <div className="flex justify-center">
+            <MagneticButton range={240} strength={0.45}>
+              <Link 
+                href="/create" 
+                className="inline-block px-10 py-5 bg-white text-indigo-600 font-black text-xl rounded-full shadow-2xl hover:shadow-white/30 transition-shadow"
+              >
+                Create Your Website Now
+              </Link>
+            </MagneticButton>
+          </div>
         </div>
       </section>
 
