@@ -144,7 +144,7 @@ export default function LandingPage() {
           </motion.div>
         </motion.div>
 
-        {/* Template Marquee Carousel Overlapping Bottom */}
+        {/* Template Marquee Carousel Overlapping Bottom (Single Row Infinite Loop) */}
         <motion.div 
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
@@ -152,17 +152,17 @@ export default function LandingPage() {
           className="relative mt-20 md:mt-28 -mb-32 md:-mb-48 z-20 w-full overflow-hidden"
         >
           {/* Fading edges to blend with background */}
-          <div className="absolute inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 left-0 w-16 md:w-36 bg-gradient-to-r from-white via-white/80 to-transparent z-30 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-16 md:w-36 bg-gradient-to-l from-white via-white/80 to-transparent z-30 pointer-events-none" />
           
-          <div className="flex gap-6 px-4 py-4 justify-center flex-wrap">
-            {businessTypes.map((template, i) => {
+          <div className="flex flex-nowrap gap-6 py-6 animate-marquee-ltr select-none">
+            {[...businessTypes, ...businessTypes].map((template, i) => {
               const heroSection = template.defaultSections?.find(s => s.type === 'Hero');
               const previewSections = heroSection ? [heroSection] : (template.defaultSections?.slice(0, 2) || []);
               
               return (
-                <Link href={`/template-preview/${template.id}`} key={i} className="block group">
-                  <div className="flex-shrink-0 w-72 md:w-96 aspect-video bg-slate-100 rounded-3xl shadow-xl shadow-slate-200/50 border border-white overflow-hidden relative cursor-pointer hover:-translate-y-3 transition-transform duration-300">
+                <Link href={`/template-preview/${template.id}`} key={i} className="block group flex-shrink-0">
+                  <div className="w-72 md:w-96 aspect-video bg-slate-100 rounded-3xl shadow-xl shadow-slate-200/60 border border-white overflow-hidden relative cursor-pointer hover:-translate-y-2 transition-transform duration-300">
                     <div className="absolute inset-0 bg-white pointer-events-none overflow-hidden">
                       {previewSections.length > 0 ? (
                         <div style={{ width: '1536px', height: '864px', transform: 'scale(0.25)', transformOrigin: 'top left' }}>
@@ -182,7 +182,9 @@ export default function LandingPage() {
                     </div>
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none transition-opacity duration-300 opacity-80 group-hover:opacity-100" />
                     <div className="absolute inset-0 flex flex-col items-center justify-end pb-6 transition-all">
-                      <span className="text-white font-semibold text-xl drop-shadow-md text-center px-4 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">{template.name}</span>
+                      <span className="text-white font-semibold text-lg md:text-xl drop-shadow-md text-center px-4 translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
+                        {template.name}
+                      </span>
                     </div>
                   </div>
                 </Link>
