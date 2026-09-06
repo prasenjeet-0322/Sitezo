@@ -320,6 +320,10 @@ Extra Instructions: ${extraInstructions}
       const themeColor = aiRecommendations?.recommendedThemeColor || typeConfig?.theme_color || typeConfig?.themeColor || '#8B5CF6';
       const footerVariant = aiRecommendations?.recommendedSections?.footer || typeConfig?.defaultSections?.find(s => s.type === 'Footer')?.variant || 'A';
 
+      const isFreeTrial = urlPlanId === 'free-trial';
+      const startDate = new Date();
+      const expiryDate = isFreeTrial ? new Date(startDate.getTime() + 1 * 24 * 60 * 60 * 1000).toISOString() : null;
+
       const clientData = {
         businessType: selectedType || 'direct-catalog-store',
         business_name: typeConfig?.name || 'YOUR BUSINESS NAME',
@@ -330,11 +334,13 @@ Extra Instructions: ${extraInstructions}
         slug,
         ownerEmail: user.email || '',
         ownerId: user.uid,
-        created_at: new Date().toISOString(),
+        created_at: startDate.toISOString(),
         pages: pagesArray,
-        published: false,
-        planId: urlPlanId || 'starter',
-        planStatus: 'pending'
+        published: isFreeTrial ? true : false,
+        planId: urlPlanId || 'free-trial',
+        planStatus: isFreeTrial ? 'active' : 'pending',
+        planStartDate: isFreeTrial ? startDate.toISOString() : null,
+        planExpiryDate: expiryDate
       };
       
       if (aiRecommendations?.reasoning) {
@@ -342,6 +348,23 @@ Extra Instructions: ${extraInstructions}
       }
 
       await setDoc(doc(db, 'clients', slug), clientData);
+
+      if (isFreeTrial) {
+        try {
+          await setDoc(doc(db, 'users', user.uid), {
+            subscription: {
+              planId: 'free-trial',
+              planStatus: 'active',
+              planStartDate: startDate.toISOString(),
+              planExpiryDate: expiryDate,
+              durationDays: 1,
+              updatedAt: startDate.toISOString()
+            }
+          }, { merge: true });
+        } catch (e) {
+          console.warn("Could not save free trial to user doc:", e);
+        }
+      }
       
       // 5. Redirect to Preview Builder
       router.push(`/preview/${slug}`);

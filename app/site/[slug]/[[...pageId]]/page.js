@@ -43,6 +43,44 @@ export default async function DynamicSitePage({ params }) {
     } catch (e) {
       // ignore
     }
+
+    // Check if site plan has expired (e.g. 1-day free trial or expired subscription)
+    const isPlanExpired = data.planExpiryDate ? new Date(data.planExpiryDate) < new Date() : false;
+    const isUnpublished = data.published === false && data.planStatus !== 'active';
+
+    if (isPlanExpired || isUnpublished) {
+      return (
+        <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6 text-center font-sans">
+          <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+            <div className="w-16 h-16 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-inner">
+              <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <h1 className="text-2xl font-bold mb-2 text-white">{data.business_name || 'Website Offline'}</h1>
+            <p className="text-slate-400 text-sm mb-6 leading-relaxed">
+              {isPlanExpired 
+                ? "This website is currently offline because its plan period has ended. If you are the owner, please log in to your dashboard to renew or upgrade your plan." 
+                : "This website has not been published yet. If you are the owner, please activate your plan in the editor to make it live."}
+            </p>
+            <div className="space-y-3">
+              <Link 
+                href="/dashboard/billing" 
+                className="inline-flex items-center justify-center w-full px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/20 active:scale-[0.99]"
+              >
+                Owner Login / Upgrade Plan
+              </Link>
+              <Link 
+                href="/" 
+                className="inline-flex items-center justify-center w-full px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium rounded-xl text-xs transition-colors"
+              >
+                Powered by Sitezo
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
     
     // BACKWARDS COMPATIBILITY: Legacy Fixed Templates
     if (!data.pages) {

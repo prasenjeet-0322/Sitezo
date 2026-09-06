@@ -437,6 +437,35 @@ export default function VisualEditor({ initialData }) {
       let planId = selectedPlanId || data.planId || 'monthly';
       if (planId === 'starter-monthly' || planId === 'basic') planId = 'monthly';
       
+      // Handle Free 1-Day Trial (no payment gateway needed)
+      if (planId === 'free-trial') {
+        const trialRes = await fetch('/api/activate-trial', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            clientId: data.id,
+            ownerId: currentUser?.uid
+          })
+        }).then(t => t.json());
+
+        if (trialRes.success) {
+          setData(prev => ({ 
+            ...prev, 
+            published: true, 
+            planStatus: 'active', 
+            planId: 'free-trial',
+            planExpiryDate: trialRes.planExpiryDate
+          }));
+          setSaving(false);
+          setPublishedLiveUrl(`${window.location.origin}/site/${data.slug || publishSlug}`);
+          return;
+        } else {
+          alert(trialRes.error || 'Failed to activate free trial.');
+          setSaving(false);
+          return;
+        }
+      }
+
       const res = await loadRazorpay();
       if (!res) {
         alert('Razorpay SDK failed to load. Are you online?');
@@ -1779,7 +1808,7 @@ export default function VisualEditor({ initialData }) {
       {/* Plan Selection Modal */}
       {showPlanModal && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-sans">
-          <div className="bg-white rounded-3xl w-full max-w-4xl p-6 md:p-10 relative max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-3xl w-full max-w-5xl p-6 md:p-10 relative max-h-[90vh] overflow-y-auto">
             <button onClick={() => setShowPlanModal(false)} className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-900 bg-slate-100 rounded-full transition-colors">
               <X className="w-5 h-5" />
             </button>
@@ -1789,38 +1818,46 @@ export default function VisualEditor({ initialData }) {
               <p className="text-slate-500 mt-3 text-lg">Choose a plan to publish your website and make it live.</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {plans.map(plan => (
-                <div key={plan.id} className={`border-2 rounded-3xl p-8 relative transition-all ${plan.highlight ? 'border-blue-600 bg-blue-50/30' : 'border-slate-200 hover:border-slate-300'}`}>
+                <div key={plan.id} className={`border-2 rounded-3xl p-6 sm:p-7 relative transition-all flex flex-col justify-between ${plan.highlight ? 'border-indigo-600 bg-indigo-50/30 shadow-md' : 'border-slate-200 hover:border-slate-300'}`}>
                   {plan.badge && (
-                    <span className="absolute -top-4 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-sm">
+                    <span className={`absolute -top-3.5 left-1/2 -translate-x-1/2 text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-sm ${plan.id === 'free-trial' ? 'bg-emerald-600' : 'bg-indigo-600'}`}>
                       {plan.badge}
                     </span>
                   )}
-                  <h3 className="text-xl font-bold text-slate-900">{plan.name}</h3>
-                  <div className="mt-4 flex items-baseline gap-1">
-                    <span className="text-4xl font-black text-slate-900">₹{plan.price}</span>
-                    <span className="text-slate-500 font-medium">{plan.period}</span>
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900">{plan.name}</h3>
+                    <div className="mt-3 flex items-baseline gap-1">
+                      <span className="text-3xl sm:text-4xl font-black text-slate-900">₹{plan.price}</span>
+                      <span className="text-slate-500 font-medium">{plan.period}</span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-2 mb-6 min-h-[36px]">{plan.desc}</p>
+                    
+                    <ul className="space-y-3 mb-8">
+                      {plan.features.map((f, i) => (
+                        <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 font-medium">
+                          <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${plan.id === 'free-trial' ? 'text-emerald-500' : 'text-indigo-600'}`} />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <p className="text-sm text-slate-500 mt-3 mb-8">{plan.desc}</p>
-                  
-                  <ul className="space-y-4 mb-8">
-                    {plan.features.map((f, i) => (
-                      <li key={i} className="flex items-start gap-3 text-sm text-slate-700 font-medium">
-                        <CheckCircle2 className="w-5 h-5 text-blue-600 shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
 
                   <button
                     onClick={() => {
                       setShowPlanModal(false);
                       handlePublish(plan.id, true);
                     }}
-                    className={`w-full py-3.5 px-4 rounded-xl font-bold transition-all shadow-sm ${plan.highlight ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+                    className={`w-full py-3 px-4 rounded-xl font-bold text-sm transition-all shadow-sm ${
+                      plan.id === 'free-trial'
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-600/20'
+                        : plan.highlight 
+                        ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-600/20' 
+                        : 'bg-slate-900 text-white hover:bg-slate-800'
+                    }`}
                   >
-                    Publish & Pay ₹{plan.price}
+                    {plan.price === 0 ? 'Start 1-Day Free Trial' : `Publish & Pay ₹${plan.price}`}
                   </button>
                 </div>
               ))}

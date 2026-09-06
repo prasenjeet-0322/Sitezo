@@ -209,6 +209,27 @@ export default function MySites() {
             </button>
           </div>
 
+          {/* Expired Trial Warning Banner */}
+          {sites.some(s => s.planExpiryDate && new Date(s.planExpiryDate) < new Date()) && (
+            <div className="mb-8 p-4 sm:p-5 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 border border-amber-500/20 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">Plan Period / 1-Day Trial Ended</h4>
+                  <p className="text-xs text-slate-600 mt-0.5">Your website is currently offline. Upgrade your plan to keep your site visible and active.</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => router.push('/dashboard/billing')} 
+                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition-all shrink-0 shadow-sm"
+              >
+                Upgrade Plan Now
+              </button>
+            </div>
+          )}
+
           {sites.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
               <div className="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -231,6 +252,7 @@ export default function MySites() {
                 const heroImage = heroData.hero_image || heroData.image || firstPage?.sections?.find(s => (s.type || '').toLowerCase() === 'products')?.data?.products?.[0]?.image || 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80';
                 const heroHeading = heroData.heading || site.business_name || site.businessType || 'My Website';
                 const themeColor = site.theme_color || '#3b82f6';
+                const isSiteExpired = site.planExpiryDate ? new Date(site.planExpiryDate) < new Date() : false;
 
                 return (
                   <div key={site.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-lg transition-all duration-300 group">
@@ -259,7 +281,7 @@ export default function MySites() {
                       {/* Floating View Live Badge on hover */}
                       <div className="absolute top-3 right-3 z-10 opacity-0 group-hover/banner:opacity-100 transition-opacity">
                         <span className="bg-white/95 backdrop-blur-sm text-slate-900 text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
-                          <Eye className="w-3 h-3 text-blue-600" /> View Live
+                          <Eye className="w-3 h-3 text-blue-600" /> {isSiteExpired ? 'Offline' : 'View Live'}
                         </span>
                       </div>
 
@@ -277,8 +299,12 @@ export default function MySites() {
                     <div className="p-5 flex flex-col flex-grow">
                       <div className="flex justify-between items-start mb-1.5">
                         <h3 className="text-base font-bold text-slate-900 truncate pr-3">{site.business_name || site.businessType || 'Untitled Site'}</h3>
-                        {site.planStatus === 'active' ? (
-                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">Active</span>
+                        {isSiteExpired ? (
+                          <span className="bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">Expired</span>
+                        ) : site.planStatus === 'active' ? (
+                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+                            {site.planId === 'free-trial' ? '1-Day Trial' : 'Active'}
+                          </span>
                         ) : (
                           <span className="bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">Pending</span>
                         )}

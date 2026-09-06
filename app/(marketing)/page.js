@@ -405,32 +405,41 @@ export default function LandingPage() {
         <h2 className="text-3xl md:text-4xl font-semibold text-slate-900 mb-4">Simple, transparent pricing</h2>
         <p className="text-xl text-slate-600 mb-12">Start for free, upgrade when you need to.</p>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {plans.map(plan => (
-            <div key={plan.id} className={`inline-flex flex-col items-center p-8 bg-white rounded-3xl shadow-xl border relative w-full ${plan.highlight ? 'border-indigo-500' : 'border-slate-100'}`}>
+            <div key={plan.id} className={`inline-flex flex-col items-center p-8 bg-white rounded-3xl shadow-xl border relative w-full ${plan.highlight ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-slate-100'}`}>
               {plan.badge && (
-                <div className="absolute -top-4 bg-indigo-600 text-white text-xs font-semibold uppercase tracking-wider py-1 px-4 rounded-full">
+                <div className={`absolute -top-4 text-white text-xs font-semibold uppercase tracking-wider py-1 px-4 rounded-full ${plan.id === 'free-trial' ? 'bg-emerald-600' : 'bg-indigo-600'}`}>
                   {plan.badge}
                 </div>
               )}
               <h3 className="text-2xl font-semibold text-slate-900 mb-2">{plan.name}</h3>
               <div className="flex items-baseline justify-center gap-1 mb-2">
-                <span className="text-5xl font-black text-slate-900">₹{plan.price}</span>
-                <span className="text-slate-500 font-medium">/{plan.duration === 'monthly' ? 'month' : plan.durationDays + ' days'}</span>
+                <span className="text-4xl sm:text-5xl font-black text-slate-900">₹{plan.price}</span>
+                <span className="text-slate-500 font-medium">/{plan.duration === 'monthly' ? 'month' : (plan.duration === '1day' ? '1 day' : plan.durationDays + ' days')}</span>
               </div>
               <p className="text-slate-500 text-sm mb-6 h-10">{plan.desc}</p>
               
               <ul className="space-y-4 mb-8 text-left w-full">
                 {plan.features.map((item, i) => (
-                  <li key={i} className="flex items-start gap-3 text-slate-700">
-                    <CheckCircle2 className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+                  <li key={i} className="flex items-start gap-3 text-slate-700 text-sm">
+                    <CheckCircle2 className={`w-5 h-5 shrink-0 mt-0.5 ${plan.id === 'free-trial' ? 'text-emerald-500' : 'text-indigo-500'}`} />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
               
-              <Link href="/create" className={`w-full py-4 mt-auto font-semibold rounded-xl transition-colors ${plan.highlight ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}`}>
-                Get Started
+              <Link 
+                href={`/create?plan=${plan.id}`} 
+                className={`w-full py-3.5 mt-auto font-semibold rounded-xl text-center transition-all ${
+                  plan.id === 'free-trial'
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-md shadow-emerald-600/20'
+                    : plan.highlight 
+                    ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-600/20' 
+                    : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                }`}
+              >
+                {plan.price === 0 ? 'Start Free Trial' : 'Get Started'}
               </Link>
             </div>
           ))}

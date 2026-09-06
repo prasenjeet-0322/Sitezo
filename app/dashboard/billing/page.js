@@ -206,7 +206,7 @@ export default function BillingPage() {
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto relative p-6 sm:p-10">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           {/* Mobile Header */}
           <div className="md:hidden flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
              <div className="flex items-center">
@@ -294,7 +294,7 @@ export default function BillingPage() {
           {/* Available Plans Section */}
           <section>
             <h2 className="text-xl font-bold text-slate-900 mb-4">Available Plans</h2>
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {plans.map((plan) => (
                 <div 
                   key={plan.id}
@@ -302,10 +302,10 @@ export default function BillingPage() {
                     plan.highlight ? 'border-indigo-500 shadow-md ring-1 ring-indigo-500' : 'border-slate-200 shadow-sm hover:border-indigo-200'
                   }`}
                 >
-                  {plan.highlight && (
+                  {plan.badge && (
                     <div className="absolute top-0 right-6 -translate-y-1/2">
-                      <span className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
-                        {plan.badge || 'Popular'}
+                      <span className={`text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm ${plan.id === 'free-trial' ? 'bg-emerald-600' : 'bg-gradient-to-r from-indigo-500 to-purple-500'}`}>
+                        {plan.badge}
                       </span>
                     </div>
                   )}
@@ -323,7 +323,7 @@ export default function BillingPage() {
                   <ul className="space-y-3 mb-8 flex-1">
                     {plan.features.map((feature, i) => (
                       <li key={i} className="flex items-start gap-3 text-sm text-slate-600">
-                        <CheckCircle2 className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+                        <CheckCircle2 className={`w-5 h-5 flex-shrink-0 ${plan.id === 'free-trial' ? 'text-emerald-500' : 'text-indigo-500'}`} />
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -337,16 +337,18 @@ export default function BillingPage() {
                         router.push('/create');
                       }
                     }}
-                    className={`w-full py-2.5 rounded-xl font-bold transition-all ${
+                    className={`w-full py-2.5 rounded-xl font-bold transition-all text-sm ${
                       activePlanDetails?.id === plan.id 
                         ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                        : plan.highlight
+                        : plan.id === 'free-trial'
+                          ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
+                          : plan.highlight
                           ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'
                           : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-indigo-600'
                     }`}
                     disabled={activePlanDetails?.id === plan.id}
                   >
-                    {activePlanDetails?.id === plan.id ? 'Current Plan' : 'Select Plan'}
+                    {activePlanDetails?.id === plan.id ? 'Current Plan' : (plan.price === 0 ? 'Activate Free Trial' : 'Select Plan')}
                   </button>
                 </div>
               ))}

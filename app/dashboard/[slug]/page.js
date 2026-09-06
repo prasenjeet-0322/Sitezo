@@ -114,11 +114,30 @@ export default function Dashboard({ params }) {
   const handleRenew = async (selectedPlanId) => {
     setSaving(true);
     try {
+      let planId = selectedPlanId || formData.planId || 'monthly';
+      if (planId === 'starter-monthly' || planId === 'basic') planId = 'monthly';
+
+      if (planId === 'free-trial') {
+        const trialRes = await fetch('/api/activate-trial', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientId: slug, ownerId: user.uid })
+        }).then(t => t.json());
+
+        if (trialRes.success) {
+          alert('1-Day Free Trial activated! Your website is now LIVE! 🎉');
+          window.location.reload();
+          return;
+        } else {
+          alert(trialRes.error || 'Failed to activate trial.');
+          setSaving(false);
+          return;
+        }
+      }
+
       const res = await loadRazorpay();
       if (!res) { alert('Failed to load Razorpay'); setSaving(false); return; }
 
-      let planId = selectedPlanId || formData.planId || 'monthly';
-      if (planId === 'starter-monthly' || planId === 'basic') planId = 'monthly';
       const orderData = await fetch('/api/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -261,25 +280,25 @@ export default function Dashboard({ params }) {
 
         {/* Plan Selection Modal */}
         {showPlanModal && (
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl w-full max-w-4xl p-6 md:p-10 relative max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-sans">
+            <div className="bg-white rounded-3xl w-full max-w-5xl p-6 md:p-10 relative max-h-[90vh] overflow-y-auto shadow-2xl">
               <button onClick={() => setShowPlanModal(false)} className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-900 bg-slate-100 rounded-full transition-colors">
                 <X className="w-5 h-5" />
               </button>
               
-              <div className="text-center mb-10">
-                <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">{formData.planStatus === 'active' ? 'Manage Billing' : 'Choose Your Plan'}</h2>
-                <p className="text-slate-500 mt-3 text-lg">{formData.planStatus === 'active' ? 'View your current plan and manage renewals.' : 'Select the plan that fits your business needs to activate your site.'}</p>
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Choose Your Plan</h2>
+                <p className="text-slate-500 mt-2">Publish, renew, or upgrade your website subscription.</p>
               </div>
 
               {formData.planStatus === 'active' && (
-                <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="bg-green-200 text-green-700 p-2 rounded-lg">
-                      <CreditCard className="w-5 h-5" />
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                      <CheckCircle2 className="w-6 h-6" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-green-700 uppercase tracking-wider">Your Current Plan</p>
+                      <p className="text-xs font-bold text-emerald-700 uppercase tracking-wider">Your Current Plan</p>
                       <h3 className="text-lg font-bold text-slate-900 capitalize leading-tight">
                         {plans.find(p => p.id === formData.planId)?.name || 'N/A'}
                       </h3>
@@ -287,7 +306,7 @@ export default function Dashboard({ params }) {
                   </div>
                   {formData.planExpiryDate && (
                     <div className="text-slate-600 font-medium flex flex-col md:items-end">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Renews On</span>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Renews / Ends On</span>
                       <div className="flex items-center gap-1.5 mt-0.5 text-sm font-bold text-slate-700">
                         <Calendar className="w-4 h-4 text-slate-400" />
                         {(() => {
@@ -304,38 +323,46 @@ export default function Dashboard({ params }) {
                 <h3 className="text-xl font-extrabold text-slate-900 mb-6">Change or Renew Plan</h3>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {plans.map(plan => (
-                  <div key={plan.id} className={`border-2 rounded-2xl p-5 relative transition-all ${plan.highlight ? 'border-blue-600 bg-blue-50/30' : 'border-slate-200 hover:border-slate-300'}`}>
+                  <div key={plan.id} className={`border-2 rounded-2xl p-5 sm:p-6 relative transition-all flex flex-col justify-between ${plan.highlight ? 'border-indigo-600 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300'}`}>
                     {plan.badge && (
-                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-sm">
+                      <span className={`absolute -top-3 left-1/2 -translate-x-1/2 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-sm ${plan.id === 'free-trial' ? 'bg-emerald-600' : 'bg-indigo-600'}`}>
                         {plan.badge}
                       </span>
                     )}
-                    <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
-                    <div className="mt-2 flex items-baseline gap-1">
-                      <span className="text-3xl font-black text-slate-900">₹{plan.price}</span>
-                      <span className="text-slate-500 font-medium text-sm">{plan.period}</span>
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
+                      <div className="mt-2 flex items-baseline gap-1">
+                        <span className="text-3xl font-black text-slate-900">₹{plan.price}</span>
+                        <span className="text-slate-500 font-medium text-xs">{plan.period}</span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-2 mb-4 leading-relaxed min-h-[32px]">{plan.desc}</p>
+                      
+                      <ul className="space-y-2.5 mb-5">
+                        {plan.features.map((f, i) => (
+                          <li key={i} className="flex items-start gap-2 text-xs text-slate-700 font-medium leading-tight">
+                            <CheckCircle2 className={`w-4 h-4 shrink-0 ${plan.id === 'free-trial' ? 'text-emerald-500' : 'text-indigo-600'}`} />
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <p className="text-xs text-slate-500 mt-2 mb-4 leading-relaxed">{plan.desc}</p>
-                    
-                    <ul className="space-y-2.5 mb-5">
-                      {plan.features.map((f, i) => (
-                        <li key={i} className="flex items-start gap-2 text-xs text-slate-700 font-medium leading-tight">
-                          <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
 
                     <button
                       onClick={() => {
                         setShowPlanModal(false);
                         handleRenew(plan.id);
                       }}
-                      className={`w-full py-2.5 px-4 rounded-xl font-bold transition-all shadow-sm text-sm ${plan.highlight ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+                      className={`w-full py-2.5 px-4 rounded-xl font-bold transition-all shadow-sm text-sm ${
+                        plan.id === 'free-trial'
+                          ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                          : plan.highlight 
+                          ? 'bg-indigo-600 text-white hover:bg-indigo-700' 
+                          : 'bg-slate-900 text-white hover:bg-slate-800'
+                      }`}
                     >
-                      Select & Pay ₹{plan.price}
+                      {plan.price === 0 ? 'Activate 1-Day Free Trial' : `Select & Pay ₹${plan.price}`}
                     </button>
                   </div>
                 ))}
