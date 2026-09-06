@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { X, Search, Sparkles, Eye, ArrowRight, Layers, CheckCircle2, Wand2 } from 'lucide-react';
+import { X, Search, Sparkles, Eye, ArrowRight, Wand2 } from 'lucide-react';
 import SectionRenderer from '../SectionRenderer';
 
 export default function TemplateExplorerModal({
@@ -62,7 +62,7 @@ export default function TemplateExplorerModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 lg:p-8 overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
         
         {/* Blurred Backdrop */}
         <motion.div
@@ -70,30 +70,30 @@ export default function TemplateExplorerModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-slate-950/70 backdrop-blur-md transition-opacity"
+          className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm transition-opacity"
         />
 
-        {/* Modal Window Container */}
+        {/* Compact Modal Window Container */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 15 }}
+          initial={{ opacity: 0, scale: 0.97, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 15 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="relative w-full max-w-6xl h-[88vh] bg-white rounded-3xl shadow-2xl border border-slate-100 flex flex-col overflow-hidden z-10"
+          exit={{ opacity: 0, scale: 0.97, y: 12 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="relative w-full max-w-5xl h-[82vh] bg-white rounded-2xl shadow-2xl border border-slate-100 flex flex-col overflow-hidden z-10"
         >
           
-          {/* Top Modal Header */}
-          <div className="px-6 py-4 sm:px-8 sm:py-5 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-2xs">
-                <Sparkles className="w-5 h-5" />
+          {/* Compact Top Modal Header */}
+          <div className="px-5 py-3 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-2xs">
+                <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                <h2 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight">
                   Website Templates Directory
                 </h2>
-                <p className="text-xs text-slate-500 font-medium">
-                  Select a category on the left to filter designer-crafted website templates.
+                <p className="text-[11px] text-slate-500 font-medium">
+                  Browse and preview ready-made niche website templates.
                 </p>
               </div>
             </div>
@@ -102,32 +102,32 @@ export default function TemplateExplorerModal({
             <button
               onClick={onClose}
               aria-label="Close modal"
-              className="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-all shadow-2xs hover:scale-105 shrink-0 cursor-pointer"
+              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-all shadow-2xs cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Modal Body: Left Filters Sidebar + Right Templates Grid */}
           <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
             
-            {/* LEFT SIDEBAR (Filters & Categories) */}
-            <aside className="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-slate-100 bg-slate-50/70 p-5 flex flex-col justify-between shrink-0 overflow-y-auto">
+            {/* COMPACT LEFT SIDEBAR */}
+            <aside className="w-full md:w-56 lg:w-64 border-b md:border-b-0 md:border-r border-slate-100 bg-slate-50/60 p-3.5 flex flex-col justify-between shrink-0 overflow-y-auto">
               <div>
                 {/* Search Box */}
-                <div className="relative mb-6">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <div className="relative mb-4">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                   <input
                     type="text"
                     placeholder="Search templates..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9.5 pr-4 py-2 bg-white border border-slate-200/90 focus:border-indigo-500 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-hidden transition-all shadow-2xs"
+                    className="w-full pl-8.5 pr-3 py-1.5 bg-white border border-slate-200/90 focus:border-indigo-500 rounded-lg text-[11px] font-medium text-slate-800 placeholder-slate-400 focus:outline-hidden transition-all shadow-2xs"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 hover:text-slate-600"
                     >
                       Clear
                     </button>
@@ -135,28 +135,28 @@ export default function TemplateExplorerModal({
                 </div>
 
                 {/* Categories Navigation Header */}
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-2 mb-2.5 flex items-center justify-between">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1 mb-2 flex items-center justify-between">
                   <span>Categories</span>
-                  <span className="text-[10px] font-bold text-slate-400">{categories.length} Niches</span>
+                  <span className="text-[9px] font-bold text-slate-400">{categories.length} Niches</span>
                 </div>
 
                 {/* Vertical Category Filter List */}
-                <nav className="space-y-1.5">
+                <nav className="space-y-1">
                   {/* All Templates Tab */}
                   <button
                     onClick={() => setSelectedCategory('all')}
-                    className={`w-full text-left px-3.5 py-3 rounded-2xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
                       selectedCategory === 'all'
-                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200 scale-[1.02]'
+                        ? 'bg-indigo-600 text-white shadow-xs scale-[1.01]'
                         : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/60'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-base">✨</span>
-                      <span>All Templates</span>
+                    <div className="flex items-center gap-2 truncate">
+                      <span className="text-sm">✨</span>
+                      <span className="truncate">All Templates</span>
                     </div>
                     <span
-                      className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                      className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded-full ${
                         selectedCategory === 'all'
                           ? 'bg-white/20 text-white'
                           : 'bg-slate-100 text-slate-600'
@@ -175,18 +175,18 @@ export default function TemplateExplorerModal({
                       <button
                         key={cat.id}
                         onClick={() => setSelectedCategory(cat.id)}
-                        className={`w-full text-left px-3.5 py-3 rounded-2xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
                           isActive
-                            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200 scale-[1.02]'
+                            ? 'bg-indigo-600 text-white shadow-xs scale-[1.01]'
                             : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/60'
                         }`}
                       >
-                        <div className="flex items-center gap-2.5">
-                          <span className="text-base">{cat.icon}</span>
-                          <span>{cat.name}</span>
+                        <div className="flex items-center gap-2 truncate">
+                          <span className="text-sm">{cat.icon}</span>
+                          <span className="truncate">{cat.name}</span>
                         </div>
                         <span
-                          className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                          className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shrink-0 ${
                             isActive
                               ? 'bg-white/20 text-white'
                               : 'bg-slate-100 text-slate-600'
@@ -201,69 +201,69 @@ export default function TemplateExplorerModal({
               </div>
 
               {/* Sidebar Bottom AI Callout Box */}
-              <div className="mt-6 pt-5 border-t border-slate-200/80">
-                <div className="p-4 rounded-2xl bg-indigo-50/80 border border-indigo-100 text-indigo-950">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <Wand2 className="w-4 h-4 text-indigo-600" />
-                    <span className="text-xs font-black">Need Custom Niche?</span>
+              <div className="mt-4 pt-3.5 border-t border-slate-200/80">
+                <div className="p-3 rounded-xl bg-indigo-50/90 border border-indigo-100 text-indigo-950">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <Wand2 className="w-3.5 h-3.5 text-indigo-600" />
+                    <span className="text-[11px] font-extrabold">Custom Niche?</span>
                   </div>
-                  <p className="text-[11px] text-indigo-800 leading-relaxed mb-3">
-                    Build any unique website from a single AI prompt in 60 seconds.
+                  <p className="text-[10px] text-indigo-800 leading-tight mb-2.5">
+                    Build any unique website from an AI prompt in seconds.
                   </p>
                   <Link
                     href="/create"
-                    className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition-all"
+                    className="inline-flex items-center justify-center gap-1 w-full py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] shadow-2xs transition-all"
                   >
-                    <span>Try AI Generator</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <span>Try AI Builder</span>
+                    <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>
               </div>
             </aside>
 
-            {/* RIGHT MAIN AREA (Templates Grid) */}
-            <main className="flex-1 p-6 sm:p-8 overflow-y-auto bg-white flex flex-col">
+            {/* RIGHT MAIN AREA (Compact Templates Grid) */}
+            <main className="flex-1 p-4 sm:p-5 overflow-y-auto bg-white flex flex-col">
               
               {/* Category Header in Right Area */}
-              <div className="mb-6 flex items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="mb-4 flex items-center justify-between gap-3 pb-3 border-b border-slate-100 shrink-0">
                 <div>
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-1.5">
                     <span>{selectedCategory === 'all' ? '✨ All Templates' : `${activeCategoryObj?.icon || ''} ${activeCategoryObj?.name || 'Templates'}`}</span>
                   </h3>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">
+                  <p className="text-[11px] text-slate-500 font-medium mt-0.5 line-clamp-1">
                     {selectedCategory === 'all'
                       ? `Showing all ${filteredTemplates.length} designer templates`
                       : activeCategoryObj?.tagline || activeCategoryObj?.description}
                   </p>
                 </div>
 
-                <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+                <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
                   {filteredTemplates.length} {filteredTemplates.length === 1 ? 'Template' : 'Templates'}
                 </span>
               </div>
 
               {/* Templates Grid Content */}
               {filteredTemplates.length === 0 ? (
-                <div className="text-center py-16 bg-slate-50 rounded-3xl border border-dashed border-slate-200 p-8 my-auto">
-                  <div className="w-16 h-16 rounded-full bg-indigo-50 text-indigo-500 mx-auto flex items-center justify-center text-2xl mb-4">
+                <div className="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 p-6 my-auto">
+                  <div className="w-12 h-12 rounded-full bg-indigo-50 text-indigo-500 mx-auto flex items-center justify-center text-xl mb-3">
                     🔍
                   </div>
-                  <h4 className="text-base font-bold text-slate-800 mb-1">No matching templates</h4>
-                  <p className="text-xs text-slate-500 mb-6 max-w-sm mx-auto">
-                    We couldn't find any templates matching "{searchQuery}". Try another keyword or category filter.
+                  <h4 className="text-sm font-bold text-slate-800 mb-1">No matching templates</h4>
+                  <p className="text-[11px] text-slate-500 mb-4 max-w-xs mx-auto">
+                    We couldn't find any templates matching "{searchQuery}".
                   </p>
                   <button
                     onClick={() => {
                       setSelectedCategory('all');
                       setSearchQuery('');
                     }}
-                    className="px-5 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition-all cursor-pointer shadow-sm"
+                    className="px-4 py-1.5 bg-indigo-600 text-white text-[11px] font-bold rounded-lg hover:bg-indigo-700 transition-all cursor-pointer shadow-2xs"
                   >
                     Reset Filters
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {filteredTemplates.map((template) => {
                     const heroSection = template.defaultSections?.find((s) => s.type === 'Hero');
                     const previewSections = heroSection
@@ -273,32 +273,32 @@ export default function TemplateExplorerModal({
                     return (
                       <div
                         key={template.id}
-                        className="group bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-indigo-300 transition-all duration-300 flex flex-col overflow-hidden"
+                        className="group bg-white rounded-xl border border-slate-200/90 shadow-xs hover:shadow-lg hover:border-indigo-300 transition-all duration-200 flex flex-col overflow-hidden"
                       >
-                        {/* Live Canvas Scale Mini Preview */}
-                        <div className="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden border-b border-slate-100">
+                        {/* Compact Canvas Mini Preview */}
+                        <div className="relative aspect-[16/9] w-full bg-slate-100 overflow-hidden border-b border-slate-100">
                           
-                          {/* Browser Mockup Top Bar */}
-                          <div className="absolute top-0 inset-x-0 h-6 bg-slate-900/80 backdrop-blur-xs z-20 px-3 flex items-center justify-between">
+                          {/* Slim Browser Mockup Top Bar */}
+                          <div className="absolute top-0 inset-x-0 h-5 bg-slate-900/80 backdrop-blur-xs z-20 px-2.5 flex items-center justify-between">
                             <div className="flex items-center gap-1">
                               <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                             </div>
-                            <span className="text-[9px] font-mono text-slate-300">
+                            <span className="text-[8px] font-mono text-slate-300">
                               {template.id}.sitezo.com
                             </span>
-                            <span className="w-3" />
+                            <span className="w-2" />
                           </div>
 
                           {/* Canvas Container */}
-                          <div className="absolute inset-0 pt-6 bg-white pointer-events-none overflow-hidden">
+                          <div className="absolute inset-0 pt-5 bg-white pointer-events-none overflow-hidden">
                             {previewSections.length > 0 ? (
                               <div
                                 style={{
                                   width: '1536px',
-                                  height: '960px',
-                                  transform: 'scale(0.25)',
+                                  height: '864px',
+                                  transform: 'scale(0.23)',
                                   transformOrigin: 'top left'
                                 }}
                               >
@@ -322,43 +322,43 @@ export default function TemplateExplorerModal({
                           </div>
 
                           {/* Hover Overlay with Preview Button */}
-                          <div className="absolute inset-0 pt-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-slate-950/40 backdrop-blur-2xs z-30">
+                          <div className="absolute inset-0 pt-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-slate-950/40 backdrop-blur-2xs z-30">
                             <Link
                               href={`/template-preview/${template.id}`}
-                              className="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-lg hover:bg-slate-50 transition-transform hover:scale-105 flex items-center gap-1.5"
+                              className="px-3.5 py-1.5 rounded-lg bg-white text-slate-900 font-bold text-[11px] shadow-md hover:bg-slate-50 transition-transform hover:scale-105 flex items-center gap-1"
                             >
-                              <Eye className="w-3.5 h-3.5 text-indigo-600" />
+                              <Eye className="w-3 h-3 text-indigo-600" />
                               <span>Live Preview</span>
                             </Link>
                           </div>
                         </div>
 
-                        {/* Card Content & Action Bar */}
-                        <div className="p-5 flex-1 flex flex-col justify-between">
+                        {/* Compact Card Content & Action Bar */}
+                        <div className="p-3.5 flex-1 flex flex-col justify-between">
                           <div>
-                            <div className="flex items-center gap-2 mb-2">
+                            <div className="flex items-center gap-1.5 mb-1.5">
                               <span
-                                className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider text-white shadow-2xs"
+                                className="px-2 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider text-white shadow-2xs"
                                 style={{ backgroundColor: template.theme_color || '#6366F1' }}
                               >
                                 {template.categoryName || template.category}
                               </span>
                             </div>
 
-                            <h4 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors mb-1.5">
+                            <h4 className="text-sm font-bold text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors mb-1 truncate">
                               {template.name}
                             </h4>
 
-                            <p className="text-xs text-slate-500 font-medium leading-relaxed line-clamp-2 mb-3">
+                            <p className="text-[11px] text-slate-500 font-medium leading-relaxed line-clamp-2 mb-2">
                               {template.description}
                             </p>
 
                             {/* Tags */}
-                            <div className="flex flex-wrap gap-1 mb-4">
+                            <div className="flex flex-wrap gap-1 mb-2.5">
                               {template.tags?.slice(0, 3).map((tag, idx) => (
                                 <span
                                   key={idx}
-                                  className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold"
+                                  className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-semibold"
                                 >
                                   {tag}
                                 </span>
@@ -366,21 +366,21 @@ export default function TemplateExplorerModal({
                             </div>
                           </div>
 
-                          {/* Action Buttons */}
-                          <div className="pt-3 border-t border-slate-100 flex items-center gap-2.5">
+                          {/* Compact Action Buttons */}
+                          <div className="pt-2.5 border-t border-slate-100 flex items-center gap-2">
                             <Link
                               href={`/template-preview/${template.id}`}
-                              className="flex-1 py-2 px-3 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs text-center hover:bg-slate-50 transition-all flex items-center justify-center gap-1"
+                              className="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-[11px] text-center hover:bg-slate-50 transition-all flex items-center justify-center gap-1"
                             >
-                              <Eye className="w-3.5 h-3.5 text-slate-400" />
+                              <Eye className="w-3 h-3 text-slate-400" />
                               <span>Preview</span>
                             </Link>
                             <Link
                               href={`/create?template=${template.id}`}
-                              className="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs text-center shadow-xs hover:scale-[1.02] transition-all flex items-center justify-center gap-1"
+                              className="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] text-center shadow-2xs hover:scale-[1.01] transition-all flex items-center justify-center gap-1"
                             >
                               <span>Use Template</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
+                              <ArrowRight className="w-3 h-3" />
                             </Link>
                           </div>
 
