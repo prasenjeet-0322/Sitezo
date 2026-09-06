@@ -446,25 +446,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 6. TESTIMONIALS */}
-      <section className="py-24 bg-indigo-50/50 border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl md:text-4xl font-semibold text-slate-900 mb-16">Loved by local businesses</h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 text-left">
-                <div className="flex text-yellow-400 mb-4">★★★★★</div>
-                <p className="text-slate-700 italic mb-6">"[EDIT: Add real client testimonial here. Highly recommended!]"</p>
-                <div className="font-semibold text-slate-900">[EDIT: Business Name]</div>
-                <div className="text-sm text-slate-500">Local Service Provider</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. FINAL CTA */}
+      {/* 6. FINAL CTA */}
       <section className="py-32 bg-indigo-600 text-center px-4">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-4xl md:text-5xl font-semibold text-white mb-6">Ready to get your business online?</h2>
