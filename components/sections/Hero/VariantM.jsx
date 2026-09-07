@@ -11,7 +11,7 @@ export default function HeroVariantM({ data = {}, themeColor }) {
   const heading = data.heading || 'Little Moments';
   const headingAccent = data.headingAccent || 'Big Memories';
   const description = data.description || 'Professional photography for maternity, newborns, babies, families, pre-weddings and more.';
-  const heroImage = data.hero_image || 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=1200&q=85';
+  const heroImage = data.hero_image || 'https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=1200&q=85';
   const buttonText = data.button_text || 'Book a Session';
 
   const stats = data.stats || [
@@ -22,10 +22,11 @@ export default function HeroVariantM({ data = {}, themeColor }) {
 
   return (
     <section className="relative w-full overflow-hidden bg-[#FAF7F2] pt-12 pb-16 lg:pt-16 lg:pb-24 font-serif">
-      {/* Soft Ambient Warm Glows */}
+      {/* Soft Ambient Warm Bokeh & Fairy Light Glows */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden font-sans">
-        <div className="absolute top-10 left-1/3 w-[500px] h-[500px] bg-[#F5ECE1]/70 rounded-full blur-3xl" />
-        <div className="absolute -top-10 right-10 w-96 h-96 bg-[#F9EFE6]/60 rounded-full blur-3xl" />
+        <div className="absolute top-0 right-0 w-full lg:w-2/3 h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#F4EBE1]/90 via-[#F8F2EA]/60 to-transparent" />
+        <div className="absolute top-12 right-1/4 w-72 h-72 bg-[#EAD8C7]/50 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-[#F5ECE1]/70 rounded-full blur-3xl" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
