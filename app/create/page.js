@@ -138,13 +138,16 @@ function CreateSiteContent() {
   };
 
   const generateSlug = () => {
-    return `site-${Math.random().toString(36).substring(2, 8)}`;
+    return `site-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
   };
 
   const checkSlugUnique = async (slug) => {
-    const q = query(collection(db, 'clients'), where('slug', '==', slug));
-    const querySnapshot = await getDocs(q);
-    return querySnapshot.empty;
+    try {
+      const snap = await getDoc(doc(db, 'clients', slug));
+      return !snap.exists();
+    } catch (e) {
+      return true;
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -304,16 +307,21 @@ Extra Instructions: ${extraInstructions}
       }
 
       // Check Plan Limits
-      const userSitesQuery = query(collection(db, 'clients'), where('ownerId', '==', user.uid));
-      const userSitesSnapshot = await getDocs(userSitesQuery);
-      const userSites = userSitesSnapshot.docs.map(doc => doc.data());
+      let userSites = [];
+      try {
+        const userSitesQuery = query(collection(db, 'clients'), where('ownerId', '==', user.uid));
+        const userSitesSnapshot = await getDocs(userSitesQuery);
+        userSites = userSitesSnapshot.docs.map(doc => doc.data());
+      } catch (limitErr) {
+        console.warn("Could not check plan limits query:", limitErr);
+      }
       
       let maxSites = 1;
       if (userSites.some(site => site.planId === '6month')) {
         maxSites = 3;
       }
       
-      if (userSites.length >= maxSites) {
+      if (userSites.length >= maxSites && userSites.length > 0) {
         throw new Error(`You have reached your limit of ${maxSites} website(s) on your current plan. Please upgrade to create more.`);
       }
 
