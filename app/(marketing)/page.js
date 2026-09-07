@@ -149,10 +149,10 @@ export default function LandingPage() {
             </Link>
             <button
               onClick={() => handleOpenCategoryModal('all')}
-              className="px-8 py-4 bg-white text-slate-700 border border-slate-200 font-semibold text-lg rounded-full hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer shadow-sm hover:shadow-md flex items-center justify-center gap-2"
+              className="px-8 py-4 bg-white text-slate-700 border border-slate-200 font-semibold text-lg rounded-full hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer shadow-sm hover:shadow-md flex items-center justify-center gap-2 group"
             >
-              <span>Explore All Templates</span>
-              <Sparkles className="w-4 h-4 text-indigo-600" />
+              <span>View Categories</span>
+              <LayoutTemplate className="w-5 h-5 text-indigo-600 group-hover:scale-110 transition-transform" />
             </button>
           </motion.div>
         </motion.div>
