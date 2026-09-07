@@ -10,7 +10,8 @@ export default function TemplateExplorerModal({
   onClose,
   initialCategory = 'all',
   templates = [],
-  categories = []
+  categories = [],
+  onSelectTemplate
 }) {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory || 'all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -386,13 +387,27 @@ export default function TemplateExplorerModal({
                               <Eye className="w-2.5 h-2.5 text-slate-400" />
                               <span>Preview</span>
                             </Link>
-                            <Link
-                              href={`/create?template=${template.id}`}
-                              className="flex-1 py-1 px-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px] text-center shadow-2xs hover:scale-[1.01] transition-all flex items-center justify-center gap-1"
-                            >
-                              <span>Use Template</span>
-                              <ArrowRight className="w-2.5 h-2.5" />
-                            </Link>
+                            {onSelectTemplate ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onSelectTemplate(template.id);
+                                  onClose();
+                                }}
+                                className="flex-1 py-1 px-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px] text-center shadow-2xs hover:scale-[1.01] transition-all flex items-center justify-center gap-1 cursor-pointer"
+                              >
+                                <span>Use Template</span>
+                                <ArrowRight className="w-2.5 h-2.5" />
+                              </button>
+                            ) : (
+                              <Link
+                                href={`/create?template=${template.id}`}
+                                className="flex-1 py-1 px-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px] text-center shadow-2xs hover:scale-[1.01] transition-all flex items-center justify-center gap-1"
+                              >
+                                <span>Use Template</span>
+                                <ArrowRight className="w-2.5 h-2.5" />
+                              </Link>
+                            )}
                           </div>
 
                         </div>

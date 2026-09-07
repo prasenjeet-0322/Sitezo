@@ -8,9 +8,10 @@ import { doc, setDoc, query, collection, where, getDocs } from 'firebase/firesto
 import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup } from 'firebase/auth';
 import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2, X, ExternalLink, Lock, Mail, ArrowLeft, Check, User } from 'lucide-react';
 import Link from 'next/link';
-import { businessTypes, getPlaceholderData } from '../../lib/businessTypes';
+import { businessTypes, templateCategories, getPlaceholderData } from '../../lib/businessTypes';
 import SectionRenderer from '../../components/SectionRenderer';
 import CursorGrid from '../../components/CursorGrid';
+import TemplateExplorerModal from '../../components/marketing/TemplateExplorerModal';
 
 function GoogleIcon({ className = "w-5 h-5" }) {
   return (
@@ -487,77 +488,18 @@ Extra Instructions: ${extraInstructions}
               </div>
             </div>
 
-            {/* Template Selection Modal */}
-            {creationMode === 'manual' && (
-              <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
-                <div className="bg-white rounded-3xl w-full max-w-5xl p-6 md:p-10 relative shadow-2xl animate-in zoom-in-95 duration-300 my-8">
-                  <button onClick={() => setCreationMode(null)} className="absolute top-6 right-6 p-2 text-slate-400 hover:text-slate-900 bg-slate-100 rounded-full transition-colors z-10">
-                    <X className="w-5 h-5" />
-                  </button>
-                  
-                  <div className="text-center mb-10">
-                    <h2 className="text-3xl font-bold text-slate-900">Choose a Template</h2>
-                    <p className="text-slate-500 mt-2">Select a beautifully crafted template to start your website.</p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {businessTypes.map((type) => (
-                      <div 
-                        key={type.id}
-                        onClick={() => router.push(`/template-preview/${type.id}`)}
-                        className="group bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer transition-all hover:-translate-y-2 hover:shadow-xl hover:border-indigo-300 flex flex-col"
-                      >
-                        <div className="h-48 relative overflow-hidden bg-slate-100">
-                           {(() => {
-                             const heroSection = type.defaultSections?.find(s => s.type === 'Hero');
-                             const previewSections = heroSection ? [heroSection] : (type.defaultSections?.slice(0, 2) || []);
-                             if (previewSections.length > 0) {
-                               return (
-                                 <div 
-                                   className="absolute top-0 left-0 w-[400%] h-[400%] origin-top-left pointer-events-none select-none transition-transform duration-700 group-hover:scale-[0.26]"
-                                   style={{ transform: 'scale(0.25)' }}
-                                 >
-                                   {previewSections.map((sec, idx) => (
-                                     <SectionRenderer 
-                                       key={idx}
-                                       type={sec.type} 
-                                       variant={sec.variant} 
-                                       data={sec.data} 
-                                       themeColor={type.theme_color || '#B58455'} 
-                                     />
-                                   ))}
-                                 </div>
-                               );
-                             }
-                             return type.thumbnail ? (
-                               <img src={type.thumbnail} alt={type.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                             ) : (
-                               <div className="absolute inset-0 opacity-20" style={{ backgroundColor: type.theme_color || '#B58455' }}></div>
-                             );
-                           })()}
-                           <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                              <span className="text-white font-medium text-sm flex items-center gap-2">
-                                 Preview Template <ExternalLink className="w-4 h-4" />
-                              </span>
-                           </div>
-                        </div>
-                        <div className="p-6 flex flex-col flex-grow">
-                          <h3 className="font-bold text-lg text-slate-900 mb-2">{type.name}</h3>
-                          <p className="text-sm text-slate-500 mb-4 flex-grow">{type.description}</p>
-                          <div className="flex flex-wrap gap-2">
-                            {type.tags?.map(tag => (
-                              <span key={tag} className="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-500 px-2 py-1 rounded">
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
+            {/* Categorized Template Explorer Modal */}
+            <TemplateExplorerModal
+              isOpen={creationMode === 'manual'}
+              onClose={() => setCreationMode(null)}
+              templates={businessTypes}
+              categories={templateCategories}
+              onSelectTemplate={(templateId) => {
+                setSelectedType(templateId);
+                setCreationMode('manual');
+                setStep(3);
+              }}
+            />
             
             {/* AI Generation Modal */}
             {creationMode === 'ai' && (
