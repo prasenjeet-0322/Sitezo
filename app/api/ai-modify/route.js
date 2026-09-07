@@ -10,7 +10,14 @@ export async function POST(req) {
     }
 
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const modelOptions = ['gemini-3.6-flash', 'gemini-3.7-flash', 'gemini-flash-latest'];
+    const modelOptions = [
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'gemini-1.5-flash',
+      'gemini-1.5-flash-8b',
+      'gemini-1.5-pro',
+      'gemini-flash-latest'
+    ];
 
     const generateWithFallback = async (instruction) => {
       let lastErr = null;
@@ -25,7 +32,7 @@ export async function POST(req) {
           return JSON.parse(text);
         } catch (err) {
           lastErr = err;
-          console.warn(`Model ${modelName} failed...`, err.message);
+          console.warn(`Model ${modelName} failed:`, err.message);
         }
       }
       throw lastErr || new Error("Failed to generate content from all available AI models.");

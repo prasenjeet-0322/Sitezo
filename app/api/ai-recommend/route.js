@@ -203,20 +203,33 @@ Allowed Effects:
 - listEffect: 'bento' (only for services/products)
 `;
 
-    let result;
-    try {
-      const model = genAI.getGenerativeModel({ model: 'gemini-3.6-flash' });
-      result = await model.generateContent(prompt);
-    } catch (e1) {
-      console.warn("gemini-3.6-flash failed, trying 3.7-flash...", e1.message);
+    const modelOptions = [
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'gemini-1.5-flash',
+      'gemini-1.5-flash-8b',
+      'gemini-1.5-pro',
+      'gemini-flash-latest'
+    ];
+
+    let result = null;
+    let lastErr = null;
+    for (const modelName of modelOptions) {
       try {
-        const fallbackModel = genAI.getGenerativeModel({ model: 'gemini-3.7-flash' });
-        result = await fallbackModel.generateContent(prompt);
-      } catch (e2) {
-        console.warn("3.7-flash failed, trying gemini-flash-latest...", e2.message);
-        const oldestModel = genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
-        result = await oldestModel.generateContent(prompt);
+        const model = genAI.getGenerativeModel({ 
+          model: modelName,
+          generationConfig: { responseMimeType: "application/json" }
+        });
+        result = await model.generateContent(prompt);
+        if (result) break;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`Model ${modelName} in ai-recommend failed:`, err.message);
       }
+    }
+
+    if (!result) {
+      throw lastErr || new Error("All AI models failed in recommendation.");
     }
     
     const response = await result.response;
