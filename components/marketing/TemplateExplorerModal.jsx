@@ -93,7 +93,7 @@ export default function TemplateExplorerModal({
                   Website Templates Directory
                 </h2>
                 <p className="text-[10px] text-slate-500 font-medium">
-                  Browse and preview ready-made niche website templates.
+                  Browse & preview designer templates — customizable for any industry or business niche.
                 </p>
               </div>
             </div>
@@ -225,7 +225,7 @@ export default function TemplateExplorerModal({
             <main className="flex-1 p-3 sm:p-4 overflow-y-auto bg-white flex flex-col">
               
               {/* Category Header in Right Area */}
-              <div className="mb-3 flex items-center justify-between gap-2 pb-2 border-b border-slate-100 shrink-0">
+              <div className="mb-2.5 flex items-center justify-between gap-2 pb-2 border-b border-slate-100 shrink-0">
                 <div>
                   <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight flex items-center gap-1">
                     <span>{selectedCategory === 'all' ? '✨ All Templates' : `${activeCategoryObj?.icon || ''} ${activeCategoryObj?.name || 'Templates'}`}</span>
@@ -240,6 +240,17 @@ export default function TemplateExplorerModal({
                 <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
                   {filteredTemplates.length} {filteredTemplates.length === 1 ? 'Template' : 'Templates'}
                 </span>
+              </div>
+
+              {/* Flexible Category Pro-Tip Banner */}
+              <div className="mb-3 p-2 sm:p-2.5 rounded-xl bg-gradient-to-r from-amber-50/90 via-orange-50/60 to-indigo-50/70 border border-amber-200/80 shadow-2xs flex items-start gap-2 text-slate-700 shrink-0">
+                <span className="text-xs sm:text-sm shrink-0 mt-0.5">💡</span>
+                <div className="text-[10px] leading-relaxed">
+                  <span className="font-extrabold text-amber-900">Universal Templates: </span>
+                  <span className="text-slate-700">
+                    You can use <strong>ANY template for ANY category!</strong> (e.g. Love a jewellery template design but run a toy store, bakery, or fashion brand? Simply select it — our AI will automatically tailor the layout, text, colors, and products to your business).
+                  </span>
+                </div>
               </div>
 
               {/* Templates Grid Content */}
