@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { db, auth } from '../../../lib/firebase';
 import { collection, query, where, getDocs, doc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { Loader2, LogOut, LayoutDashboard, Settings, CreditCard, CheckCircle2, AlertCircle, Calendar, Clock, Sparkles, ShieldCheck } from 'lucide-react';
+import { Loader2, LogOut, LayoutDashboard, Settings, CreditCard, CheckCircle2, AlertCircle, Calendar, Clock, Sparkles, ShieldCheck, ArrowRight, AlertTriangle } from 'lucide-react';
 import { plans, getPlan } from '../../../lib/plans';
 
 export default function BillingPage() {
@@ -215,10 +215,39 @@ export default function BillingPage() {
              <button onClick={handleLogout}><LogOut className="w-5 h-5 text-slate-500"/></button>
           </div>
 
-          <div className="mb-10">
+          <div className="mb-8">
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Billing & Plans</h1>
             <p className="text-slate-500 mt-1">Manage your subscriptions and upgrade your account.</p>
           </div>
+
+          {/* 3 Days Remaining Warning Banner */}
+          {daysRemaining !== null && daysRemaining <= 3 && daysRemaining > 0 && (
+            <div className="mb-8 p-4 sm:p-5 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border-2 border-amber-400 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs animate-in fade-in">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-md">
+                  <Clock className="w-6 h-6 animate-pulse" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-base font-extrabold text-slate-900">Plan Ending Soon!</h4>
+                    <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300 uppercase tracking-wider">
+                      {daysRemaining === 1 ? '1 Day Left' : `${daysRemaining} Days Remaining`}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-700 mt-1">
+                    Your <strong>{activePlanDetails?.name || 'subscription'}</strong> is going to end on <strong>{expiryDateFormatted}</strong>. Upgrade or renew it now to continue uninterrupted website hosting.
+                  </p>
+                </div>
+              </div>
+              <a 
+                href="#available-plans" 
+                className="px-5 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-xs rounded-xl transition-all shrink-0 shadow-md flex items-center gap-1.5"
+              >
+                <span>Renew / Upgrade Now</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            </div>
+          )}
 
           {/* Current Plan Section */}
           <section className="mb-12">

@@ -7,7 +7,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import SectionRenderer from './SectionRenderer';
 import SiteFooter from './SiteFooter';
 import { useRouter } from 'next/navigation';
-import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload, Globe, Link2, Copy, Rocket, Check, RotateCcw, RotateCw, Undo2, Redo2 } from 'lucide-react';
+import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload, Globe, Link2, Copy, Rocket, Check, RotateCcw, RotateCw, Undo2, Redo2, Clock } from 'lucide-react';
 import { plans } from '../lib/plans';
 
 const defaultJewelryProducts = [
@@ -1623,8 +1623,43 @@ export default function VisualEditor({ initialData }) {
             </div>
           ) : (
             // GLOBAL CONTROLS MODE
-            <div className="space-y-8 animate-in fade-in duration-300">
+            <div className="space-y-6 animate-in fade-in duration-300">
               
+              {/* 3 Days Plan Ending Notification */}
+              {(() => {
+                if (!data.planExpiryDate) return null;
+                const exp = new Date(data.planExpiryDate);
+                const now = new Date();
+                const diffMs = exp.getTime() - now.getTime();
+                const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+                if (diffMs > 0 && diffDays <= 3) {
+                  const formatted = exp.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                  return (
+                    <div className="p-3.5 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border-2 border-amber-400 rounded-2xl space-y-2 shadow-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-amber-600 animate-pulse" /> Plan Ending Soon!
+                        </span>
+                        <span className="text-[10px] font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300 uppercase">
+                          {diffDays === 1 ? '1d left' : `${diffDays}d left`}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-700 leading-tight">
+                        Your plan ends on <strong>{formatted}</strong>. Upgrade or renew to keep your site online without interruption.
+                      </p>
+                      <button
+                        onClick={() => setShowPlanModal(true)}
+                        className="w-full py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center gap-1"
+                      >
+                        <span>Renew / Upgrade Plan</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+
               {/* Pages Nav */}
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2"><LayoutTemplate className="w-4 h-4 text-slate-500"/> Navigate Pages</h3>

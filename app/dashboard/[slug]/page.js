@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { db, auth } from '../../../lib/firebase';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { Loader2, Plus, Trash2, ExternalLink, LogOut, Check, CreditCard, Calendar, X, CheckCircle2, Globe, LayoutDashboard, Settings } from 'lucide-react';
+import { Loader2, Plus, Trash2, ExternalLink, LogOut, Check, CreditCard, Calendar, X, CheckCircle2, Globe, LayoutDashboard, Settings, Clock, ArrowRight, AlertTriangle } from 'lucide-react';
 import { plans } from '../../../lib/plans';
 
 import { use } from 'react';
@@ -266,7 +266,7 @@ export default function Dashboard({ params }) {
            </div>
            
            {/* Header */}
-           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-4">
+           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
              <div>
                <div className="flex items-center gap-3">
                  <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Welcome, {formData.business_name || 'Business Owner'}</h1>
@@ -277,6 +277,46 @@ export default function Dashboard({ params }) {
                <p className="text-slate-500 mt-1">Manage your website and track your business growth.</p>
              </div>
            </div>
+
+           {/* 3 Days Expiry Warning Banner */}
+           {(() => {
+             if (!formData.planExpiryDate) return null;
+             const exp = new Date(formData.planExpiryDate);
+             const now = new Date();
+             const diffMs = exp.getTime() - now.getTime();
+             const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+             if (diffMs > 0 && diffDays <= 3) {
+               const formatted = exp.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+               return (
+                 <div className="mb-8 p-4 sm:p-5 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border-2 border-amber-400 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs animate-in fade-in">
+                   <div className="flex items-center gap-3.5">
+                     <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-md">
+                       <Clock className="w-6 h-6 animate-pulse" />
+                     </div>
+                     <div>
+                       <div className="flex items-center gap-2">
+                         <h4 className="text-base font-extrabold text-slate-900">Plan Ending Soon!</h4>
+                         <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300 uppercase tracking-wider">
+                           {diffDays === 1 ? '1 Day Left' : `${diffDays} Days Left`}
+                         </span>
+                       </div>
+                       <p className="text-xs sm:text-sm text-slate-700 mt-1">
+                         Your website plan is ending on <strong>{formatted}</strong>. Upgrade or renew it now to keep your website live and avoid any downtime.
+                       </p>
+                     </div>
+                   </div>
+                   <button 
+                     onClick={() => setShowPlanModal(true)} 
+                     className="px-5 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-xs rounded-xl transition-all shrink-0 shadow-md flex items-center gap-1.5"
+                   >
+                     <span>Renew / Upgrade Plan</span>
+                     <ArrowRight className="w-4 h-4" />
+                   </button>
+                 </div>
+               );
+             }
+             return null;
+           })()}
 
         {/* Plan Selection Modal */}
         {showPlanModal && (

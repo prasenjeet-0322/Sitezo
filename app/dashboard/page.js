@@ -7,12 +7,56 @@ import Link from 'next/link';
 import { db, auth } from '../../lib/firebase';
 import { collection, query, where, getDocs, doc, deleteDoc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { Loader2, Plus, LogOut, LayoutDashboard, Settings, ExternalLink, Globe, Trash2, CreditCard, AlertCircle, Eye, Edit3, Sparkles } from 'lucide-react';
+import { Loader2, Plus, LogOut, LayoutDashboard, Settings, ExternalLink, Globe, Trash2, CreditCard, AlertCircle, Eye, Edit3, Sparkles, Clock, ArrowRight, AlertTriangle } from 'lucide-react';
+
+// Helper to compute plan expiration countdown
+const getExpiryNotificationInfo = (sites, userSub) => {
+  const now = new Date();
+  let nearestExpiring = null;
+  let minDiffDays = Infinity;
+
+  // Check user subscription first
+  if (userSub && userSub.planStatus === 'active' && userSub.planExpiryDate) {
+    const exp = new Date(userSub.planExpiryDate);
+    const diffMs = exp.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    if (diffMs > 0 && diffDays <= 3) {
+      minDiffDays = diffDays;
+      nearestExpiring = {
+        name: 'Account Subscription',
+        planId: userSub.planId,
+        diffDays: Math.max(1, diffDays),
+        expiryDate: exp.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+      };
+    }
+  }
+
+  // Check client sites
+  sites.forEach(site => {
+    if (site.planStatus === 'active' && site.planExpiryDate) {
+      const exp = new Date(site.planExpiryDate);
+      const diffMs = exp.getTime() - now.getTime();
+      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      if (diffMs > 0 && diffDays <= 3 && diffDays < minDiffDays) {
+        minDiffDays = diffDays;
+        nearestExpiring = {
+          name: site.business_name || site.businessType || 'Your Website',
+          planId: site.planId,
+          diffDays: Math.max(1, diffDays),
+          expiryDate: exp.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+        };
+      }
+    }
+  });
+
+  return nearestExpiring;
+};
 
 export default function MySites() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [sites, setSites] = useState([]);
+  const [userSub, setUserSub] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showLimitModal, setShowLimitModal] = useState(false);
   const [highestPlan, setHighestPlan] = useState(null);
@@ -34,6 +78,7 @@ export default function MySites() {
           const userSnap = await getDoc(userDocRef);
           if (userSnap.exists() && userSnap.data()?.subscription) {
             subData = userSnap.data().subscription;
+            setUserSub(subData);
           }
         } catch (e) {
           console.warn("Could not read user subscription doc:", e);
@@ -64,6 +109,7 @@ export default function MySites() {
             planExpiryDate: siteWithActivePlan.planExpiryDate,
             durationDays: siteWithActivePlan.planId === '6month' ? 180 : 30
           };
+          setUserSub(subData);
           try {
             await setDoc(userDocRef, { subscription: subData }, { merge: true });
           } catch (e) {}
@@ -123,6 +169,8 @@ export default function MySites() {
     );
   }
 
+  const expiringSoonInfo = getExpiryNotificationInfo(sites, userSub);
+
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
       {showLimitModal && (
@@ -157,47 +205,57 @@ export default function MySites() {
       {/* Sidebar Desktop */}
       <aside className="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col flex-shrink-0">
         <div className="p-6 border-b border-slate-100 flex items-center">
-           <Image src="/logo-transparent.png" alt="Sitezo" width={180} height={64} className="h-8 w-auto object-contain origin-left" />
+          <Image 
+            src="/logo-transparent.png" 
+            alt="Sitezo" 
+            width={150} 
+            height={50} 
+            className="h-8 w-auto object-contain origin-left"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "/logo.png";
+            }}
+          />
         </div>
-        <div className="p-4 flex-1">
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-3">Main Menu</p>
-          <nav className="space-y-1">
-            <button className="flex items-center gap-3 w-full px-3 py-2.5 bg-indigo-50 text-indigo-700 rounded-xl font-bold transition-colors">
-              <LayoutDashboard className="w-5 h-5" /> My Sites
-            </button>
-            <button 
-              onClick={() => router.push('/dashboard/billing')}
-              className="flex items-center gap-3 w-full px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-medium transition-colors"
-            >
-              <CreditCard className="w-5 h-5 text-slate-400" /> Billing
-            </button>
-            <button className="flex items-center justify-between w-full px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-medium transition-colors opacity-60 cursor-not-allowed">
-              <div className="flex items-center gap-3">
-                <Settings className="w-5 h-5 text-slate-400" /> Account Settings
-              </div>
-              <span className="text-[9px] bg-slate-200 text-slate-500 px-1.5 py-0.5 rounded-full uppercase font-bold">Soon</span>
-            </button>
-          </nav>
-        </div>
-        <div className="mt-auto p-4 border-t border-slate-100">
-          <button onClick={handleLogout} className="flex items-center gap-3 w-full px-3 py-2 text-slate-500 hover:text-slate-900 transition-colors font-medium">
+        
+        <nav className="flex-1 p-4 space-y-1">
+          <Link href="/dashboard" className="flex items-center gap-3 px-4 py-3 bg-indigo-50 text-indigo-700 rounded-xl font-bold text-sm">
+            <LayoutDashboard className="w-4 h-4" /> My Sites
+          </Link>
+          <Link href="/dashboard/billing" className="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-medium text-sm transition-colors">
+            <CreditCard className="w-4 h-4" /> Billing & Plans
+          </Link>
+        </nav>
+
+        <div className="p-4 border-t border-slate-100">
+          <div className="flex items-center gap-3 px-3 py-2 mb-2">
+            <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600 uppercase">
+              {user?.email?.[0] || 'U'}
+            </div>
+            <div className="overflow-hidden">
+              <p className="text-xs font-bold text-slate-900 truncate">{user?.email}</p>
+              <p className="text-[10px] text-slate-500 capitalize">{highestPlan ? `${highestPlan} Plan` : 'Free Account'}</p>
+            </div>
+          </div>
+          <button onClick={handleLogout} className="flex items-center gap-3 w-full px-3 py-2 text-slate-500 hover:text-slate-900 transition-colors font-medium text-xs">
             <LogOut className="w-4 h-4" /> Logout
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto relative p-6 sm:p-10">
-        <div className="max-w-6xl mx-auto">
-          {/* Mobile Header */}
-          <div className="md:hidden flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
-             <div className="flex items-center">
-                <Image src="/logo-transparent.png" alt="Sitezo" width={150} height={50} className="h-7 w-auto object-contain origin-left" />
-             </div>
-             <button onClick={handleLogout}><LogOut className="w-5 h-5 text-slate-500"/></button>
-          </div>
+      <main className="flex-1 overflow-y-auto relative">
+        <div className="max-w-6xl mx-auto py-8 px-4 sm:px-8">
+           
+           {/* Mobile Header */}
+           <div className="md:hidden flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
+              <div className="flex items-center">
+                 <Image src="/logo-transparent.png" alt="Sitezo" width={150} height={50} className="h-7 w-auto object-contain origin-left" />
+              </div>
+              <button onClick={handleLogout}><LogOut className="w-5 h-5 text-slate-500"/></button>
+           </div>
 
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
             <div>
               <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">My Sites</h1>
               <p className="text-slate-500 mt-1">Manage and edit your created websites.</p>
@@ -209,21 +267,50 @@ export default function MySites() {
             </button>
           </div>
 
-          {/* Expired Trial Warning Banner */}
-          {sites.some(s => s.planExpiryDate && new Date(s.planExpiryDate) < new Date()) && (
-            <div className="mb-8 p-4 sm:p-5 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 border border-amber-500/20 flex items-center justify-center shrink-0">
-                  <AlertCircle className="w-5 h-5" />
+          {/* 1. Expiring Soon (3 Days Warning) Customized Notification Banner */}
+          {expiringSoonInfo && (
+            <div className="mb-6 p-4 sm:p-5 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border-2 border-amber-400 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs animate-in fade-in">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-md">
+                  <Clock className="w-6 h-6 animate-pulse" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900">Plan Period / 1-Day Trial Ended</h4>
-                  <p className="text-xs text-slate-600 mt-0.5">Your website is currently offline. Upgrade your plan to keep your site visible and active.</p>
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-base font-extrabold text-slate-900">Plan Ending Soon!</h4>
+                    <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300 uppercase tracking-wider">
+                      {expiringSoonInfo.diffDays === 1 ? '1 Day Left' : `${expiringSoonInfo.diffDays} Days Left`}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-700 mt-1">
+                    Your subscription for <strong>{expiringSoonInfo.name}</strong> will end on <strong>{expiringSoonInfo.expiryDate}</strong>. Upgrade or renew it now to continue uninterrupted service.
+                  </p>
                 </div>
               </div>
               <button 
                 onClick={() => router.push('/dashboard/billing')} 
-                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition-all shrink-0 shadow-sm"
+                className="px-5 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-xs rounded-xl transition-all shrink-0 shadow-md flex items-center gap-1.5"
+              >
+                <span>Renew / Upgrade Plan</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* 2. Expired Warning Banner */}
+          {sites.some(s => s.planExpiryDate && new Date(s.planExpiryDate) < new Date()) && (
+            <div className="mb-8 p-4 sm:p-5 bg-red-50 border border-red-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-red-500/10 text-red-700 border border-red-500/20 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">Plan Period Ended</h4>
+                  <p className="text-xs text-slate-600 mt-0.5">Your website is currently offline. Upgrade or renew your plan to keep your site visible and active.</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => router.push('/dashboard/billing')} 
+                className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition-all shrink-0 shadow-sm"
               >
                 Upgrade Plan Now
               </button>
@@ -252,7 +339,13 @@ export default function MySites() {
                 const heroImage = heroData.hero_image || heroData.image || firstPage?.sections?.find(s => (s.type || '').toLowerCase() === 'products')?.data?.products?.[0]?.image || 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80';
                 const heroHeading = heroData.heading || site.business_name || site.businessType || 'My Website';
                 const themeColor = site.theme_color || '#3b82f6';
-                const isSiteExpired = site.planExpiryDate ? new Date(site.planExpiryDate) < new Date() : false;
+                
+                const now = new Date();
+                const expDate = site.planExpiryDate ? new Date(site.planExpiryDate) : null;
+                const isSiteExpired = expDate ? expDate < now : false;
+                const diffMs = expDate ? expDate.getTime() - now.getTime() : 0;
+                const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+                const isSiteExpiringSoon = !isSiteExpired && expDate && diffDays <= 3;
 
                 return (
                   <div key={site.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-lg transition-all duration-300 group">
@@ -297,17 +390,24 @@ export default function MySites() {
                     </a>
 
                     <div className="p-5 flex flex-col flex-grow">
-                      <div className="flex justify-between items-start mb-1.5">
-                        <h3 className="text-base font-bold text-slate-900 truncate pr-3">{site.business_name || site.businessType || 'Untitled Site'}</h3>
-                        {isSiteExpired ? (
-                          <span className="bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">Expired</span>
-                        ) : site.planStatus === 'active' ? (
-                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">
-                            {site.planId === 'free-trial' ? '1-Day Trial' : 'Active'}
-                          </span>
-                        ) : (
-                          <span className="bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">Pending</span>
-                        )}
+                      <div className="flex justify-between items-start mb-1.5 gap-2">
+                        <h3 className="text-base font-bold text-slate-900 truncate pr-1">{site.business_name || site.businessType || 'Untitled Site'}</h3>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {isSiteExpired ? (
+                            <span className="bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Expired</span>
+                          ) : isSiteExpiringSoon ? (
+                            <span className="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-amber-600 animate-pulse" />
+                              {diffDays === 1 ? '1d left' : `${diffDays}d left`}
+                            </span>
+                          ) : site.planStatus === 'active' ? (
+                            <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                              {site.planId === 'free-trial' ? '1-Day Trial' : 'Active'}
+                            </span>
+                          ) : (
+                            <span className="bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Pending</span>
+                          )}
+                        </div>
                       </div>
 
                       {/* Clickable Website Subdomain Link */}
