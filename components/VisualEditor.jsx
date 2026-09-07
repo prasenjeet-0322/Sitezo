@@ -6,8 +6,8 @@ import { doc, updateDoc, collection, query, where, getDocs } from 'firebase/fire
 import { onAuthStateChanged } from 'firebase/auth';
 import SectionRenderer from './SectionRenderer';
 import SiteFooter from './SiteFooter';
-import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload, Globe, Link2, Copy, Rocket, Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload, Globe, Link2, Copy, Rocket, Check, RotateCcw, RotateCw, Undo2, Redo2 } from 'lucide-react';
 import { plans } from '../lib/plans';
 
 const defaultJewelryProducts = [
@@ -179,6 +179,64 @@ export default function VisualEditor({ initialData }) {
     setPublishSlug(formatted);
     setSlugError('');
   };
+
+  // Undo & Redo History State
+  const [history, setHistory] = useState([JSON.parse(JSON.stringify(sanitizeSiteData(initialData)))]);
+  const [historyIndex, setHistoryIndex] = useState(0);
+
+  const pushHistory = (newState) => {
+    const clone = JSON.parse(JSON.stringify(newState));
+    setHistory(prev => {
+      const next = prev.slice(0, historyIndex + 1);
+      next.push(clone);
+      if (next.length > 30) next.shift();
+      return next;
+    });
+    setHistoryIndex(prev => Math.min(prev + 1, 29));
+  };
+
+  const canUndo = historyIndex > 0;
+  const canRedo = historyIndex < history.length - 1;
+
+  const handleUndo = () => {
+    if (historyIndex <= 0) return;
+    const prevIndex = historyIndex - 1;
+    const prevState = JSON.parse(JSON.stringify(history[prevIndex]));
+    setHistoryIndex(prevIndex);
+    setData(prevState);
+  };
+
+  const handleRedo = () => {
+    if (historyIndex >= history.length - 1) return;
+    const nextIndex = historyIndex + 1;
+    const nextState = JSON.parse(JSON.stringify(history[nextIndex]));
+    setHistoryIndex(nextIndex);
+    setData(nextState);
+  };
+
+  // Keyboard shortcut listener (Ctrl+Z / Cmd+Z for Undo, Ctrl+Y / Cmd+Shift+Z for Redo)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        if (e.shiftKey) {
+          e.preventDefault();
+          handleRedo();
+        } else {
+          e.preventDefault();
+          handleUndo();
+        }
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        handleRedo();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [historyIndex, history]);
 
   // Check if user already owns an active subscription across any sites, on this specific site, or on user account
   useEffect(() => {
@@ -562,11 +620,13 @@ export default function VisualEditor({ initialData }) {
       if (result.error) {
         setAiError(result.details || result.error);
       } else if (result.pages) {
-        setData({
+        const nextState = {
           ...data,
           pages: result.pages,
           theme_color: result.theme_color || data.theme_color
-        });
+        };
+        pushHistory(nextState);
+        setData(nextState);
         setAiPrompt("");
       }
     } catch (e) {
@@ -584,7 +644,9 @@ export default function VisualEditor({ initialData }) {
   const updateVariant = (pageIndex, sectionIndex, newVariant) => {
     const newPages = [...data.pages];
     newPages[pageIndex].sections[sectionIndex].variant = newVariant;
-    setData({ ...data, pages: newPages });
+    const nextState = { ...data, pages: newPages };
+    pushHistory(nextState);
+    setData(nextState);
   };
 
   const setGlobalVariant = (newVariant) => {
@@ -596,7 +658,9 @@ export default function VisualEditor({ initialData }) {
         variant: newVariant
       }))
     }));
-    setData({ ...data, pages: newPages });
+    const nextState = { ...data, pages: newPages };
+    pushHistory(nextState);
+    setData(nextState);
   };
 
   const updateSectionData = (field, value) => {
@@ -607,7 +671,9 @@ export default function VisualEditor({ initialData }) {
     sectionData[field] = value;
     if (sectionData._isPlaceholder) delete sectionData._isPlaceholder; // Remove placeholder flag on edit
 
-    setData({ ...data, pages: newPages });
+    const nextState = { ...data, pages: newPages };
+    pushHistory(nextState);
+    setData(nextState);
   };
 
   const defaultGalleryItems = [
@@ -669,7 +735,9 @@ export default function VisualEditor({ initialData }) {
     }
     
     if (section.data._isPlaceholder) delete section.data._isPlaceholder;
-    setData({ ...data, pages: newPages });
+    const nextState = { ...data, pages: newPages };
+    pushHistory(nextState);
+    setData(nextState);
   };
 
   const addArrayItem = (arrayField, emptyObject) => {
@@ -682,7 +750,9 @@ export default function VisualEditor({ initialData }) {
     }
     section.data[arrayField] = [...section.data[arrayField], emptyObject];
     if (section.data._isPlaceholder) delete section.data._isPlaceholder;
-    setData({ ...data, pages: newPages });
+    const nextState = { ...data, pages: newPages };
+    pushHistory(nextState);
+    setData(nextState);
   };
 
   const removeArrayItem = (arrayField, index) => {
@@ -695,14 +765,18 @@ export default function VisualEditor({ initialData }) {
     }
     section.data[arrayField].splice(index, 1);
     if (section.data._isPlaceholder) delete section.data._isPlaceholder;
-    setData({ ...data, pages: newPages });
+    const nextState = { ...data, pages: newPages };
+    pushHistory(nextState);
+    setData(nextState);
   };
 
   const deleteSection = (sectionIndex) => {
     if (!window.confirm("Are you sure you want to delete this section?")) return;
     const newPages = [...data.pages];
     newPages[currentPageIndex].sections.splice(sectionIndex, 1);
-    setData({ ...data, pages: newPages });
+    const nextState = { ...data, pages: newPages };
+    pushHistory(nextState);
+    setData(nextState);
     if (editingSectionIndex === sectionIndex) {
       setEditingSectionIndex(null);
     } else if (editingSectionIndex > sectionIndex) {
@@ -1508,8 +1582,33 @@ export default function VisualEditor({ initialData }) {
               )}
             </div>
           </div>
-          <div className="text-xs text-slate-500 mt-2 flex items-center gap-2">
-            {saving ? <><Loader2 className="w-3 h-3 animate-spin text-blue-600" /> Saving...</> : <><CheckCircle className="w-3 h-3 text-emerald-600" /> Saved</>}
+          
+          <div className="mt-2.5 flex items-center justify-between">
+            <div className="text-xs text-slate-500 flex items-center gap-1.5">
+              {saving ? <><Loader2 className="w-3 h-3 animate-spin text-blue-600" /> Saving...</> : <><CheckCircle className="w-3 h-3 text-emerald-600" /> Saved</>}
+            </div>
+
+            {/* Undo & Redo History Controls */}
+            <div className="flex items-center gap-1">
+              <button
+                onClick={handleUndo}
+                disabled={!canUndo}
+                className="px-2 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1 transition-all shadow-2xs"
+                title="Undo previous action (Ctrl+Z)"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="text-[11px]">Undo</span>
+              </button>
+              <button
+                onClick={handleRedo}
+                disabled={!canRedo}
+                className="px-2 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1 transition-all shadow-2xs"
+                title="Redo action (Ctrl+Y / Ctrl+Shift+Z)"
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+                <span className="text-[11px]">Redo</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1532,7 +1631,7 @@ export default function VisualEditor({ initialData }) {
                 <div className="space-y-1">
                   {data.pages.map(page => (
                     <button 
-                      key={page.id}
+                      key={page.id} 
                       onClick={() => setCurrentPageId(page.id)}
                       className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${currentPageId === page.id ? 'bg-blue-600 text-white font-bold shadow-xs' : 'text-slate-700 hover:bg-slate-100'}`}
                     >
@@ -1595,7 +1694,11 @@ export default function VisualEditor({ initialData }) {
                 <input 
                   type="color" 
                   value={data.theme_color || '#3b82f6'}
-                  onChange={e => setData({...data, theme_color: e.target.value})}
+                  onChange={e => {
+                    const next = { ...data, theme_color: e.target.value };
+                    pushHistory(next);
+                    setData(next);
+                  }}
                   className="w-full h-10 p-0 rounded-xl cursor-pointer border border-slate-200"
                 />
                 <div className="text-center text-xs font-mono mt-1 text-slate-500 uppercase">{data.theme_color || '#3b82f6'}</div>
@@ -1753,15 +1856,29 @@ export default function VisualEditor({ initialData }) {
         <div className="fixed bottom-6 left-[calc(50%+144px)] -translate-x-1/2 z-50 w-full max-w-2xl px-4 animate-in slide-in-from-bottom-8 duration-500">
           <div className="bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_20px_60px_rgba(0,0,0,0.12)] rounded-2xl p-2 flex flex-col">
             
-            {aiTargetSection && (
-              <div className="w-full px-3 pt-2 pb-2 border-b border-slate-100 flex items-center gap-2">
-                <span className="text-[10px] uppercase font-bold text-slate-400">Targeting:</span>
-                <div className="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2 py-0.5 rounded flex items-center gap-1 uppercase tracking-wider">
-                  {aiTargetSection}
-                  <button onClick={() => setAiTargetSection(null)} className="hover:text-blue-900 transition-colors ml-1 p-0.5"><X className="w-3 h-3" /></button>
+            <div className="w-full px-3 pt-2 pb-1.5 flex items-center justify-between">
+              {aiTargetSection ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] uppercase font-bold text-slate-400">Targeting:</span>
+                  <div className="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2 py-0.5 rounded flex items-center gap-1 uppercase tracking-wider">
+                    {aiTargetSection}
+                    <button onClick={() => setAiTargetSection(null)} className="hover:text-blue-900 transition-colors ml-1 p-0.5"><X className="w-3 h-3" /></button>
+                  </div>
                 </div>
-              </div>
-            )}
+              ) : <div />}
+
+              {canUndo && (
+                <button 
+                  type="button"
+                  onClick={handleUndo}
+                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-colors border border-slate-200 shadow-2xs"
+                  title="Undo previous change (Ctrl+Z)"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Undo</span>
+                </button>
+              )}
+            </div>
 
             <div className="w-full relative flex items-center">
               <Wand2 className="w-5 h-5 text-blue-600 absolute left-4 pointer-events-none" />
