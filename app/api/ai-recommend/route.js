@@ -34,7 +34,8 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant I: Concentric Orbit, Centered with floating tech icons (Use for integrations, tech partners, platforms, modern apps)
     - Variant J: Indian Royal Heritage & Polki Grandeur (Warm gold / emerald luxury)
     - Variant K: Modern Jewelry Spotlight Hero with interactive video/image banner
-    - Variant L: Warm Pastel Baby & Kids Photography (Cloud & sun doodles, "Tiny Feet, Big Stories", milestone badges, polaroid frame, heart badges. Use for baby photography, infant studio, maternity, kids, parenting, daycare).
+    - Variant L: Warm Pastel Baby & Kids Photography (Cloud & sun doodles, "Tiny Feet, Big Stories", milestone badges, polaroid frame, heart badges. Use for baby photography, infant studio, kids, parenting, daycare).
+    - Variant M: Warm Terracotta Editorial Lifetime Photography (High-end serif headlines, "Capturing Life's Most Beautiful Chapters", delicate hand-drawn heart ♡, dual CTAs "Book a Session" + "View Our Work", 3-metric stats strip [500+ Happy Clients, 5+ Years, 1000+ Moments], baby with bear hat + floating "These Moments Matter ♡" card. Use for warm terracotta luxury editorial photography studios, maternity, weddings, newborns, family lifetime stories).
 
     Available variants for 'about':
     - Variant A: Split image & story
@@ -44,6 +45,7 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant E: Neobrutalist asymmetric blocks
     - Variant F: Heritage Craftsmanship Story
     - Variant G: Baby Photography Polaroids & Cute Giraffe Mascot (Tilted polaroid photo stack with handwritten notes "Cute • Candid • Constantly Growing", baby-safe prop highlights, and cartoon giraffe mascot. Use for baby photography, family studios, daycare, kids brands).
+    - Variant H: Photographer Portrait with Pinned Passion Sticker & 4 Feature Pillars (Photographer shooting with camera, pinned "Passion Behind Every Click ♡" sticker, serif "More Than Photos, It’s Your Story", 4 rounded circular icon badges: Professional Equipment, Personalized Experience, Creative Approach, A Team That Cares. Use for high-end photography studios, creative portfolios).
 
     Available variants for 'services':
     - Variant A: Modern grid with icons
@@ -56,7 +58,8 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant H: Soft Wave Cards (Use for modern tech/startup services with interactive hover)
     - Variant I: High-End Service Pillars
     - Variant J: Heritage Craftsmanship Pillars
-    - Variant K: Baby Milestone Photoshoot Packages (4 Pastel Milestone Cards: Newborn Shoot 0-3M, Baby Shoot 4-12M, Birthday Shoot 1st/2nd/3rd, Theme Shoots + 4 top baby safety badges. Use for photography studios, children activities).
+    - Variant K: Baby Milestone Photoshoot Packages (4 Pastel Milestone Cards: Newborn Shoot 0-3M, Baby Shoot 4-12M, Birthday Shoot 1st/2nd/3rd, Theme Shoots + 4 top baby safety badges. Use for baby photography studios).
+    - Variant L: 5-Arch Lifetime Storytelling Services (5 tall rounded arch cards: Baby Photoshoot, Maternity, Pre Wedding, Wedding, Family Shoot with circular category icons and arrow buttons, warm sand backdrop. Use for full-service photography studios).
 
     Available variants for 'gallery':
     - Variant A: Standard grid
@@ -65,6 +68,7 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant D: Luxury Category Visual Cards
     - Variant E: Interactive Slider Gallery
     - Variant F: Baby & Milestone Smile Gallery (Category filter tabs: Newborn, Babies, Birthdays, Theme Shoots + 10 photo grid with zoom and love tags. Use for baby photography, kids modeling, studios).
+    - Variant G: 6-Column Moments We’ve Captured Portfolio (Top-right "View Full Portfolio →" action, 6 curved arch-top photos: Newborn, Maternity, Sunset Couple, Royal Wedding, Smiling Toddler, Golden-hour Family. Use for luxury editorial photo galleries).
 
     Available variants for 'products':
     - Variant A: Classic e-commerce grid
@@ -87,6 +91,7 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant D: App-Style Profile Stat Cards (Includes rating, earned, rate stats. Use for freelancers, team members, experts)
     - Variant E: Celebrity Spotted in Turquoise Banner (Use for fashion/jewelry/luxury)
     - Variant F: Heartfelt Parent & Family Reviews (3-Card pastel layout, large pink quotation marks, 5 golden stars, parent avatars, navigation arrows. Use for baby photography, family studios, child care).
+    - Variant G: Warm Editorial Client Review + Dual Overlapping Polaroids (Left: 5 golden stars, client avatar, quote, arrow slider controls; Right: 2 tilted overlapping polaroid photos with pinned script note "Real Families • Real Stories • Real Happiness ♡". Use for editorial studio testimonials).
 
     Available variants for 'cta':
     - Variant A: Standard centered CTA banner
@@ -95,6 +100,7 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant D: Luxury Gifting Gold Banner
     - Variant E: High-Impact Glassmorphism Banner
     - Variant F: Pastel Elephant Mascot Wavy Banner (Wavy gradient backdrop, cartoon baby elephant vector with floating heart, "Let's Create Beautiful Memories Together!", coral CTA button).
+    - Variant G: Warm Espresso Lifetime CTA Banner (Dark mocha-espresso #2D2320 banner with baby hand holding background, high-contrast white pill "Book a Session →" CTA).
 
     Available variants for 'footer':
     - Variant A: Standard 3-column dark layout
@@ -107,9 +113,16 @@ You MUST only use the following section types: 'hero', 'about', 'services', 'gal
     - Variant J: Royal Teal Concierge & VIP Newsletter Footer
     - Variant K: Minimal Clean E-Commerce Catalog Footer
     - Variant L: Baby Photography Studio Footer (Camera badge logo "Little Moments", "Tiny moments. Timeless memories.", social icons, quick links, services, contact info, "Made with ❤️ for little hearts").
+    - Variant M: Moments Photography Studio Footer (Centered Moments ♡ Photography logo, clean row of nav links, social media icons, "Made with ♥ for your special moments" signature).
 
     Available variants for 'productDetail':
     - Variant A: Masterpiece Product Showcase (Zoom gallery, metal finish & size selector, instant WhatsApp buy, trust pillars, craftsmanship specs accordion, related products)
+
+    CRITICAL INDUSTRY GUIDELINE FOR EDITORIAL & LIFETIME STORY PHOTOGRAPHY:
+    If the business is Moments Photography, Warm Terracotta Photography Studio, Maternity & Wedding, Lifetime Stories, Newborn & Family, or Editorial Shoot:
+    - Set recommendedThemeColor to "#A86F5B" (Warm Terracotta Taupe) or "#8C5642".
+    - Recommend Hero: "M", Services: "L", About: "H", Gallery: "G", Testimonials: "G", Cta: "G", Footer: "M".
+    - Provide custom copy for maternity, baby photoshoot, pre-wedding, wedding, and family sessions.
 
     CRITICAL INDUSTRY GUIDELINE FOR BABY/KIDS/PHOTOGRAPHY:
     If the business is Baby Photography, Kids Studio, Newborn Shoots, Maternity, Family Milestones, or Children Daycare:
@@ -133,16 +146,16 @@ Return exactly this JSON structure and nothing else:
     { "id": "product-detail", "title": "Product Details", "sections": ["productDetail"] }
   ],
   "recommendedSections": {
-    "hero": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L",
-    "about": "A" | "B" | "C" | "D" | "E" | "F" | "G",
-    "services": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K",
-    "gallery": "A" | "B" | "C" | "D" | "E" | "F",
-    "testimonials": "A" | "B" | "C" | "D" | "E" | "F",
+    "hero": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M",
+    "about": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H",
+    "services": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L",
+    "gallery": "A" | "B" | "C" | "D" | "E" | "F" | "G",
+    "testimonials": "A" | "B" | "C" | "D" | "E" | "F" | "G",
     "contact": "A" | "B" | "C" | "D",
-    "cta": "A" | "B" | "C" | "D" | "E" | "F",
+    "cta": "A" | "B" | "C" | "D" | "E" | "F" | "G",
     "products": "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L",
     "productDetail": "A",
-    "footer": "A" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L"
+    "footer": "A" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M"
   },
   "recommendedThemeColor": "#hexcode",
   "reasoning": "short explanation of why these choices fit their business",

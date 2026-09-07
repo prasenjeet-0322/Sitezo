@@ -15,6 +15,7 @@ const components = {
     J: dynamic(() => import('./sections/Hero/VariantJ')),
     K: dynamic(() => import('./sections/Hero/VariantK')),
     L: dynamic(() => import('./sections/Hero/VariantL')),
+    M: dynamic(() => import('./sections/Hero/VariantM')),
   },
   About: {
     A: dynamic(() => import('./sections/About/VariantA')),
@@ -24,6 +25,7 @@ const components = {
     E: dynamic(() => import('./sections/About/VariantE')),
     F: dynamic(() => import('./sections/About/VariantF')),
     G: dynamic(() => import('./sections/About/VariantG')),
+    H: dynamic(() => import('./sections/About/VariantH')),
   },
   Services: {
     A: dynamic(() => import('./sections/Services/VariantA')),
@@ -37,6 +39,7 @@ const components = {
     I: dynamic(() => import('./sections/Services/VariantI')),
     J: dynamic(() => import('./sections/Services/VariantJ')),
     K: dynamic(() => import('./sections/Services/VariantK')),
+    L: dynamic(() => import('./sections/Services/VariantL')),
   },
   Gallery: {
     A: dynamic(() => import('./sections/Gallery/VariantA')),
@@ -45,6 +48,7 @@ const components = {
     D: dynamic(() => import('./sections/Gallery/VariantD')),
     E: dynamic(() => import('./sections/Gallery/VariantE')),
     F: dynamic(() => import('./sections/Gallery/VariantF')),
+    G: dynamic(() => import('./sections/Gallery/VariantG')),
   },
   Testimonials: {
     A: dynamic(() => import('./sections/Testimonials/VariantA')),
@@ -53,6 +57,7 @@ const components = {
     D: dynamic(() => import('./sections/Testimonials/VariantD')),
     E: dynamic(() => import('./sections/Testimonials/VariantE')),
     F: dynamic(() => import('./sections/Testimonials/VariantF')),
+    G: dynamic(() => import('./sections/Testimonials/VariantG')),
   },
   Contact: {
     A: dynamic(() => import('./sections/Contact/VariantA')),
@@ -76,6 +81,7 @@ const components = {
     D: dynamic(() => import('./sections/Cta/VariantD')),
     E: dynamic(() => import('./sections/Cta/VariantE')),
     F: dynamic(() => import('./sections/Cta/VariantF')),
+    G: dynamic(() => import('./sections/Cta/VariantG')),
   },
   Products: {
     A: dynamic(() => import('./sections/Products/VariantA')),
@@ -107,6 +113,7 @@ const components = {
     J: dynamic(() => import('./sections/Footer/VariantJ')),
     K: dynamic(() => import('./sections/Footer/VariantK')),
     L: dynamic(() => import('./sections/Footer/VariantL')),
+    M: dynamic(() => import('./sections/Footer/VariantM')),
   },
 };
 
