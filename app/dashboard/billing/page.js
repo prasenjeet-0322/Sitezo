@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { db, auth } from '../../../lib/firebase';
 import { collection, query, where, getDocs, doc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { Loader2, LogOut, LayoutDashboard, Settings, CreditCard, CheckCircle2, AlertCircle, Calendar, Clock, Sparkles, ShieldCheck, ArrowRight, AlertTriangle } from 'lucide-react';
+import { Loader2, LogOut, LayoutDashboard, Settings, CreditCard, CheckCircle2, AlertCircle, Calendar, Clock, Sparkles, ShieldCheck, ArrowRight, AlertTriangle, Globe } from 'lucide-react';
 import { plans, getPlan } from '../../../lib/plans';
 
 export default function BillingPage() {
@@ -349,7 +349,7 @@ export default function BillingPage() {
                     <span className="text-sm font-medium text-slate-500">{plan.period}</span>
                   </div>
                   
-                  <ul className="space-y-3 mb-8 flex-1">
+                  <ul className="space-y-3 mb-6 flex-1">
                     {plan.features.map((feature, i) => (
                       <li key={i} className="flex items-start gap-3 text-sm text-slate-600">
                         <CheckCircle2 className={`w-5 h-5 flex-shrink-0 ${plan.id === 'free-trial' ? 'text-emerald-500' : 'text-indigo-500'}`} />
@@ -357,6 +357,23 @@ export default function BillingPage() {
                       </li>
                     ))}
                   </ul>
+
+                  {/* Custom Domain Add-on Box for 1499 6-Month Plan */}
+                  {plan.id === '6month' && (
+                    <div className="mb-6 p-3 bg-indigo-50/70 border border-indigo-200/80 rounded-xl text-left">
+                      <div className="flex items-center justify-between gap-1.5 mb-1">
+                        <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                          <Globe className="w-3.5 h-3.5 text-indigo-600 shrink-0" /> Custom Domain Add-on
+                        </span>
+                        <span className="text-[10px] font-extrabold text-indigo-700 bg-white px-2 py-0.5 rounded-full border border-indigo-200 shadow-2xs">
+                          +₹499 one-time
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 leading-tight">
+                        Connect your own <strong>.com</strong> or <strong>.in</strong> domain. Pay ₹499 one-time setup; renewals remain only <strong>₹1,499</strong>.
+                      </p>
+                    </div>
+                  )}
                   
                   <button 
                     onClick={() => {

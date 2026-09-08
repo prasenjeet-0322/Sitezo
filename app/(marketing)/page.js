@@ -559,7 +559,7 @@ export default function LandingPage() {
               </div>
               <p className="text-slate-500 text-sm mb-6 h-10">{plan.desc}</p>
               
-              <ul className="space-y-4 mb-8 text-left w-full">
+              <ul className="space-y-4 mb-6 text-left w-full">
                 {plan.features.map((item, i) => (
                   <li key={i} className="flex items-start gap-3 text-slate-700 text-sm">
                     <CheckCircle2 className={`w-5 h-5 shrink-0 mt-0.5 ${plan.id === 'free-trial' ? 'text-emerald-500' : 'text-indigo-500'}`} />
@@ -567,6 +567,23 @@ export default function LandingPage() {
                   </li>
                 ))}
               </ul>
+
+              {/* Custom Domain Add-on Box for 1499 6-Month Plan */}
+              {plan.id === '6month' && (
+                <div className="mb-6 p-3.5 bg-gradient-to-br from-indigo-50/90 to-blue-50/60 border border-indigo-200/90 rounded-2xl text-left w-full">
+                  <div className="flex items-center justify-between gap-1.5 mb-1">
+                    <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-indigo-600 shrink-0" /> Custom Domain Add-on
+                    </span>
+                    <span className="text-[10px] font-extrabold text-indigo-700 bg-white px-2 py-0.5 rounded-full border border-indigo-200 shadow-2xs">
+                      +₹499 one-time
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 leading-tight">
+                    Connect your own <strong>.com</strong> or <strong>.in</strong> domain. Pay ₹499 one-time setup fee; future renewals remain only <strong>₹1,499</strong>.
+                  </p>
+                </div>
+              )}
               
               <Link 
                 href={`/create?plan=${plan.id}`} 
@@ -607,7 +624,7 @@ export default function LandingPage() {
               </div>
               
               <p className="text-slate-600 text-xs sm:text-sm leading-relaxed max-w-4xl">
-                Instead of a subdomain (<span className="font-mono text-slate-700 bg-slate-200/70 px-1.5 py-0.5 rounded text-[11px]">businessname.sitezo.com</span>), you can connect your own <span className="font-semibold text-slate-800">.com</span> or <span className="font-semibold text-slate-800">.in</span> domain. You purchase and own the domain — we just handle connecting it to your website for a one-time setup fee of ₹499.
+                Instead of a subdomain (<span className="font-mono text-slate-700 bg-slate-200/70 px-1.5 py-0.5 rounded text-[11px]">businessname.sitezo.com</span>), you can connect your own <span className="font-semibold text-slate-800">.com</span> or <span className="font-semibold text-slate-800">.in</span> domain on your plan (such as the 6-Month ₹1,499 plan). You purchase and own the domain — we handle connecting it to your website for a one-time setup fee of ₹499. For subsequent renewals, you only pay the regular plan charge (like ₹1,499).
               </p>
               
               <p className="text-[11px] text-slate-400 flex items-center gap-1.5 pt-0.5">

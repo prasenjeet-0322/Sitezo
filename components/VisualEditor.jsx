@@ -1986,7 +1986,7 @@ export default function VisualEditor({ initialData }) {
                     </div>
                     <p className="text-xs sm:text-sm text-slate-500 mt-2 mb-6 min-h-[36px]">{plan.desc}</p>
                     
-                    <ul className="space-y-3 mb-8">
+                    <ul className="space-y-3 mb-6">
                       {plan.features.map((f, i) => (
                         <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 font-medium">
                           <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${plan.id === 'free-trial' ? 'text-emerald-500' : 'text-indigo-600'}`} />
@@ -1994,6 +1994,23 @@ export default function VisualEditor({ initialData }) {
                         </li>
                       ))}
                     </ul>
+
+                    {/* Custom Domain Add-on Box for 1499 6-Month Plan */}
+                    {plan.id === '6month' && (
+                      <div className="mb-6 p-3 bg-indigo-50/70 border border-indigo-200/80 rounded-2xl text-left">
+                        <div className="flex items-center justify-between gap-1.5 mb-1">
+                          <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                            <Globe className="w-3.5 h-3.5 text-indigo-600 shrink-0" /> Custom Domain Add-on
+                          </span>
+                          <span className="text-[10px] font-extrabold text-indigo-700 bg-white px-2 py-0.5 rounded-full border border-indigo-200 shadow-2xs">
+                            +₹499 one-time
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-600 leading-tight">
+                          Connect your own <strong>.com</strong> or <strong>.in</strong> domain. Pay ₹499 one-time setup fee; renewals remain only <strong>₹1,499</strong>.
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   <button
