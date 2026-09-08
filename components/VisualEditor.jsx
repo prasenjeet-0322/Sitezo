@@ -965,6 +965,13 @@ export default function VisualEditor({ initialData }) {
             </select>
           </div>
           <div>
+            <label className="text-[10px] uppercase font-bold text-slate-500 flex items-center justify-between">
+              <span>WhatsApp Order Number</span>
+              <span className="text-emerald-600 font-bold text-[9px]">for product checkouts</span>
+            </label>
+            <input placeholder="e.g. 9876543210 (10-digit WhatsApp number)" value={data.whatsapp_number || data.whatsapp || ''} onChange={e => setData({...data, whatsapp_number: e.target.value, whatsapp: e.target.value})} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-emerald-600 outline-none" />
+          </div>
+          <div>
             <label className="text-[10px] uppercase font-bold text-slate-500">Phone</label>
             <input placeholder="e.g. +1 (555) 123-4567" value={data.global_phone || ''} onChange={e => setData({...data, global_phone: e.target.value})} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
           </div>

@@ -1,14 +1,26 @@
-"use client";
 import { motion } from 'framer-motion';
-import { Heart, ShoppingBag } from 'lucide-react';
+import { Heart, MessageCircle } from 'lucide-react';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
-export default function ProductsVariantH({ data, themeColor }) {
+export default function ProductsVariantH({ data = {}, themeColor }) {
   const products = data.products || [
-    { name: 'Air Force 1 Low Supr...', description: 'Nike', price: '59$', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80' },
-    { name: 'Zoom Pegasus 38', description: 'Nike', price: '120$', image: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=600&q=80' },
-    { name: 'Classic Leather Max', description: 'Reebok', price: '85$', image: 'https://images.unsplash.com/photo-1518002171953-a080ee817e1f?auto=format&fit=crop&w=600&q=80' },
-    { name: 'UltraBoost 21', description: 'Adidas', price: '180$', image: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=600&q=80' }
+    { name: 'Air Force 1 Low Supr...', description: 'Nike', price: '₹3,999', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80' },
+    { name: 'Zoom Pegasus 38', description: 'Nike', price: '₹4,999', image: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=600&q=80' },
+    { name: 'Classic Leather Max', description: 'Reebok', price: '₹3,499', image: 'https://images.unsplash.com/photo-1518002171953-a080ee817e1f?auto=format&fit=crop&w=600&q=80' },
+    { name: 'UltraBoost 21', description: 'Adidas', price: '₹6,499', image: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=600&q=80' }
   ];
+
+  const handleBuy = (product) => {
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: [{ name: product.name, price: product.price, quantity: 1 }],
+      total: product.price
+    });
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
 
   return (
     <section className="py-24 bg-white font-sans">
@@ -61,13 +73,13 @@ export default function ProductsVariantH({ data, themeColor }) {
                     {product.price}
                   </span>
                   
-                  {/* Cart Button */}
-                  <button className="px-4 py-2 bg-white rounded-xl font-bold text-slate-900 text-sm hover:bg-slate-200 transition-colors shadow-lg active:scale-95 flex items-center gap-2">
-                    {product.buttonText || data.buttonText ? (
-                      product.buttonText || data.buttonText
-                    ) : (
-                      <ShoppingBag className="w-6 h-6 text-slate-900" />
-                    )}
+                  {/* Order via WhatsApp Button */}
+                  <button 
+                    onClick={() => handleBuy(product)}
+                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xs transition-all shadow-lg active:scale-95 flex items-center gap-1.5"
+                  >
+                    <MessageCircle className="w-4 h-4 text-white" />
+                    <span>{product.buttonText || data.buttonText || 'Order'}</span>
                   </button>
                 </div>
               </div>

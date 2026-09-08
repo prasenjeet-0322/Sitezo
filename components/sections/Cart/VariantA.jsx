@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, RefreshCw, ShoppingBag, MessageCircle } from 'lucide-react';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
 export default function CartVariantA({ data = {}, themeColor }) {
   const [items, setItems] = useState([
@@ -47,9 +48,23 @@ export default function CartVariantA({ data = {}, themeColor }) {
   const total = subtotal - discount;
 
   const handleWhatsAppCheckout = () => {
-    const itemsSummary = items.map(i => `${i.name} (Qty: ${i.quantity}) - ₹${i.price * i.quantity}`).join('\n');
-    const message = encodeURIComponent(`Hello! I'd like to place an order for the following items:\n\n${itemsSummary}\n\n*Total Amount: ₹${total.toLocaleString('en-IN')}*\n\nPlease confirm order and payment details.`);
-    window.open(`https://wa.me/919876543210?text=${message}`, '_blank');
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const orderItems = items.map(i => ({
+      name: i.name,
+      quantity: i.quantity,
+      price: i.price,
+      variant: i.metal || i.category
+    }));
+
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: orderItems,
+      total: total
+    });
+
+    if (url) {
+      window.open(url, '_blank');
+    }
   };
 
   const primaryColor = themeColor || '#20B2AA';

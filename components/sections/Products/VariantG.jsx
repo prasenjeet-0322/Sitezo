@@ -1,13 +1,25 @@
-"use client";
 import { motion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, MessageCircle } from 'lucide-react';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
-export default function ProductsVariantG({ data, themeColor }) {
+export default function ProductsVariantG({ data = {}, themeColor }) {
   const products = data.products || [
-    { name: 'Nike Airforce 1 Premium', description: 'Step back into classic hoops style with a durable leather.', price: '$111', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80' },
-    { name: 'Urban Run x20', description: 'Lightweight mesh top designed for maximum breathability.', price: '$89', image: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=600&q=80' },
-    { name: 'Air Jordan Retro', description: 'Iconic design with premium materials for everyday wear.', price: '$150', image: 'https://images.unsplash.com/photo-1518002171953-a080ee817e1f?auto=format&fit=crop&w=600&q=80' },
+    { name: 'Nike Airforce 1 Premium', description: 'Step back into classic hoops style with a durable leather.', price: '₹4,999', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80' },
+    { name: 'Urban Run x20', description: 'Lightweight mesh top designed for maximum breathability.', price: '₹2,899', image: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=600&q=80' },
+    { name: 'Air Jordan Retro', description: 'Iconic design with premium materials for everyday wear.', price: '₹7,499', image: 'https://images.unsplash.com/photo-1518002171953-a080ee817e1f?auto=format&fit=crop&w=600&q=80' },
   ];
+
+  const handleBuy = (product) => {
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: [{ name: product.name, price: product.price, quantity: 1 }],
+      total: product.price
+    });
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
 
   return (
     <section className="py-20 bg-slate-50 font-sans">
@@ -78,8 +90,12 @@ export default function ProductsVariantG({ data, themeColor }) {
                     {product.price}
                   </div>
                   
-                  <button className="px-5 py-3 bg-slate-900 hover:bg-black text-white rounded-full font-bold text-sm flex items-center gap-2 transition-transform hover:scale-105 shadow-md">
-                    {product.buttonText || data.buttonText || 'Buy Now'}
+                  <button 
+                    onClick={() => handleBuy(product)}
+                    className="px-5 py-3 bg-slate-900 hover:bg-emerald-600 text-white rounded-full font-bold text-sm flex items-center gap-2 transition-all hover:scale-105 shadow-md"
+                  >
+                    <MessageCircle className="w-4 h-4 text-emerald-400 group-hover:text-white" />
+                    <span>{product.buttonText || data.buttonText || 'Order'}</span>
                     <span className="w-5 h-5 rounded-full bg-white text-black flex items-center justify-center">
                       <ArrowUpRight className="w-3 h-3 stroke-[3]" />
                     </span>

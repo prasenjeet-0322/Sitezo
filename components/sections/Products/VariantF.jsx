@@ -1,14 +1,26 @@
-"use client";
 import { motion } from 'framer-motion';
-import { Heart, ShoppingBag } from 'lucide-react';
+import { Heart, MessageCircle } from 'lucide-react';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
-export default function ProductsVariantF({ data, themeColor }) {
+export default function ProductsVariantF({ data = {}, themeColor }) {
   const products = data.products || [
     { name: 'Diamond Floral Pendant', description: '18kt White Gold, 0.5ct Diamonds', price: '₹45,990', image: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&w=600&q=80' },
     { name: 'Classic Solitaire Ring', description: '18kt Yellow Gold, 1ct Solitaire', price: '₹38,990', image: 'https://images.unsplash.com/photo-1605100804763-247f6612719c?auto=format&fit=crop&w=600&q=80' },
     { name: 'Gold & Diamond Bangles', description: '22kt Gold, Handcrafted', price: '₹1,25,990', image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=80' },
     { name: 'Pear Drop Earrings', description: '18kt Rose Gold, Emeralds', price: '₹56,990', image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80' }
   ];
+
+  const handleBuy = (product) => {
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: [{ name: product.name, price: product.price, quantity: 1 }],
+      total: product.price
+    });
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
 
   return (
     <section className="py-20 bg-[#FAF9F6] text-slate-900 font-sans">
@@ -64,8 +76,13 @@ export default function ProductsVariantF({ data, themeColor }) {
                   {product.price}
                 </div>
                 
-                <button className="flex-1 w-full py-2.5 text-white text-sm font-bold tracking-widest uppercase hover:opacity-80 transition-opacity" style={{ backgroundColor: themeColor }}>
-                  {product.buttonText || data.buttonText || 'Add to Cart'}
+                <button 
+                  onClick={() => handleBuy(product)}
+                  className="flex-1 w-full py-2.5 text-white text-xs font-bold tracking-widest uppercase hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 shadow-sm" 
+                  style={{ backgroundColor: themeColor }}
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>{product.buttonText || data.buttonText || 'Order on WhatsApp'}</span>
                 </button>
               </div>
             </motion.div>

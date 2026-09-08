@@ -6,9 +6,10 @@ import Image from 'next/image';
 import { db, auth, googleProvider } from '../../lib/firebase';
 import { doc, setDoc, query, collection, where, getDocs } from 'firebase/firestore';
 import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup } from 'firebase/auth';
-import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2, X, ExternalLink, Lock, Mail, ArrowLeft, Check, User } from 'lucide-react';
+import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2, X, ExternalLink, Lock, Mail, ArrowLeft, Check, User, MessageCircle, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { businessTypes, templateCategories, getPlaceholderData } from '../../lib/businessTypes';
+import { formatWhatsAppNumber } from '../../lib/whatsapp';
 import SectionRenderer from '../../components/SectionRenderer';
 import CursorGrid from '../../components/CursorGrid';
 import TemplateExplorerModal from '../../components/marketing/TemplateExplorerModal';
@@ -85,9 +86,10 @@ function CreateSiteContent() {
   });
   const [customRequirements, setCustomRequirements] = useState('');
 
-  // Step 3: Auth & Setup
+  // Step 3: Auth, WhatsApp & Setup
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
 
   const handleGoogleSignIn = async () => {
@@ -204,6 +206,7 @@ Extra Instructions: ${extraInstructions}
       }
 
       // 2. Build Modular Data Structure with Placeholder Data
+      const sanitizedWhatsapp = formatWhatsAppNumber(whatsappNumber);
       let pagesArray = [];
       const addPage = (id, title, sections) => {
         pagesArray.push({
@@ -211,6 +214,11 @@ Extra Instructions: ${extraInstructions}
           sections: sections.map(secType => {
             const { variant: defaultVariant, data } = getPlaceholderData(selectedType, secType);
             
+            if (sanitizedWhatsapp) {
+              data.whatsapp_number = sanitizedWhatsapp;
+              data.whatsapp = sanitizedWhatsapp;
+            }
+
             let variant = defaultVariant;
             if (aiRecommendations?.recommendedSections?.[secType]) {
               variant = aiRecommendations.recommendedSections[secType];
@@ -336,8 +344,10 @@ Extra Instructions: ${extraInstructions}
       const clientData = {
         businessType: selectedType || 'direct-catalog-store',
         business_name: typeConfig?.name || 'YOUR BUSINESS NAME',
+        whatsapp_number: sanitizedWhatsapp || '',
+        whatsapp: sanitizedWhatsapp || '',
         customRequirements: creationMode === 'ai' ? combinedDescription : (customRequirements || ''),
-        paymentMethod: paymentMethod || null,
+        paymentMethod: paymentMethod || 'Direct WhatsApp',
         theme_color: themeColor,
         footerVariant: footerVariant,
         slug,
@@ -548,16 +558,14 @@ Extra Instructions: ${extraInstructions}
                     </div>
 
                     <div>
-                      <label className="block text-sm font-bold text-slate-900 mb-1">Payment Method</label>
-                      <select 
-                        value={paymentMethod}
-                        onChange={e => setPaymentMethod(e.target.value)}
-                        className="w-full rounded-xl border-slate-200 border p-3 text-sm focus:ring-2 focus:ring-indigo-600 outline-none bg-slate-50 focus:bg-white transition-colors appearance-none"
-                      >
-                        <option value="">Select a payment process...</option>
-                        <option value="Inbuilt Payment Gateway">Inbuilt Payment Gateway (Credit Card/UPI)</option>
-                        <option value="Direct WhatsApp">Direct WhatsApp Ordering</option>
-                      </select>
+                      <label className="block text-sm font-bold text-slate-900 mb-1 flex items-center justify-between">
+                        <span>Order & Checkout Method</span>
+                        <span className="text-[11px] font-semibold text-emerald-600">Active</span>
+                      </label>
+                      <div className="w-full rounded-xl border-emerald-200 border p-3 bg-emerald-50/50 flex items-center gap-2.5 text-xs text-emerald-900">
+                        <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <span><strong>Direct WhatsApp Orders:</strong> Customer product orders & cart checkouts route directly to your WhatsApp.</span>
+                      </div>
                     </div>
 
                     <div>
@@ -577,6 +585,7 @@ Extra Instructions: ${extraInstructions}
                       disabled={!businessDescription.trim()}
                       onClick={() => {
                         if (!selectedType) setSelectedType('other');
+                        setPaymentMethod('Direct WhatsApp');
                         setStep(3); // Skip manual page selection for AI mode
                       }} 
                       className="w-full sm:w-auto px-8 py-3.5 bg-indigo-600 text-white font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-indigo-700 transition-colors disabled:opacity-50 shadow-sm"
@@ -598,41 +607,54 @@ Extra Instructions: ${extraInstructions}
               <p className="text-slate-500 mt-2 text-lg">We've pre-selected the best pages for a {businessTypes.find(b => b.id === selectedType)?.name}. You can customize this now or later.</p>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
+            <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {Object.keys(selectedPages).map((pageKey) => (
                 <div 
                   key={pageKey}
-                  onClick={() => handlePageToggle(pageKey)}
-                  className={`p-4 rounded-xl border-2 flex items-center gap-4 cursor-pointer transition-all ${selectedPages[pageKey] ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:border-blue-200'} ${pageKey === 'home' ? 'opacity-70 cursor-not-allowed' : ''}`}
+                  onClick={() => setSelectedPages({ ...selectedPages, [pageKey]: !selectedPages[pageKey] })}
+                  className={`p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-4 ${selectedPages[pageKey] ? 'border-indigo-600 bg-indigo-50/20' : 'border-slate-100 bg-white hover:border-slate-200'}`}
                 >
-                  <div className={`w-6 h-6 rounded flex flex-shrink-0 items-center justify-center ${selectedPages[pageKey] ? 'bg-blue-600 text-white' : 'border-2 border-slate-300'}`}>
-                    {selectedPages[pageKey] && <CheckCircle2 className="w-4 h-4" />}
+                  <div className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${selectedPages[pageKey] ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 bg-white'}`}>
+                    {selectedPages[pageKey] && <Check className="w-3.5 h-3.5" />}
                   </div>
                   <div>
-                    <div className="font-bold capitalize text-slate-900">{pageKey}</div>
-                    {pageKey === 'home' && <div className="text-xs text-slate-500">Required starting page</div>}
+                    <h4 className="font-bold text-slate-900 capitalize">{pageKey} Page</h4>
+                    <p className="text-xs text-slate-500 mt-1">
+                      {pageKey === 'home' && 'Main landing page with hero, services, and CTA.'}
+                      {pageKey === 'about' && 'Tell your story and build trust with customers.'}
+                      {pageKey === 'services' && 'Detailed breakdown of what you offer.'}
+                      {pageKey === 'gallery' && 'Visual portfolio of your best work.'}
+                      {pageKey === 'testimonials' && 'Reviews and feedback from happy clients.'}
+                      {pageKey === 'contact' && 'Contact info, map, and inquiry form.'}
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="max-w-3xl mx-auto mt-8">
-              <label className="block text-sm font-bold text-slate-700 mb-2">Need something else? (Optional)</label>
+            <div className="max-w-4xl mx-auto bg-white p-6 rounded-2xl border border-slate-100">
+              <label className="block text-sm font-bold text-slate-900 mb-2">Custom requirements or specific details (Optional)</label>
               <textarea 
-                placeholder="e.g. I want to sell products online, write a blog, or take booking appointments..." 
-                value={customRequirements} 
-                onChange={e => setCustomRequirements(e.target.value)} 
+                placeholder="e.g. We specialize in Italian marble flooring, mention our 15 years experience..." 
+                value={customRequirements}
+                onChange={e => setCustomRequirements(e.target.value)}
                 rows={3}
-                className="w-full rounded-xl border-slate-300 border p-4 text-sm focus:ring-2 focus:ring-blue-600 outline-none resize-none" 
+                className="w-full rounded-xl border-slate-200 border p-3 text-sm focus:ring-2 focus:ring-indigo-600 outline-none resize-none bg-slate-50 focus:bg-white transition-colors"
               />
             </div>
 
-            <div className="pt-8 flex justify-between border-t border-slate-100 max-w-3xl mx-auto">
-              <button onClick={() => setStep(1)} className="px-6 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-xl transition-colors">
-                Back
+            <div className="flex justify-between max-w-4xl mx-auto pt-4">
+              <button 
+                onClick={() => setStep(1)} 
+                className="px-6 py-3 border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-colors flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" /> Back
               </button>
-              <button onClick={() => setStep(3)} className="px-8 py-3 bg-slate-900 text-white font-bold rounded-xl flex items-center gap-2 hover:bg-slate-800 transition-colors">
-                Continue <ChevronRight className="w-4 h-4" />
+              <button 
+                onClick={() => setStep(3)} 
+                className="px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-sm"
+              >
+                Next Step <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -708,6 +730,31 @@ Extra Instructions: ${extraInstructions}
               )}
 
               <form className="space-y-5 relative z-10" onSubmit={handleSubmit}>
+                {/* WhatsApp Mobile Number Field */}
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                    <span>WhatsApp / Mobile Number</span>
+                    <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                      <MessageCircle className="w-3 h-3" /> For customer orders
+                    </span>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                      <Phone className="w-4 h-4 text-emerald-600" />
+                    </div>
+                    <input
+                      type="tel"
+                      placeholder="e.g. 9876543210 (10-digit WhatsApp number)"
+                      className="block w-full pl-11 pr-3 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all sm:text-sm"
+                      value={whatsappNumber}
+                      onChange={(e) => setWhatsappNumber(e.target.value)}
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    When visitors buy products or checkout on your website, orders are sent directly to this WhatsApp number.
+                  </p>
+                </div>
+
                 {!currentUser && (
                   <>
                     <div>

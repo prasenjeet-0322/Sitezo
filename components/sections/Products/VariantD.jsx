@@ -1,16 +1,29 @@
 "use client";
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
-export default function ProductsVariantD({ data, themeColor }) {
+export default function ProductsVariantD({ data = {}, themeColor }) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const products = data.products || [
-    { name: 'Signature Series X', price: '$299.00', description: 'The ultimate expression of our craftsmanship.', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80' },
-    { name: 'Minimalist Edition Y', price: '$149.00', description: 'Sleek, refined, and perfectly balanced.', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80' },
-    { name: 'Core Essentials Z', price: '$89.00', description: 'Everything you need, nothing you don\'t.', image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=800&q=80' }
+    { name: 'Signature Series X', price: '₹2,999', description: 'The ultimate expression of our craftsmanship.', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Minimalist Edition Y', price: '₹1,499', description: 'Sleek, refined, and perfectly balanced.', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Core Essentials Z', price: '₹899', description: 'Everything you need, nothing you don\'t.', image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=800&q=80' }
   ];
+
+  const handleBuy = (product) => {
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: [{ name: product.name, price: product.price, quantity: 1 }],
+      total: product.price
+    });
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
 
   const nextSlide = () => {
     setCurrentIndex((prev) => (prev + 1) % products.length);
@@ -85,14 +98,12 @@ export default function ProductsVariantD({ data, themeColor }) {
                 <div className="mt-auto flex items-center justify-between">
                   <span className="text-3xl font-bold text-slate-900">{products[currentIndex].price}</span>
                   <button 
-                    className="flex items-center gap-2 px-5 py-3 rounded-full text-white font-bold text-sm hover:scale-105 transition-transform shadow-lg"
+                    onClick={() => handleBuy(products[currentIndex])}
+                    className="flex items-center gap-2 px-6 py-3 rounded-full text-white font-bold text-sm hover:scale-105 transition-transform shadow-lg"
                     style={{ backgroundColor: themeColor }}
                   >
-                    {products[currentIndex].buttonText || data.buttonText ? (
-                      products[currentIndex].buttonText || data.buttonText
-                    ) : (
-                      <ShoppingBag className="w-5 h-5" />
-                    )}
+                    <MessageCircle className="w-4 h-4" />
+                    <span>{products[currentIndex].buttonText || data.buttonText || 'Order on WhatsApp'}</span>
                   </button>
                 </div>
               </div>

@@ -1,13 +1,26 @@
-"use client";
 import { motion } from 'framer-motion';
+import { MessageCircle } from 'lucide-react';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
-export default function ProductsVariantE({ data, themeColor }) {
+export default function ProductsVariantE({ data = {}, themeColor }) {
   const products = data.products || [
-    { name: 'Aesthetic Chair', price: '$899', description: 'Sculptural seating for modern homes.', image: 'https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?auto=format&fit=crop&w=800&q=80' },
-    { name: 'Minimal Lamp', price: '$249', description: 'Ambient lighting reimagined.', image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e9d15?auto=format&fit=crop&w=800&q=80' },
-    { name: 'Ceramic Vase', price: '$120', description: 'Handcrafted perfection.', image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80' },
-    { name: 'Wool Throw', price: '$180', description: 'Warmth meets design.', image: 'https://images.unsplash.com/photo-1580196969807-cc6de06c05be?auto=format&fit=crop&w=800&q=80' }
+    { name: 'Aesthetic Chair', price: '₹8,999', description: 'Sculptural seating for modern homes.', image: 'https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Minimal Lamp', price: '₹2,499', description: 'Ambient lighting reimagined.', image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e9d15?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Ceramic Vase', price: '₹1,200', description: 'Handcrafted perfection.', image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Wool Throw', price: '₹1,800', description: 'Warmth meets design.', image: 'https://images.unsplash.com/photo-1580196969807-cc6de06c05be?auto=format&fit=crop&w=800&q=80' }
   ];
+
+  const handleBuy = (product) => {
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: [{ name: product.name, price: product.price, quantity: 1 }],
+      total: product.price
+    });
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
 
   return (
     <section className="py-16 bg-[#0a0a0a] text-white">
@@ -79,9 +92,11 @@ export default function ProductsVariantE({ data, themeColor }) {
                   />
                   <div className="absolute bottom-0 left-0 w-full p-6 z-20 flex justify-between items-end opacity-0 group-hover:opacity-100 transition-opacity duration-500 translate-y-4 group-hover:translate-y-0">
                     <button 
-                      className="px-6 py-3 bg-white text-black text-xs font-bold uppercase tracking-widest hover:bg-gray-200 transition-colors"
+                      onClick={() => handleBuy(product)}
+                      className="px-6 py-3 bg-white text-black text-xs font-bold uppercase tracking-widest hover:bg-emerald-500 hover:text-white transition-all flex items-center gap-1.5 shadow-lg"
                     >
-                      {product.buttonText || data.buttonText || 'Quick Add'}
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>{product.buttonText || data.buttonText || 'Order via WhatsApp'}</span>
                     </button>
                   </div>
                 </div>

@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Star, MessageCircle, ArrowRight } from 'lucide-react';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
 export default function ProductsVariantK({ data = {}, themeColor }) {
   const [likedMap, setLikedMap] = useState({});
@@ -12,9 +13,15 @@ export default function ProductsVariantK({ data = {}, themeColor }) {
   };
 
   const handleWhatsAppBuy = (name, price) => {
-    const message = encodeURIComponent(`Hi, I'm interested in buying the ${name} (${price}).`);
-    const waNumber = data.whatsapp_number || "919876543210";
-    window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank');
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: [{ name, price, quantity: 1 }],
+      total: price
+    });
+    if (url) {
+      window.open(url, '_blank');
+    }
   };
 
   const primaryColor = themeColor || '#20B2AA';

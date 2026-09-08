@@ -135,15 +135,22 @@ export default async function DynamicSitePage({ params }) {
 
         {/* Dynamic Section Rendering */}
         <main className="flex-1">
-          {currentPage.sections.map((section, index) => (
-            <SectionRenderer 
-              key={index}
-              type={section.type}
-              variant={section.variant}
-              data={section.data || {}}
-              themeColor={data.theme_color}
-            />
-          ))}
+          {currentPage.sections.map((section, index) => {
+            const sectionData = {
+              ...section.data,
+              whatsapp_number: section.data?.whatsapp_number || data.whatsapp_number || data.whatsapp || '',
+              business_name: section.data?.business_name || data.business_name || '',
+            };
+            return (
+              <SectionRenderer 
+                key={index}
+                type={section.type}
+                variant={section.variant}
+                data={sectionData}
+                themeColor={data.theme_color}
+              />
+            );
+          })}
         </main>
         
         {/* Dynamic Footer */}

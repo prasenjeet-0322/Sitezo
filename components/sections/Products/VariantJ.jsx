@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Star, CheckCircle, MessageCircle, ArrowRight } from 'lucide-react';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
 export default function ProductsVariantJ({ data = {}, themeColor }) {
   const [notification, setNotification] = useState(null);
@@ -19,9 +20,15 @@ export default function ProductsVariantJ({ data = {}, themeColor }) {
   };
 
   const handleWhatsAppBuy = (name, price) => {
-    const message = encodeURIComponent(`Hello, I want to inquire/buy the ${name} (${price}). Is it available?`);
-    const waNumber = data.whatsapp_number || "919876543210";
-    window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank');
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: [{ name, price, quantity: 1 }],
+      total: price
+    });
+    if (url) {
+      window.open(url, '_blank');
+    }
   };
 
   const primaryColor = themeColor || '#20B2AA'; // Teal

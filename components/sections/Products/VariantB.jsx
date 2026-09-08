@@ -1,12 +1,24 @@
-"use client";
 import { motion } from 'framer-motion';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
-export default function ProductsVariantB({ data, themeColor }) {
+export default function ProductsVariantB({ data = {}, themeColor }) {
   const products = data.products || [
-    { name: 'Obsidian Keyboard', description: 'Mechanical perfection for professionals.', price: '$199', image: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80' },
-    { name: 'Stealth Mouse', description: 'Zero latency tracking.', price: '$89', image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80' },
-    { name: 'Pro Display Monitor', description: 'True-color reproduction.', price: '$899', image: 'https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc?auto=format&fit=crop&w=800&q=80' }
+    { name: 'Obsidian Keyboard', description: 'Mechanical perfection for professionals.', price: '₹1,999', image: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Stealth Mouse', description: 'Zero latency tracking.', price: '₹899', image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Pro Display Monitor', description: 'True-color reproduction.', price: '₹8,999', image: 'https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc?auto=format&fit=crop&w=800&q=80' }
   ];
+
+  const handleBuy = (product) => {
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: [{ name: product.name, price: product.price, quantity: 1 }],
+      total: product.price
+    });
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
 
   return (
     <section className="py-24 md:py-16 bg-[#050505] relative overflow-hidden">
@@ -56,10 +68,11 @@ export default function ProductsVariantB({ data, themeColor }) {
                 <div className="flex items-center justify-between border-t border-white/10 pt-6">
                   <span className="text-xl font-bold text-white">{product.price}</span>
                   <button 
+                    onClick={() => handleBuy(product)}
                     className="px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest hover:scale-105 transition-transform"
                     style={{ backgroundColor: themeColor, color: '#fff' }}
                   >
-                    {product.buttonText || data.buttonText || 'View'}
+                    {product.buttonText || data.buttonText || 'Order'}
                   </button>
                 </div>
               </div>

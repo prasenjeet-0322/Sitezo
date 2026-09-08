@@ -6,6 +6,7 @@ import {
   Truck, RefreshCw, ChevronDown, ChevronUp, Share2, 
   Sparkles, Check, ArrowRight, CheckCircle, Award
 } from 'lucide-react';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
 export default function ProductDetailVariantA({ data = {}, themeColor }) {
   const [selectedImage, setSelectedImage] = useState(0);
@@ -101,18 +102,27 @@ export default function ProductDetailVariantA({ data = {}, themeColor }) {
   ];
 
   const handleWhatsAppBuy = () => {
-    const metalObj = product.metals.find(m => m.id === selectedMetal);
-    let messageText = `Hi! I would like to purchase the ${product.name}.\n\n• Price: ${product.price}\n`;
-    if (showMetalSelector && product.metals.length > 0) {
-      messageText += `• Metal Finish: ${metalObj ? metalObj.name : selectedMetal}\n`;
+    const metalObj = product.metals?.find(m => m.id === selectedMetal);
+    const variantDesc = [
+      metalObj ? metalObj.name : selectedMetal,
+      showSizeSelector ? `Size ${selectedSize}` : null
+    ].filter(Boolean).join(', ');
+
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: [{
+        name: product.name,
+        price: product.price,
+        quantity: quantity,
+        variant: variantDesc
+      }],
+      total: product.price
+    });
+
+    if (url) {
+      window.open(url, '_blank');
     }
-    if (showSizeSelector && product.sizes.length > 0) {
-      messageText += `• Size: ${selectedSize}\n`;
-    }
-    messageText += `• Quantity: ${quantity}\n\nPlease confirm availability and dispatch timeline.`;
-    const message = encodeURIComponent(messageText);
-    const waNumber = data.whatsapp_number || "919876543210";
-    window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank');
   };
 
   return (

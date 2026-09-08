@@ -1,11 +1,23 @@
-"use client";
 import { motion } from 'framer-motion';
+import { getWhatsAppOrderUrl } from '../../../lib/whatsapp';
 
-export default function ProductsVariantC({ data, themeColor }) {
+export default function ProductsVariantC({ data = {}, themeColor }) {
   const products = data.products || [
-    { name: 'Ceramic Pour Over', description: 'Artisan crafted coffee dripper for the perfect morning ritual.', price: '$45', image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80' },
-    { name: 'Linen Throw Blanket', description: 'Woven from 100% organic French linen.', price: '$120', image: 'https://images.unsplash.com/photo-1580196969807-cc6de06c05be?auto=format&fit=crop&w=800&q=80' }
+    { name: 'Ceramic Pour Over', description: 'Artisan crafted coffee dripper for the perfect morning ritual.', price: '₹450', image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Linen Throw Blanket', description: 'Woven from 100% organic French linen.', price: '₹1,200', image: 'https://images.unsplash.com/photo-1580196969807-cc6de06c05be?auto=format&fit=crop&w=800&q=80' }
   ];
+
+  const handleBuy = (product) => {
+    const waNumber = data.whatsapp_number || data.whatsapp || "918445232346";
+    const url = getWhatsAppOrderUrl(waNumber, {
+      businessName: data.business_name || "",
+      items: [{ name: product.name, price: product.price, quantity: 1 }],
+      total: product.price
+    });
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
 
   return (
     <section className="py-24 md:py-16 bg-white relative overflow-hidden">
@@ -70,9 +82,10 @@ export default function ProductsVariantC({ data, themeColor }) {
                   <div className="flex items-center gap-8">
                     <span className="text-3xl font-light text-slate-900">{product.price}</span>
                     <button 
-                      className="px-8 py-4 bg-slate-900 text-white font-medium text-sm rounded-full hover:bg-slate-800 transition-colors shadow-lg"
+                      onClick={() => handleBuy(product)}
+                      className="px-8 py-4 bg-slate-900 text-white font-medium text-sm rounded-full hover:bg-emerald-600 transition-colors shadow-lg flex items-center gap-2"
                     >
-                      {product.buttonText || data.buttonText || 'Shop Now'}
+                      {product.buttonText || data.buttonText || 'Order via WhatsApp'}
                     </button>
                   </div>
                 </motion.div>
