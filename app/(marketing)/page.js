@@ -567,23 +567,6 @@ export default function LandingPage() {
                   </li>
                 ))}
               </ul>
-
-              {/* Custom Domain Add-on Box for 1499 6-Month Plan */}
-              {plan.id === '6month' && (
-                <div className="mb-6 p-3.5 bg-gradient-to-br from-indigo-50/90 to-blue-50/60 border border-indigo-200/90 rounded-2xl text-left w-full">
-                  <div className="flex items-center justify-between gap-1.5 mb-1">
-                    <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5 text-indigo-600 shrink-0" /> Custom Domain Add-on
-                    </span>
-                    <span className="text-[10px] font-extrabold text-indigo-700 bg-white px-2 py-0.5 rounded-full border border-indigo-200 shadow-2xs">
-                      +₹499 one-time
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-600 leading-tight">
-                    Connect your own <strong>.com</strong> or <strong>.in</strong> domain. Pay ₹499 one-time setup fee; future renewals remain only <strong>₹1,499</strong>.
-                  </p>
-                </div>
-              )}
               
               <Link 
                 href={`/create?plan=${plan.id}`} 
@@ -614,7 +597,7 @@ export default function LandingPage() {
           <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="max-w-2xl space-y-3">
+            <div className="max-w-2xl space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-400/20 text-indigo-300 text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
                 <span>Full-Service Agency Option</span>
@@ -625,13 +608,32 @@ export default function LandingPage() {
               </h3>
               
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                Don't want to set it up yourself? Our team can design and build your website for you personally with a <strong className="text-white font-bold">one-time investment starting at ₹2,999</strong> (you pay for your domain and select a hosting plan). Perfect if you want a fully custom, hands-on experience.
+                Don't want to set it up yourself? Our team can design, build, and configure your website for you personally with a <strong className="text-white font-bold">one-time investment starting at ₹2,999</strong> (paired with your hosting plan).
               </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span><strong>One-Time Investment</strong> (from ₹2,999)</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                  <Globe className="w-4 h-4 text-blue-400 shrink-0" />
+                  <span><strong>Custom Domain Setup</strong> (.com / .in domain paid by user)</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span><strong>Tailored Custom Design</strong> for your brand</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span><strong>Full Configuration</strong> & fast launch</span>
+                </div>
+              </div>
             </div>
 
             <div className="shrink-0 flex flex-col items-start lg:items-end gap-2.5">
               <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hi,%20I'm%20interested%20in%20a%20custom%20website%20build%20for%20my%20business.`}
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hi,%20I'm%20interested%20in%20the%20Full-Service%20Agency%20custom%20website%20build.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm rounded-xl transition-all shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto text-center"
