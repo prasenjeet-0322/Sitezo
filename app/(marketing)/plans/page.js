@@ -104,47 +104,13 @@ export default function PlansPage() {
           ))}
         </div>
 
-        {/* ADDITION 1: CUSTOM DOMAIN ADD-ON NOTE */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="mt-8 bg-slate-50/90 hover:bg-slate-50 border border-slate-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 shadow-2xs"
-        >
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-              <Globe className="w-5 h-5" />
-            </div>
-            <div className="space-y-1.5 flex-1">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h3 className="text-base font-bold text-slate-900">
-                  Want your own custom domain?
-                </h3>
-                <span className="bg-blue-100 text-blue-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-blue-200">
-                  ₹499 one-time setup
-                </span>
-              </div>
-              
-              <p className="text-slate-600 text-xs sm:text-sm leading-relaxed max-w-4xl">
-                Instead of a subdomain (<span className="font-mono text-slate-700 bg-slate-200/70 px-1.5 py-0.5 rounded text-[11px]">businessname.sitezo.com</span>), you can connect your own <span className="font-semibold text-slate-800">.com</span> or <span className="font-semibold text-slate-800">.in</span> domain on your plan (such as the 6-Month ₹1,499 plan). You purchase and own the domain — we handle connecting it to your website for a one-time setup fee of ₹499. For subsequent renewals, you only pay the regular plan charge (like ₹1,499).
-              </p>
-              
-              <p className="text-[11px] text-slate-400 flex items-center gap-1.5 pt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                <span>You can request this from your dashboard once your site is live</span>
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ADDITION 2: "DONE-FOR-YOU" / CONTACT US SECTION */}
+        {/* "DONE-FOR-YOU" / CONTACT US SECTION */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-8 rounded-3xl p-7 sm:p-10 border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white relative overflow-hidden shadow-xl"
+          className="mt-12 rounded-3xl p-7 sm:p-10 border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white relative overflow-hidden shadow-xl"
         >
           {/* Decorative Ambient Glows */}
           <div className="absolute top-0 right-0 -mt-10 -mr-10 w-72 h-72 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
