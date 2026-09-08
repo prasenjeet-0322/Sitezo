@@ -11,7 +11,8 @@ import { businessTypes, templateCategories } from '../../lib/businessTypes';
 import SectionRenderer from '../../components/SectionRenderer';
 
 // [EDIT: WHATSAPP_NUMBER] - Replace with your official business WhatsApp number (format: 91XXXXXXXXXX)
-const WHATSAPP_NUMBER = "919876543210";
+const WHATSAPP_NUMBER = "918445232346";
+const WHATSAPP_MESSAGE = encodeURIComponent("Hey, I want to build a website for my business, so what is the procedure?");
 
 const InstagramIcon = ({ className = "w-5 h-5", gradient = false }) => {
   if (gradient) {
@@ -633,7 +634,7 @@ export default function LandingPage() {
 
             <div className="shrink-0 flex flex-col items-start lg:items-end gap-2.5">
               <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hi,%20I'm%20interested%20in%20the%20Full-Service%20Agency%20custom%20website%20build.`}
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MESSAGE}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm rounded-xl transition-all shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto text-center"
