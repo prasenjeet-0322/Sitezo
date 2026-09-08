@@ -7,7 +7,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import SectionRenderer from './SectionRenderer';
 import SiteFooter from './SiteFooter';
 import { useRouter } from 'next/navigation';
-import { Loader2, Monitor, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload, Globe, Link2, Copy, Rocket, Check, RotateCcw, RotateCw, Undo2, Redo2, Clock } from 'lucide-react';
+import { Loader2, Monitor, Smartphone, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload, Globe, Link2, Copy, Rocket, Check, RotateCcw, RotateCw, Undo2, Redo2, Clock } from 'lucide-react';
 import { plans } from '../lib/plans';
 
 const defaultJewelryProducts = [
@@ -158,6 +158,7 @@ export default function VisualEditor({ initialData }) {
   const [hasActivePlan, setHasActivePlan] = useState(
     data.planStatus === 'active' && Boolean(data.published) && (!data.planExpiryDate || new Date(data.planExpiryDate) > new Date())
   );
+  const [viewportMode, setViewportMode] = useState('desktop'); // 'desktop' | 'mobile'
 
   // Publish Name & Subdomain configuration state
   const [showPublishNameModal, setShowPublishNameModal] = useState(false);
@@ -1057,15 +1058,13 @@ export default function VisualEditor({ initialData }) {
           <div className="space-y-4">
             <div>
               <label className="text-xs font-bold text-slate-700 uppercase">Business / Brand Name</label>
-              <input type="text" placeholder="e.g. YOUR BUSINESS NAME" value={sd.business_name || ''} onChange={e => updateSectionData('business_name', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
-            </div>
-            <div>
-              <label className="text-xs font-bold text-slate-700 uppercase">Brand Tagline</label>
-              <input type="text" placeholder="e.g. FINE JEWELLERY & LUXURY" value={sd.tagline || ''} onChange={e => updateSectionData('tagline', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
-            </div>
-            <div>
-              <label className="text-xs font-bold text-slate-700 uppercase">Top Announcement Banner</label>
-              <input type="text" placeholder="e.g. FREE SHIPPING ON ALL ORDERS OVER $100" value={sd.announcement || ''} onChange={e => updateSectionData('announcement', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+              <input 
+                type="text" 
+                placeholder="e.g. YOUR BUSINESS NAME" 
+                value={sd.business_name || ''} 
+                onChange={e => updateSectionData('business_name', e.target.value)} 
+                className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" 
+              />
             </div>
             <div>
               <ImageUploadField 
@@ -1074,10 +1073,6 @@ export default function VisualEditor({ initialData }) {
                 onChange={val => updateSectionData('logo_url', val)} 
                 placeholder="https://.../logo.svg" 
               />
-            </div>
-            <div>
-              <label className="text-xs font-bold text-slate-700 uppercase">Logo Fallback Badge Text</label>
-              <input type="text" placeholder="BRAND LOGO" value={sd.logo_text || ''} onChange={e => updateSectionData('logo_text', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
             </div>
           </div>
         )}
@@ -1785,8 +1780,72 @@ export default function VisualEditor({ initialData }) {
       </div>
 
       {/* LIVE PREVIEW CANVAS */}
-      <div className="flex-1 overflow-y-auto bg-slate-50 relative">
-        <div className="min-h-full font-sans" style={{ '--theme-color': data.theme_color || '#3b82f6' }}>
+      <div className="flex-1 overflow-y-auto bg-slate-100/70 relative flex flex-col">
+        {/* Viewport Mode Switcher Header */}
+        <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-6 py-2.5 flex items-center justify-between shadow-xs">
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button
+              type="button"
+              onClick={() => setViewportMode('desktop')}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                viewportMode === 'desktop'
+                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-black/5'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+              title="Switch to Desktop View (Full Width)"
+            >
+              <Monitor className="w-4 h-4 text-blue-600" />
+              <span>Desktop View</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewportMode('mobile')}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                viewportMode === 'mobile'
+                  ? 'bg-white text-slate-900 shadow-xs ring-1 ring-black/5'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+              title="Switch to Mobile View (Realistic Phone Frame)"
+            >
+              <Smartphone className="w-4 h-4 text-purple-600" />
+              <span>Mobile View</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="text-[11px] font-medium text-slate-500 hidden sm:flex items-center gap-2 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>{viewportMode === 'mobile' ? 'Mobile Viewport (390px Realistic Preview)' : 'Desktop Viewport (Full Width Preview)'}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Viewport Canvas Wrapper */}
+        <div className={`flex-1 transition-all duration-300 ${
+          viewportMode === 'mobile'
+            ? 'w-full max-w-[410px] mx-auto my-8 px-2'
+            : 'w-full'
+        }`}>
+          <div className={`min-h-full font-sans bg-white transition-all ${
+            viewportMode === 'mobile'
+              ? 'rounded-[40px] border-[10px] border-slate-900 shadow-[0_25px_70px_rgba(0,0,0,0.35)] overflow-hidden ring-1 ring-slate-900/20'
+              : ''
+          }`} style={{ '--theme-color': data.theme_color || '#3b82f6' }}>
+            
+            {/* Mobile Status / Notch Bar */}
+            {viewportMode === 'mobile' && (
+              <div className="bg-slate-950 text-white h-7 px-6 flex items-center justify-between text-[11px] font-semibold select-none border-b border-white/5">
+                <span>9:41</span>
+                <div className="w-20 h-4 bg-slate-900 rounded-full flex items-center justify-center gap-1.5 border border-white/10">
+                  <div className="w-1.5 h-1.5 rounded-full bg-slate-700"></div>
+                  <div className="w-2 h-2 rounded-full bg-blue-500/50"></div>
+                </div>
+                <div className="flex items-center gap-1 text-[10px]">
+                  <span>5G</span>
+                  <div className="w-4 h-2 rounded-xs border border-white/80 p-0.5 flex items-center"><div className="w-full h-full bg-white rounded-2xs"></div></div>
+                </div>
+              </div>
+            )}
           
           {/* Mock Navbar inside preview */}
           {(!currentPage?.sections?.some(s => s.type === 'Navbar')) && data.pages.length > 1 && (
@@ -1892,6 +1951,7 @@ export default function VisualEditor({ initialData }) {
             </div>
           </div>
           )}
+          </div>
         </div>
 
         {/* Floating Iterative AI Edit (White Theme) */}

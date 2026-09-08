@@ -43,13 +43,21 @@ export default function NavbarVariantC({ data = {}, themeColor }) {
         {/* Center: Brand Lotus / Logo */}
         <div className="flex flex-col items-center justify-center text-center w-2/4">
           <a href="?pageId=home" className="flex flex-col items-center group">
-            <div className="text-purple-600 mb-0.5 group-hover:scale-105 transition-transform">
-              <svg width="24" height="20" viewBox="0 0 24 20" fill="none" className="mx-auto" style={{ color: primaryColor }}>
-                <path d="M12 2C12 2 14.5 7 14.5 11C14.5 13 13.5 15 12 16C10.5 15 9.5 13 9.5 11C9.5 7 12 2 12 2Z" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.15" />
-                <path d="M12 16C15 15.5 19 12 19 8C19 8 20 13 17 16C15 18 13 18 12 18C11 18 9 18 7 16C4 13 5 8 5 8C5 12 9 15.5 12 16Z" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M12 18C16 18 22 15 22 12C22 15 18 19 14 19.5L12 20L10 19.5C6 19 2 15 2 12C2 15 8 18 12 18Z" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-            </div>
+            {data.logo_url ? (
+              <img 
+                src={data.logo_url} 
+                alt={businessName} 
+                className="h-7 sm:h-9 max-w-[140px] sm:max-w-[180px] object-contain mb-1 group-hover:scale-105 transition-transform" 
+              />
+            ) : (
+              <div className="text-purple-600 mb-0.5 group-hover:scale-105 transition-transform">
+                <svg width="24" height="20" viewBox="0 0 24 20" fill="none" className="mx-auto" style={{ color: primaryColor }}>
+                  <path d="M12 2C12 2 14.5 7 14.5 11C14.5 13 13.5 15 12 16C10.5 15 9.5 13 9.5 11C9.5 7 12 2 12 2Z" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.15" />
+                  <path d="M12 16C15 15.5 19 12 19 8C19 8 20 13 17 16C15 18 13 18 12 18C11 18 9 18 7 16C4 13 5 8 5 8C5 12 9 15.5 12 16Z" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M12 18C16 18 22 15 22 12C22 15 18 19 14 19.5L12 20L10 19.5C6 19 2 15 2 12C2 15 8 18 12 18Z" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              </div>
+            )}
             <span 
               className="text-xs sm:text-base font-serif font-bold tracking-[0.2em] sm:tracking-[0.25em] text-stone-900 uppercase leading-none"
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
