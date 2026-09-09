@@ -17,10 +17,11 @@ export default function NavbarVariantC({ data = {}, themeColor }) {
   const businessName = data.business_name || "YOUR BUSINESS NAME";
   const primaryColor = themeColor || "#8B5CF6"; // Purple / Amethyst accent
 
+  const selectedCategories = data.nav_categories || ["Crystals & Rings", "Gemstone Trees"];
+  
   const links = [
     { name: "ALL PRODUCTS", href: "?pageId=home" },
-    { name: "CRYSTALS & RINGS", href: "?pageId=shop" },
-    { name: "GEMSTONE TREES", href: "?pageId=collections" },
+    ...selectedCategories.map(cat => ({ name: typeof cat === 'string' ? cat.toUpperCase() : cat.name.toUpperCase(), href: "?pageId=shop&category=" + encodeURIComponent(typeof cat === 'string' ? cat : cat.name) })),
     { name: "OUR STORY", href: "?pageId=about" },
     { name: "CONTACT US", href: "?pageId=contact" },
   ];

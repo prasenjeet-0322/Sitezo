@@ -29,14 +29,13 @@ export default function NavbarVariantB({ data = {}, themeColor }) {
 
   const primaryColor = themeColor || "#20B2AA"; // Turquoise / Teal
 
-  const links = data.links || [
-    { name: "BRIDAL", href: "?pageId=home" },
-    { name: "COLLECTIONS", href: "?pageId=collections" },
-    { name: "CELEBRITY CLOSET", href: "#celebrity" },
-    { name: "SHOP ALL", href: "?pageId=shop" },
+  const selectedCategories = data.nav_categories || ["Bridal", "Collections", "Celebrity Closet", "As Seen In"];
+  
+  const links = [
+    { name: "ALL PRODUCTS", href: "?pageId=home" },
+    ...selectedCategories.map(cat => ({ name: typeof cat === 'string' ? cat.toUpperCase() : cat.name.toUpperCase(), href: "?pageId=shop&category=" + encodeURIComponent(typeof cat === 'string' ? cat : cat.name) })),
     { name: "OUR STORY", href: "?pageId=about" },
-    { name: "AS SEEN IN", href: "#press" },
-    { name: "CONTACT", href: "?pageId=contact" },
+    { name: "CONTACT US", href: "?pageId=contact" },
   ];
 
   return (

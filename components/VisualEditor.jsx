@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { db, auth } from '../lib/firebase';
 import { doc, updateDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -9,6 +10,66 @@ import SiteFooter from './SiteFooter';
 import { useRouter } from 'next/navigation';
 import { Loader2, Monitor, Smartphone, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload, Globe, Link2, Copy, Rocket, Check, RotateCcw, RotateCw, Undo2, Redo2, Clock } from 'lucide-react';
 import { plans } from '../lib/plans';
+
+const IframePreview = ({ children, themeColor, className, onNavigate }) => {
+  const [contentRef, setContentRef] = useState(null);
+  const mountNode = contentRef?.contentWindow?.document?.body;
+
+  useEffect(() => {
+    if (contentRef && contentRef.contentWindow) {
+      const doc = contentRef.contentWindow.document;
+      doc.head.innerHTML = '';
+      Array.from(document.head.querySelectorAll('style, link[rel="stylesheet"]')).forEach(node => {
+        doc.head.appendChild(node.cloneNode(true));
+      });
+      doc.body.style.margin = '0';
+      doc.body.style.padding = '0';
+      doc.body.style.backgroundColor = 'transparent';
+      
+      const parentStyle = window.getComputedStyle(document.body);
+      doc.body.style.fontFamily = parentStyle.fontFamily;
+
+      if (themeColor) {
+        doc.documentElement.style.setProperty('--theme-color', themeColor);
+      }
+
+      const handleClick = (e) => {
+        const a = e.target.closest('a');
+        if (a) {
+          const href = a.getAttribute('href');
+          if (href && href.includes('?pageId=')) {
+            e.preventDefault();
+            if (onNavigate) {
+              const url = new URL(href, 'http://localhost');
+              const pageId = url.searchParams.get('pageId');
+              if (pageId) onNavigate(pageId);
+            }
+          } else if (href && !href.startsWith('#')) {
+            // Prevent other links from navigating the iframe away
+            e.preventDefault();
+            window.open(href, '_blank');
+          }
+        }
+      };
+
+      doc.body.addEventListener('click', handleClick);
+      return () => {
+        doc.body.removeEventListener('click', handleClick);
+      };
+    }
+  }, [contentRef, themeColor, onNavigate]);
+
+  return (
+    <iframe
+      title="Mobile Preview"
+      ref={setContentRef}
+      className={className}
+      style={{ border: 'none' }}
+    >
+      {mountNode && createPortal(children, mountNode)}
+    </iframe>
+  );
+};
 
 const defaultJewelryProducts = [
   {
@@ -1057,7 +1118,7 @@ export default function VisualEditor({ initialData }) {
         {type === 'navbar' && (
           <div className="space-y-4">
             <div>
-              <label className="text-xs font-bold text-slate-700 uppercase">Business / Brand Name</label>
+              <label className="text-xs font-bold text-slate-700 uppercase">Business Name / Logo Text</label>
               <input 
                 type="text" 
                 placeholder="e.g. YOUR BUSINESS NAME" 
@@ -1073,6 +1134,40 @@ export default function VisualEditor({ initialData }) {
                 onChange={val => updateSectionData('logo_url', val)} 
                 placeholder="https://.../logo.svg" 
               />
+            </div>
+            
+            <div className="border-t border-slate-200 pt-4">
+              <label className="text-xs font-bold text-slate-700 uppercase block mb-3">Side Navbar Links (Categories)</label>
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 max-h-48 overflow-y-auto">
+                {(() => {
+                  const availableCategories = data.pages[0]?.sections.find(s => s.type === 'Products' || s.type === 'products')?.data?.categories || defaultJewelryCategories;
+                  const selectedCats = sd.nav_categories || ["Crystals & Rings", "Gemstone Trees", "Rings", "Necklaces", "Bracelets"]; // Defaults
+                  
+                  return availableCategories.filter(c => c.id !== 'all').map((cat, idx) => {
+                    const isSelected = selectedCats.includes(cat.name);
+                    return (
+                      <label key={idx} className="flex items-center gap-3 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+                        <input 
+                          type="checkbox" 
+                          checked={isSelected}
+                          onChange={(e) => {
+                            let newSelected = [...selectedCats];
+                            if (e.target.checked) {
+                              if (!newSelected.includes(cat.name)) newSelected.push(cat.name);
+                            } else {
+                              newSelected = newSelected.filter(n => n !== cat.name);
+                            }
+                            updateSectionData('nav_categories', newSelected);
+                          }}
+                          className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                        />
+                        <span className="text-sm font-semibold text-slate-700">{cat.name}</span>
+                      </label>
+                    );
+                  });
+                })()}
+              </div>
+              <p className="text-[10px] text-slate-500 mt-2 leading-tight">Check the categories you want to appear in the Side Navbar. The links "ALL PRODUCTS", "OUR STORY", "CONTACT US", "MY WISHLIST", and "SHOPPING BAG" are automatically included and cannot be edited.</p>
             </div>
           </div>
         )}
@@ -1821,20 +1916,29 @@ export default function VisualEditor({ initialData }) {
         </div>
 
         {/* Viewport Canvas Wrapper */}
-        <div className={`flex-1 transition-all duration-300 ${
+        <div className={`flex-1 transition-all duration-300 flex justify-center ${
           viewportMode === 'mobile'
-            ? 'w-full max-w-[410px] mx-auto my-8 px-2'
+            ? 'my-8 overflow-hidden items-start'
             : 'w-full'
         }`}>
-          <div className={`min-h-full font-sans bg-white transition-all ${
-            viewportMode === 'mobile'
-              ? 'rounded-[40px] border-[10px] border-slate-900 shadow-[0_25px_70px_rgba(0,0,0,0.35)] overflow-hidden ring-1 ring-slate-900/20'
-              : ''
-          }`} style={{ '--theme-color': data.theme_color || '#3b82f6' }}>
+          <div 
+            className={`font-sans bg-white transition-all relative ${
+              viewportMode === 'mobile'
+                ? 'w-[390px] h-[844px] rounded-[45px] border-[14px] border-slate-900 shadow-[0_25px_70px_rgba(0,0,0,0.35)] overflow-hidden ring-1 ring-slate-900/20 flex flex-col shrink-0'
+                : 'w-full min-h-full flex flex-col'
+            }`} 
+            style={{ 
+              '--theme-color': data.theme_color || '#3b82f6',
+              ...(viewportMode === 'mobile' ? {
+                 transform: 'scale(min(1, calc((100vh - 160px) / 844)))',
+                 transformOrigin: 'top center'
+              } : {})
+            }}
+          >
             
             {/* Mobile Status / Notch Bar */}
             {viewportMode === 'mobile' && (
-              <div className="bg-slate-950 text-white h-7 px-6 flex items-center justify-between text-[11px] font-semibold select-none border-b border-white/5">
+              <div className="bg-slate-950 text-white h-7 px-6 flex items-center justify-between text-[11px] font-semibold select-none border-b border-white/5 shrink-0 z-50">
                 <span>9:41</span>
                 <div className="w-20 h-4 bg-slate-900 rounded-full flex items-center justify-center gap-1.5 border border-white/10">
                   <div className="w-1.5 h-1.5 rounded-full bg-slate-700"></div>
@@ -1847,116 +1951,133 @@ export default function VisualEditor({ initialData }) {
               </div>
             )}
           
-          {/* Mock Navbar inside preview */}
-          {(!currentPage?.sections?.some(s => s.type === 'Navbar')) && data.pages.length > 1 && (
-            <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
-              <div className="max-w-7xl mx-auto px-4">
-                <div className="flex justify-between items-center h-16">
-                  <div className="font-extrabold text-xl tracking-tight" style={{ color: data.theme_color }}>
-                    {data.pages[0].sections.find(s=>s.type==='hero')?.data?.business_name || 'My Business'}
-                  </div>
-                  <div className="flex gap-6">
-                    {data.pages.map((page) => (
-                      <button 
-                        key={page.id} 
-                        onClick={() => setCurrentPageId(page.id)}
-                        className={`text-sm font-medium transition-colors hover:opacity-80 cursor-pointer ${currentPageId === page.id ? 'opacity-100' : 'text-slate-500'}`}
-                        style={currentPageId === page.id ? { color: data.theme_color } : {}}
-                      >
-                        {page.title}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </nav>
-          )}
+          {/* Inner Content Block */}
+          {(() => {
+            const previewContent = (
+              <>
+                {/* Mock Navbar inside preview */}
+                {(!currentPage?.sections?.some(s => s.type === 'Navbar')) && data.pages.length > 1 && (
+                  <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+                    <div className="max-w-7xl mx-auto px-4">
+                      <div className="flex justify-between items-center h-16">
+                        <div className="font-extrabold text-xl tracking-tight" style={{ color: data.theme_color }}>
+                          {data.pages[0].sections.find(s=>s.type==='hero')?.data?.business_name || 'My Business'}
+                        </div>
+                        <div className="flex gap-6">
+                          {data.pages.map((page) => (
+                            <button 
+                              key={page.id} 
+                              onClick={() => setCurrentPageId(page.id)}
+                              className={`text-sm font-medium transition-colors hover:opacity-80 cursor-pointer ${currentPageId === page.id ? 'opacity-100' : 'text-slate-500'}`}
+                              style={currentPageId === page.id ? { color: data.theme_color } : {}}
+                            >
+                              {page.title}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </nav>
+                )}
 
-          {/* Interactive Sections */}
-          <main>
-            {currentPage?.sections.map((section, sectionIndex) => (
-              <div 
-                key={sectionIndex} 
-                onClick={() => setAiTargetSection(section.type)}
-                className={`group relative border-2 transition-all cursor-pointer ${editingSectionIndex === sectionIndex ? 'border-blue-500 z-30 shadow-2xl' : aiTargetSection === section.type ? 'border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.3)] z-20' : 'border-transparent hover:border-blue-300'}`}
-              >
+                {/* Interactive Sections */}
+                <main>
+                  {currentPage?.sections.map((section, sectionIndex) => (
+                    <div 
+                      key={sectionIndex} 
+                      onClick={() => setAiTargetSection(section.type)}
+                      className={`group relative border-2 transition-all cursor-pointer ${editingSectionIndex === sectionIndex ? 'border-blue-500 z-30 shadow-2xl' : aiTargetSection === section.type ? 'border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.3)] z-20' : 'border-transparent hover:border-blue-300'}`}
+                    >
+                      
+                      {/* Editing Overlays */}
+                      <div className="absolute top-4 right-4 z-[9999] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2 items-end">
+                        
+                        {/* Edit Content Button */}
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); setEditingSectionIndex(sectionIndex); }}
+                          className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-blue-700 flex items-center gap-2"
+                        >
+                          <Edit3 className="w-4 h-4" /> Edit Content
+                        </button>
+                        
+                        {/* Delete Section Button */}
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); deleteSection(sectionIndex); }}
+                          className="bg-red-500/90 text-white px-3 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-red-600 flex items-center gap-2 backdrop-blur-md"
+                        >
+                          <Trash2 className="w-4 h-4" /> Delete
+                        </button>
+                      </div>
+
+                      {/* Render Section */}
+                      <div className={`transition-all ${section.variant ? 'opacity-100' : 'opacity-0'} ${editingSectionIndex !== null && editingSectionIndex !== sectionIndex ? 'opacity-40' : ''}`}>
+                        <SectionRenderer 
+                          type={section.type}
+                          variant={section.variant}
+                          data={section.data || {}}
+                          themeColor={data.theme_color}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </main>
                 
-                {/* Editing Overlays */}
-                <div className="absolute top-4 right-4 z-50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2 items-end">
-                  
-                  {/* Edit Content Button */}
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); setEditingSectionIndex(sectionIndex); }}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-blue-700 flex items-center gap-2"
+                {data.aiReasoning && showAiReasoning && (
+                  <div className="fixed bottom-6 right-6 z-50 max-w-sm bg-white rounded-xl shadow-2xl border border-blue-200 p-5 animate-in slide-in-from-bottom-8 fade-in duration-500">
+                    <div className="flex justify-between items-start mb-2">
+                      <h4 className="font-bold text-blue-600 flex items-center gap-2">
+                        <span className="text-xl">✨</span> AI Setup Complete
+                      </h4>
+                      <button onClick={() => setShowAiReasoning(false)} className="text-slate-400 hover:text-slate-600 p-1">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <p className="text-sm font-medium text-slate-800 mb-2">Based on your description, we've set up your site — feel free to customize anything!</p>
+                    <p className="text-xs text-slate-500 italic leading-relaxed">"{data.aiReasoning}"</p>
+                  </div>
+                )}
+
+                {/* Interactive Footer */}
+                {!currentPage?.sections?.some(s => s.type === 'Footer') && (
+                <div className="pb-32">
+                  <div 
+                    onClick={() => setAiTargetSection('footer')}
+                    className={`group relative border-2 transition-all cursor-pointer ${editingSectionIndex === 'footer' ? 'border-blue-500 z-30 shadow-2xl' : aiTargetSection === 'footer' ? 'border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.3)] z-20' : 'border-transparent hover:border-blue-300'}`}
                   >
-                    <Edit3 className="w-4 h-4" /> Edit Content
-                  </button>
-                  
-                  {/* Delete Section Button */}
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); deleteSection(sectionIndex); }}
-                    className="bg-red-500/90 text-white px-3 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-red-600 flex items-center gap-2 backdrop-blur-md"
-                  >
-                    <Trash2 className="w-4 h-4" /> Delete
-                  </button>
+                    <div className="absolute top-4 right-4 z-[9999] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2 items-end">
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); setEditingSectionIndex('footer'); }}
+                        className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-blue-700 flex items-center gap-2"
+                      >
+                        <Edit3 className="w-4 h-4" /> Edit Content
+                      </button>
+                    </div>
+
+                    <div className={`transition-all ${editingSectionIndex !== null && editingSectionIndex !== 'footer' ? 'opacity-40' : ''}`}>
+                      <SiteFooter data={data} currentSlug={initialData.slug} />
+                    </div>
+                  </div>
                 </div>
+                )}
+              </>
+            );
 
-                {/* Render Section */}
-                <div className={`transition-all ${section.variant ? 'opacity-100' : 'opacity-0'} ${editingSectionIndex !== null && editingSectionIndex !== sectionIndex ? 'opacity-40' : ''}`}>
-                  <SectionRenderer 
-                    type={section.type}
-                    variant={section.variant}
-                    data={section.data || {}}
-                    themeColor={data.theme_color}
-                  />
-                </div>
-              </div>
-            ))}
-          </main>
-          
-          {data.aiReasoning && showAiReasoning && (
-            <div className="fixed bottom-6 right-6 z-50 max-w-sm bg-white rounded-xl shadow-2xl border border-blue-200 p-5 animate-in slide-in-from-bottom-8 fade-in duration-500">
-              <div className="flex justify-between items-start mb-2">
-                <h4 className="font-bold text-blue-600 flex items-center gap-2">
-                  <span className="text-xl">✨</span> AI Setup Complete
-                </h4>
-                <button onClick={() => setShowAiReasoning(false)} className="text-slate-400 hover:text-slate-600 p-1">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <p className="text-sm font-medium text-slate-800 mb-2">Based on your description, we've set up your site — feel free to customize anything!</p>
-              <p className="text-xs text-slate-500 italic leading-relaxed">"{data.aiReasoning}"</p>
-            </div>
-          )}
-
-          {/* Interactive Footer */}
-          {!currentPage?.sections?.some(s => s.type === 'Footer') && (
-          <div className="pb-32">
-            <div 
-              onClick={() => setAiTargetSection('footer')}
-              className={`group relative border-2 transition-all cursor-pointer ${editingSectionIndex === 'footer' ? 'border-blue-500 z-30 shadow-2xl' : aiTargetSection === 'footer' ? 'border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.3)] z-20' : 'border-transparent hover:border-blue-300'}`}
-            >
-              <div className="absolute top-4 right-4 z-50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2 items-end">
-                <button 
-                  onClick={(e) => { e.stopPropagation(); setEditingSectionIndex('footer'); }}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-blue-700 flex items-center gap-2"
-                >
-                  <Edit3 className="w-4 h-4" /> Edit Content
-                </button>
-              </div>
-
-              <div className={`transition-all ${editingSectionIndex !== null && editingSectionIndex !== 'footer' ? 'opacity-40' : ''}`}>
-                <SiteFooter data={data} currentSlug={initialData.slug} />
-              </div>
-            </div>
-          </div>
-          )}
+            return (
+              <IframePreview themeColor={data.theme_color || '#3b82f6'} className="w-full flex-1 bg-white relative z-10 block" onNavigate={setCurrentPageId}>
+                {previewContent}
+              </IframePreview>
+            );
+          })()}
           </div>
         </div>
 
         {/* Floating Iterative AI Edit (White Theme) */}
-        <div className="fixed bottom-6 left-[calc(50%+144px)] -translate-x-1/2 z-50 w-full max-w-2xl px-4 animate-in slide-in-from-bottom-8 duration-500">
-          <div className="bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_20px_60px_rgba(0,0,0,0.12)] rounded-2xl p-2 flex flex-col">
+        <div className={`fixed z-[100] animate-in slide-in-from-bottom-8 duration-500 ${
+          viewportMode === 'mobile'
+            ? 'bottom-4 left-[calc(50%+144px)] -translate-x-1/2 w-full max-w-md px-2'
+            : 'bottom-6 left-[calc(50%+144px)] -translate-x-1/2 w-full max-w-2xl px-4'
+        }`}>
+          <div className="bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_20px_60px_rgba(0,0,0,0.25)] rounded-2xl p-2 flex flex-col">
             
             <div className="w-full px-3 pt-2 pb-1.5 flex items-center justify-between">
               {aiTargetSection ? (

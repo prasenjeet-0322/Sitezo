@@ -26,12 +26,13 @@ export default function NavbarVariantA({ data = {}, themeColor }) {
   const businessName = data.business_name || "YOUR BUSINESS NAME";
   const tagline = data.tagline || "FINE JEWELLERY & LUXURY";
   
-  const links = data.links || [
-    { name: "HOME", href: "?pageId=home" },
-    { name: "SHOP", href: "?pageId=shop" },
-    { name: "COLLECTIONS", href: "?pageId=collections" },
-    { name: "ABOUT US", href: "?pageId=about" },
-    { name: "CONTACT", href: "?pageId=contact" },
+  const selectedCategories = data.nav_categories || ["Rings", "Necklaces", "Bracelets", "Earrings", "Watches"];
+  
+  const links = [
+    { name: "ALL PRODUCTS", href: "?pageId=home" },
+    ...selectedCategories.map(cat => ({ name: typeof cat === 'string' ? cat.toUpperCase() : cat.name.toUpperCase(), href: "?pageId=shop&category=" + encodeURIComponent(typeof cat === 'string' ? cat : cat.name) })),
+    { name: "OUR STORY", href: "?pageId=about" },
+    { name: "CONTACT US", href: "?pageId=contact" },
   ];
 
   const primaryColor = themeColor || "#B58455";
