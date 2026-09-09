@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { auth, db, googleProvider } from '../../lib/firebase';
-import { signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
 import { collection, query, where, getDocs } from 'firebase/firestore';
-import { Loader2, ArrowLeft, Lock, Mail, Eye, ArrowRight, Check, X } from 'lucide-react';
+import { Loader2, ArrowLeft, Mail, ArrowRight, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import CursorGrid from '../../components/CursorGrid';
 
@@ -39,7 +39,8 @@ export default function Login() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [customError, setCustomError] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [step, setStep] = useState(1); // 1: Email, 2: OTP
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
@@ -78,25 +79,77 @@ export default function Login() {
     }
   };
 
-  const handleLogin = async (e) => {
+  const handleSendOtp = async (e) => {
     e.preventDefault();
     setLoginStatus('loading');
     setCustomError('');
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      setLoginStatus('success');
-      setTimeout(() => {
-        router.push('/dashboard');
-      }, 600);
-    } catch (error) {
-      console.error("Error logging in:", error);
-      setLoginStatus('error');
+      const res = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
       
-      // Reset back to idle after a few seconds so user can try again
-      setTimeout(() => {
-        setLoginStatus('idle');
-      }, 2500);
+      if (!res.ok) throw new Error(data.error || 'Failed to send OTP');
+      
+      setLoginStatus('idle');
+      setStep(2); // Move to OTP step
+    } catch (err) {
+      setLoginStatus('error');
+      setCustomError(err.message);
+      setTimeout(() => setLoginStatus('idle'), 3000);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setLoginStatus('loading');
+    setCustomError('');
+
+    try {
+      const res = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Invalid OTP');
+
+      // Successfully verified on server, now log into Firebase silently
+      try {
+        await signInWithEmailAndPassword(auth, email, data.dummyPassword);
+      } catch (fbErr) {
+        if (fbErr.code === 'auth/user-not-found' || fbErr.code === 'auth/invalid-credential') {
+          // If the Firebase user doesn't exist yet, create it silently
+          await createUserWithEmailAndPassword(auth, email, data.dummyPassword);
+        } else {
+          throw fbErr;
+        }
+      }
+
+      setLoginStatus('success');
+      
+      // Check if user has an existing website / client record
+      const user = auth.currentUser;
+      if (user) {
+        const q = query(collection(db, 'clients'), where('ownerId', '==', user.uid));
+        const snap = await getDocs(q);
+        
+        if (!snap.empty) {
+          setTimeout(() => router.push('/dashboard'), 600);
+          return;
+        }
+      }
+      setTimeout(() => router.push('/create'), 600);
+
+    } catch (err) {
+      console.error("Error verifying OTP:", err);
+      setLoginStatus('error');
+      setCustomError(err.message);
+      setTimeout(() => setLoginStatus('idle'), 3000);
     }
   };
 
@@ -176,119 +229,7 @@ export default function Login() {
               )}
             </div>
 
-            <form className="space-y-5 relative z-10 mt-5" onSubmit={handleLogin}>
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1.5">Email address</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Mail className="w-5 h-5" />
-                  </div>
-                  <input
-                    type="email"
-                    required
-                    placeholder="Enter your email"
-                    className="block w-full pl-11 pr-3 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all sm:text-sm"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-              </div>
-              
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1.5">Password</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Lock className="w-5 h-5" />
-                  </div>
-                  <input
-                    type="password"
-                    required
-                    placeholder="Enter your password"
-                    className="block w-full pl-11 pr-11 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all sm:text-sm"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 cursor-pointer hover:text-slate-600 transition-colors">
-                    <Eye className="w-5 h-5" />
-                  </div>
-                </div>
-              </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <div className="flex items-center">
-                  <input
-                    id="remember-me"
-                    name="remember-me"
-                    type="checkbox"
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-slate-300 rounded cursor-pointer"
-                  />
-                  <label htmlFor="remember-me" className="ml-2 block text-sm text-slate-600 cursor-pointer">
-                    Remember me
-                  </label>
-                </div>
-
-                <div className="text-sm">
-                  <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
-                    Forgot password?
-                  </a>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <button
-                  disabled={loginStatus === 'loading' || loginStatus === 'success'}
-                  type="submit"
-                  className={`group relative w-full flex justify-center py-3.5 px-4 border rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all shadow-md overflow-hidden ${
-                    loginStatus === 'idle' || loginStatus === 'loading'
-                      ? 'bg-white text-indigo-600 border-indigo-200 hover:border-indigo-300 focus:ring-indigo-500 shadow-indigo-100/50 hover:shadow-indigo-200/50' 
-                      : loginStatus === 'success'
-                      ? 'bg-white text-white border-transparent shadow-emerald-200 scale-95'
-                      : 'bg-white text-white border-transparent focus:ring-red-500 shadow-red-200'
-                  }`}
-                >
-                  {/* Pixel Grid Background Animation */}
-                  <div className="absolute inset-0 grid grid-cols-10 grid-rows-4 z-0 pointer-events-none">
-                    {Array.from({ length: 40 }).map((_, i) => {
-                      const col = i % 10;
-                      const row = Math.floor(i / 10);
-                      const delay = (col + row) * 0.04; // Sweep from top-left to bottom-right
-                      
-                      let pixelColor = 'bg-transparent';
-                      if (loginStatus === 'success') pixelColor = 'bg-emerald-600';
-                      else if (loginStatus === 'error') pixelColor = 'bg-red-500';
-
-                      return (
-                        <div 
-                          key={i} 
-                          className={`w-full h-full transition-colors duration-200 ${pixelColor}`}
-                          style={{ transitionDelay: `${delay}s` }}
-                        />
-                      );
-                    })}
-                  </div>
-
-                  <div className="relative z-10 flex items-center justify-center">
-                    {loginStatus === 'loading' ? (
-                      <div className="flex items-center gap-2">
-                        <Loader2 className="w-5 h-5 animate-spin" /> Verifying...
-                      </div>
-                    ) : loginStatus === 'success' ? (
-                      <div className="flex items-center gap-2">
-                        <Check className="w-5 h-5" /> Success!
-                      </div>
-                    ) : loginStatus === 'error' ? (
-                      <div className="flex items-center gap-2">
-                        <X className="w-5 h-5" /> Invalid Password
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2 group-hover:scale-105 transition-transform">
-                        Sign In <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    )}
-                  </div>
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       </div>
