@@ -36,11 +36,15 @@ export async function POST(req) {
       to: email,
       subject: 'Your Sitezo Login Code',
       html: `
-        <div style="font-family: sans-serif; text-align: center; padding: 20px;">
-          <h2>Your Verification Code</h2>
-          <p>Please use the following 6-digit code to log in:</p>
-          <h1 style="font-size: 32px; letter-spacing: 5px; color: #3b82f6; padding: 10px; background: #f3f4f6; border-radius: 8px; display: inline-block;">${otp}</h1>
-          <p style="color: #888; font-size: 12px; margin-top: 20px;">This code expires in 10 minutes.</p>
+        <div style="font-family: sans-serif; text-align: center; padding: 20px; background-color: #ffffff;">
+          <img src="https://files.catbox.moe/gai61k.png" alt="Sitezo Logo" style="width: 80px; height: auto; margin-bottom: 20px;" />
+          
+          <h2 style="color: #1e293b; margin-top: 0;">Your Verification Code</h2>
+          <p style="color: #475569;">Please use the following 6-digit code to log in:</p>
+          <div style="margin: 30px 0;">
+            <h1 style="font-size: 36px; letter-spacing: 8px; color: #4f46e5; padding: 15px 30px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; display: inline-block; margin: 0;">${otp}</h1>
+          </div>
+          <p style="color: #94a3b8; font-size: 13px; margin-top: 30px;">This code expires in 10 minutes. If you didn't request this, you can safely ignore this email.</p>
         </div>
       `,
     };

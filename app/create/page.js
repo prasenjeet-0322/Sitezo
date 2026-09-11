@@ -5,8 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { db, auth, googleProvider } from '../../lib/firebase';
 import { doc, setDoc, query, collection, where, getDocs } from 'firebase/firestore';
-import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup } from 'firebase/auth';
-import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2, X, ExternalLink, Lock, Mail, ArrowLeft, Check, User, MessageCircle, Phone } from 'lucide-react';
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword } from 'firebase/auth';
+import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2, X, ExternalLink, Lock, Mail, ArrowLeft, Check, User, MessageCircle, Phone, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import { businessTypes, templateCategories, getPlaceholderData } from '../../lib/businessTypes';
 import { formatWhatsAppNumber } from '../../lib/whatsapp';
@@ -88,7 +88,8 @@ function CreateSiteContent() {
 
   // Step 3: Auth, WhatsApp & Setup
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [authStep, setAuthStep] = useState(1);
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
 
@@ -149,6 +150,33 @@ function CreateSiteContent() {
       return !snap.exists();
     } catch (e) {
       return true;
+    }
+  };
+
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
+    if (currentUser) {
+      return handleSubmit(e);
+    }
+    
+    setLoading(true);
+    setError('');
+
+    try {
+      const res = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      
+      if (!res.ok) throw new Error(data.error || 'Failed to send OTP');
+      
+      setAuthStep(2);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -302,14 +330,25 @@ Extra Instructions: ${extraInstructions}
       let user = currentUser;
       
       if (!user) {
+        // First verify OTP
+        const res = await fetch('/api/auth/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, otp }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || 'Invalid OTP');
+
         try {
-          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-          user = userCredential.user;
-        } catch (authErr) {
-          if (authErr.code === 'auth/email-already-in-use') {
-            throw new Error('An account with this email already exists. Please sign in to your account.');
+          await signInWithEmailAndPassword(auth, email, data.dummyPassword);
+          user = auth.currentUser;
+        } catch (fbErr) {
+          if (fbErr.code === 'auth/user-not-found' || fbErr.code === 'auth/invalid-credential') {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, data.dummyPassword);
+            user = userCredential.user;
           } else {
-            throw authErr;
+            throw fbErr;
           }
         }
       }
@@ -729,7 +768,7 @@ Extra Instructions: ${extraInstructions}
                 </div>
               )}
 
-              <form className="space-y-5 relative z-10" onSubmit={handleSubmit}>
+              <form className="space-y-5 relative z-10" onSubmit={!currentUser && authStep === 1 ? handleSendOtp : handleSubmit}>
                 {/* WhatsApp Mobile Number Field */}
                 <div>
                   <label className="block text-sm font-bold text-slate-700 mb-1.5 flex items-center justify-between">
@@ -755,7 +794,7 @@ Extra Instructions: ${extraInstructions}
                   </p>
                 </div>
 
-                {!currentUser && (
+                {!currentUser && authStep === 1 && (
                   <>
                     <div>
                       <label className="block text-sm font-bold text-slate-700 mb-1.5">Email address</label>
@@ -773,21 +812,29 @@ Extra Instructions: ${extraInstructions}
                         />
                       </div>
                     </div>
-                    
+                  </>
+                )}
+
+                {!currentUser && authStep === 2 && (
+                  <>
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-1.5">Password</label>
+                      <label className="block text-sm font-bold text-slate-700 mb-1.5">Email address</label>
+                      <p className="text-xs text-slate-500 mb-2">We sent a code to <span className="font-semibold text-slate-700">{email}</span>. <button type="button" onClick={() => setAuthStep(1)} className="text-indigo-600 hover:underline">Change</button></p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-1.5">Enter 6-Digit Code</label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                          <Lock className="w-5 h-5" />
+                          <KeyRound className="w-5 h-5" />
                         </div>
                         <input
-                          type="password"
+                          type="text"
                           required
-                          minLength={6}
-                          placeholder="Min 6 characters"
-                          className="block w-full pl-11 pr-11 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all sm:text-sm"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
+                          maxLength={6}
+                          placeholder="123456"
+                          className="block w-full pl-11 pr-3 py-3 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all sm:text-lg tracking-widest font-mono text-center"
+                          value={otp}
+                          onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                         />
                       </div>
                     </div>
@@ -796,18 +843,18 @@ Extra Instructions: ${extraInstructions}
                 
                 <div className="pt-2">
                   <button
-                    disabled={loading}
+                    disabled={loading || (!currentUser && authStep === 2 && otp.length < 6)}
                     type="submit"
                     className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-white text-indigo-600 border border-indigo-200 hover:border-indigo-300 shadow-indigo-100/50 hover:shadow-indigo-200/50 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all shadow-md disabled:opacity-50"
                   >
                     {loading ? (
                       <>
                         <Loader2 className="w-5 h-5 animate-spin" /> 
-                        {isGeneratingAi ? 'Setting up...' : 'Generating...'}
+                        {isGeneratingAi ? 'Setting up...' : (!currentUser && authStep === 1 ? 'Sending Code...' : 'Generating...')}
                       </>
                     ) : (
                       <>
-                        Generate Site <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                        {!currentUser && authStep === 1 ? 'Send Login Code' : 'Generate Site'} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                       </>
                     )}
                   </button>

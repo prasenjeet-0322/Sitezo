@@ -69,13 +69,16 @@ export default function NavbarVariantA({ data = {}, themeColor }) {
 
           {/* Logo Area (Center on mobile, Left on desktop) */}
           <div className="flex flex-col items-center justify-center w-1/3 lg:w-auto text-center">
-            <a href="?pageId=home" className="group">
-              <h1 className="font-serif text-lg sm:text-2xl md:text-3xl font-black tracking-widest text-slate-900 text-center uppercase" style={{ fontFamily: "Playfair Display, serif" }}>
-                {businessName}
-              </h1>
-              <span className="text-[8px] md:text-[10px] tracking-[0.3em] font-light text-slate-500 uppercase mt-0.5 block text-center">
-                {tagline}
-              </span>
+            <a href="?pageId=home" className="group flex flex-col items-center">
+              {data.logo_url ? (
+                <img src={data.logo_url} alt={businessName} className="h-10 md:h-14 object-contain" />
+              ) : (
+                <>
+                  <h1 className="font-serif text-lg sm:text-2xl md:text-3xl font-black tracking-widest text-slate-900 text-center uppercase" style={{ fontFamily: "Playfair Display, serif" }}>
+                    {businessName}
+                  </h1>
+                </>
+              )}
             </a>
           </div>
 

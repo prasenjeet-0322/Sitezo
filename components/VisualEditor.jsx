@@ -1918,7 +1918,7 @@ export default function VisualEditor({ initialData }) {
         {/* Viewport Canvas Wrapper */}
         <div className={`flex-1 transition-all duration-300 flex justify-center ${
           viewportMode === 'mobile'
-            ? 'my-8 overflow-hidden items-start'
+            ? 'mt-4 mb-2 overflow-hidden items-start'
             : 'w-full'
         }`}>
           <div 
@@ -1930,7 +1930,7 @@ export default function VisualEditor({ initialData }) {
             style={{ 
               '--theme-color': data.theme_color || '#3b82f6',
               ...(viewportMode === 'mobile' ? {
-                 transform: 'scale(min(1, calc((100vh - 160px) / 844)))',
+                 transform: 'scale(min(1, calc((100vh - 120px) / 844)))',
                  transformOrigin: 'top center'
               } : {})
             }}
@@ -1961,7 +1961,11 @@ export default function VisualEditor({ initialData }) {
                     <div className="max-w-7xl mx-auto px-4">
                       <div className="flex justify-between items-center h-16">
                         <div className="font-extrabold text-xl tracking-tight" style={{ color: data.theme_color }}>
-                          {data.pages[0].sections.find(s=>s.type==='hero')?.data?.business_name || 'My Business'}
+                          {data.logo_url ? (
+                            <img src={data.logo_url} alt="Logo" className="h-8 object-contain" />
+                          ) : (
+                            data.pages[0].sections.find(s=>s.type==='hero')?.data?.business_name || 'My Business'
+                          )}
                         </div>
                         <div className="flex gap-6">
                           {data.pages.map((page) => (
@@ -2074,7 +2078,7 @@ export default function VisualEditor({ initialData }) {
         {/* Floating Iterative AI Edit (White Theme) */}
         <div className={`fixed z-[100] animate-in slide-in-from-bottom-8 duration-500 ${
           viewportMode === 'mobile'
-            ? 'bottom-4 left-[calc(50%+144px)] -translate-x-1/2 w-full max-w-md px-2'
+            ? 'bottom-6 right-6 lg:right-12 w-[320px] xl:w-[380px]'
             : 'bottom-6 left-[calc(50%+144px)] -translate-x-1/2 w-full max-w-2xl px-4'
         }`}>
           <div className="bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_20px_60px_rgba(0,0,0,0.25)] rounded-2xl p-2 flex flex-col">
