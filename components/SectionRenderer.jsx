@@ -96,6 +96,7 @@ const components = {
     J: dynamic(() => import('./sections/Products/VariantJ')),
     K: dynamic(() => import('./sections/Products/VariantK')),
     L: dynamic(() => import('./sections/Products/VariantL')),
+    M: dynamic(() => import('./sections/Products/VariantM')),
   },
   Navbar: {
     A: dynamic(() => import('./sections/Navbar/VariantA')),

@@ -30,11 +30,66 @@ const Youtube = ({ className }) => (
   </svg>
 );
 
-export default function FooterVariantI({ data, themeColor, businessName, tagline, phone, email, address, currentSlug }) {
+export default function FooterVariantI({ data = {}, themeColor, businessName, tagline, phone, email, address, currentSlug }) {
   const primaryColor = themeColor || '#B58455';
   
   const currentYear = new Date().getFullYear();
-  const brandName = data?.business_name || businessName || 'L U M I N A';
+  const brandName = data.business_name || businessName || 'L U M I N A';
+  const brandTagline = data.tagline || tagline || 'J E W E L R Y';
+  const brandDesc = data.description || data.footer_description || data.about_text || 'Fine products crafted with passion and precision. Made to shine, made to last.';
+
+  const instagramLink = data.instagram || data.social_links?.instagram || '';
+  const facebookLink = data.facebook || data.social_links?.facebook || '';
+  const twitterLink = data.twitter || data.social_links?.twitter || '';
+  const youtubeLink = data.youtube || data.social_links?.youtube || '';
+
+  // Auto-detect dynamic category list from the site's live products section or pages
+  let autoCategories = [];
+  if (data?.pages && Array.isArray(data.pages)) {
+    data.pages.forEach(p => {
+      p.sections?.forEach(s => {
+        if ((s.type === 'Products' || s.type === 'products') && s.data) {
+          if (Array.isArray(s.data.categories) && s.data.categories.length > 0) {
+            const list = s.data.categories.filter(c => c.id !== 'all' && c.name).map(c => c.name);
+            if (list.length > 0) autoCategories = list;
+          } else if (Array.isArray(s.data.products) && s.data.products.length > 0) {
+            const set = new Set(s.data.products.map(pr => pr.category).filter(Boolean));
+            if (set.size > 0) autoCategories = Array.from(set);
+          }
+        }
+      });
+    });
+  }
+  if (autoCategories.length === 0 && Array.isArray(data?.nav_categories) && data.nav_categories.length > 0) {
+    autoCategories = data.nav_categories;
+  }
+
+  const defaultCol1Links = autoCategories.length > 0 
+    ? autoCategories 
+    : ['All Products', 'Featured Collection', 'New Arrivals', 'Bestsellers', 'Gift Sets'];
+
+  const defaultCol2Links = ['New Arrivals', 'Best Sellers', 'Trending Items', 'Special Editions', 'Gift Bundles'];
+  const defaultCol3Links = ['About Us', 'FAQs', 'Shipping & Delivery', 'Returns & Exchanges', 'Size Guide', 'Contact Us'];
+
+  const col1Title = data.col1_title || 'Shop';
+  const col1Links = (Array.isArray(data.col1_links) && data.col1_links.length > 0) ? data.col1_links : (typeof data.col1_links === 'string' && data.col1_links.trim() !== '' ? data.col1_links.split(',').map(s => s.trim()).filter(Boolean) : defaultCol1Links);
+
+  const col2Title = data.col2_title || 'Collections';
+  const col2Links = (Array.isArray(data.col2_links) && data.col2_links.length > 0) ? data.col2_links : (typeof data.col2_links === 'string' && data.col2_links.trim() !== '' ? data.col2_links.split(',').map(s => s.trim()).filter(Boolean) : defaultCol2Links);
+
+  const col3Title = data.col3_title || 'Customer Care';
+  const col3Links = (Array.isArray(data.col3_links) && data.col3_links.length > 0) ? data.col3_links : (typeof data.col3_links === 'string' && data.col3_links.trim() !== '' ? data.col3_links.split(',').map(s => s.trim()).filter(Boolean) : defaultCol3Links);
+
+  const newsletterHeading = data.newsletter_heading || 'Newsletter';
+  const newsletterDesc = data.newsletter_desc || 'Join our newsletter for exclusive offers and updates.';
+  const copyrightText = data.copyright || `© ${currentYear} ${brandName}. All Rights Reserved.`;
+  const privacyUrl = data.privacy_url || data.privacy_policy_url || '#';
+  const termsUrl = data.terms_url || data.terms_conditions_url || '#';
+
+  const hasAnySocial = (instagramLink && instagramLink.trim() !== '') || 
+                       (facebookLink && facebookLink.trim() !== '') || 
+                       (twitterLink && twitterLink.trim() !== '') || 
+                       (youtubeLink && youtubeLink.trim() !== '');
 
   return (
     <footer className="bg-white text-slate-800 pt-20 pb-10 border-t border-slate-100 font-sans">
@@ -48,35 +103,45 @@ export default function FooterVariantI({ data, themeColor, businessName, tagline
                 {brandName}
               </h2>
               <span className="text-[8px] tracking-[0.3em] font-light text-slate-500 uppercase">
-                {data?.tagline || tagline || 'J E W E L R Y'}
+                {brandTagline}
               </span>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed mb-6 max-w-xs">
-              Fine jewelry crafted with passion and precision. Made to shine, made to last.
+              {brandDesc}
             </p>
-            <div className="flex gap-4 items-center">
-              <a href="#" className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-white transition-colors" style={{ hover: { backgroundColor: primaryColor, borderColor: primaryColor } }}>
-                <Instagram className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-white transition-colors" style={{ hover: { backgroundColor: primaryColor, borderColor: primaryColor } }}>
-                <Facebook className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-white transition-colors" style={{ hover: { backgroundColor: primaryColor, borderColor: primaryColor } }}>
-                <Twitter className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-white transition-colors" style={{ hover: { backgroundColor: primaryColor, borderColor: primaryColor } }}>
-                <Youtube className="w-4 h-4" />
-              </a>
-            </div>
+            {hasAnySocial && (
+              <div className="flex gap-4 items-center">
+                {instagramLink && instagramLink.trim() !== '' && (
+                  <a href={instagramLink} target={instagramLink.startsWith('http') ? '_blank' : '_self'} rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-white hover:bg-[#B58455] transition-colors" title="Instagram">
+                    <Instagram className="w-4 h-4" />
+                  </a>
+                )}
+                {facebookLink && facebookLink.trim() !== '' && (
+                  <a href={facebookLink} target={facebookLink.startsWith('http') ? '_blank' : '_self'} rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-white hover:bg-[#B58455] transition-colors" title="Facebook">
+                    <Facebook className="w-4 h-4" />
+                  </a>
+                )}
+                {twitterLink && twitterLink.trim() !== '' && (
+                  <a href={twitterLink} target={twitterLink.startsWith('http') ? '_blank' : '_self'} rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-white hover:bg-[#B58455] transition-colors" title="Twitter / X">
+                    <Twitter className="w-4 h-4" />
+                  </a>
+                )}
+                {youtubeLink && youtubeLink.trim() !== '' && (
+                  <a href={youtubeLink} target={youtubeLink.startsWith('http') ? '_blank' : '_self'} rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-white hover:bg-[#B58455] transition-colors" title="YouTube">
+                    <Youtube className="w-4 h-4" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Column 2: Shop */}
           <div className="lg:col-span-2 flex flex-col">
-            <h4 className="text-[10px] font-bold tracking-widest text-slate-900 uppercase mb-6">Shop</h4>
+            <h4 className="text-[10px] font-bold tracking-widest text-slate-900 uppercase mb-6">{col1Title}</h4>
             <ul className="flex flex-col gap-3">
-              {['All Jewelry', 'Rings', 'Necklaces', 'Earrings', 'Bracelets', 'Watches', 'Gift Cards'].map(item => (
-                <li key={item}>
-                  <a href="#" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{item}</a>
+              {col1Links.map((item, idx) => (
+                <li key={idx}>
+                  <a href="#" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{typeof item === 'string' ? item : item.name || item.title}</a>
                 </li>
               ))}
             </ul>
@@ -84,11 +149,11 @@ export default function FooterVariantI({ data, themeColor, businessName, tagline
 
           {/* Column 3: Collections */}
           <div className="lg:col-span-2 flex flex-col">
-            <h4 className="text-[10px] font-bold tracking-widest text-slate-900 uppercase mb-6">Collections</h4>
+            <h4 className="text-[10px] font-bold tracking-widest text-slate-900 uppercase mb-6">{col2Title}</h4>
             <ul className="flex flex-col gap-3">
-              {['New Arrivals', 'Best Sellers', 'Diamond Collection', 'Gold Collection', 'Luxury Collection', 'Bridal Collection'].map(item => (
-                <li key={item}>
-                  <a href="#" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{item}</a>
+              {col2Links.map((item, idx) => (
+                <li key={idx}>
+                  <a href="#" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{typeof item === 'string' ? item : item.name || item.title}</a>
                 </li>
               ))}
             </ul>
@@ -96,11 +161,11 @@ export default function FooterVariantI({ data, themeColor, businessName, tagline
 
           {/* Column 4: Customer Care */}
           <div className="lg:col-span-2 flex flex-col">
-            <h4 className="text-[10px] font-bold tracking-widest text-slate-900 uppercase mb-6">Customer Care</h4>
+            <h4 className="text-[10px] font-bold tracking-widest text-slate-900 uppercase mb-6">{col3Title}</h4>
             <ul className="flex flex-col gap-3">
-              {['About Us', 'FAQs', 'Shipping & Delivery', 'Returns & Exchanges', 'Size Guide', 'Contact Us'].map(item => (
-                <li key={item}>
-                  <a href="#" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{item}</a>
+              {col3Links.map((item, idx) => (
+                <li key={idx}>
+                  <a href="#" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{typeof item === 'string' ? item : item.name || item.title}</a>
                 </li>
               ))}
             </ul>
@@ -108,14 +173,14 @@ export default function FooterVariantI({ data, themeColor, businessName, tagline
 
           {/* Column 5: Newsletter */}
           <div className="lg:col-span-3 flex flex-col">
-            <h4 className="text-[10px] font-bold tracking-widest text-slate-900 uppercase mb-6">Newsletter</h4>
+            <h4 className="text-[10px] font-bold tracking-widest text-slate-900 uppercase mb-6">{newsletterHeading}</h4>
             <p className="text-xs text-slate-500 leading-relaxed mb-4 max-w-[200px]">
-              Join our newsletter for exclusive offers and updates.
+              {newsletterDesc}
             </p>
             <div className="flex w-full mt-2">
               <input 
                 type="email" 
-                placeholder="Enter your email" 
+                placeholder={data.newsletter_placeholder || "Enter your email"} 
                 className="w-full bg-transparent border border-slate-200 border-r-0 rounded-l-sm px-4 py-2.5 text-xs focus:outline-none focus:border-slate-300"
               />
               <button 
@@ -131,11 +196,11 @@ export default function FooterVariantI({ data, themeColor, businessName, tagline
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-slate-400">
-          <p>&copy; {currentYear} {brandName}. All Rights Reserved.</p>
+          <p>{copyrightText}</p>
           <div className="flex gap-4 items-center">
-            <a href="#" className="hover:text-slate-700 transition-colors">Privacy Policy</a>
+            <a href={privacyUrl} className="hover:text-slate-700 transition-colors">Privacy Policy</a>
             <span>|</span>
-            <a href="#" className="hover:text-slate-700 transition-colors">Terms & Conditions</a>
+            <a href={termsUrl} className="hover:text-slate-700 transition-colors">Terms & Conditions</a>
           </div>
         </div>
       </div>

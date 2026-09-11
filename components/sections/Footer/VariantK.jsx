@@ -27,6 +27,35 @@ export default function FooterVariantK({
 
   const primaryColor = themeColor || '#8B5CF6';
 
+  // Auto-detect dynamic category list from the site's live products section or pages
+  let autoCategories = [];
+  if (data?.pages && Array.isArray(data.pages)) {
+    data.pages.forEach(p => {
+      p.sections?.forEach(s => {
+        const typeStr = (s.type || '').toLowerCase();
+        if ((typeStr === 'products' || typeStr === 'shop' || typeStr === 'featured_products' || typeStr === 'gallery') && s.data) {
+          if (Array.isArray(s.data.categories) && s.data.categories.length > 0) {
+            const list = s.data.categories.filter(c => c && c.id !== 'all' && (c.name || typeof c === 'string')).map(c => typeof c === 'string' ? c : c.name).filter(Boolean);
+            if (list.length > 0) autoCategories = list;
+          } else if (Array.isArray(s.data.products) && s.data.products.length > 0) {
+            const set = new Set(s.data.products.map(pr => pr.category).filter(Boolean));
+            if (set.size > 0) autoCategories = Array.from(set);
+          }
+        }
+      });
+    });
+  }
+  if (autoCategories.length === 0 && Array.isArray(data?.nav_categories) && data.nav_categories.length > 0) {
+    autoCategories = data.nav_categories;
+  }
+
+  const defaultLinks = autoCategories.length > 0 
+    ? autoCategories 
+    : ['All Products', 'Featured Collection', 'New Arrivals', 'Bestsellers', 'Gift Sets'];
+
+  const quickLinks = (Array.isArray(data.col1_links) && data.col1_links.length > 0) ? data.col1_links : (typeof data.col1_links === 'string' && data.col1_links.trim() !== '' ? data.col1_links.split(',').map(s => s.trim()).filter(Boolean) : defaultLinks);
+  const columnTitle = data.col1_title || 'QUICK LINKS';
+
   return (
     <footer className="w-full bg-[#FAF9F6] border-t border-stone-200/80 text-stone-700">
       {/* 3 Quick Features */}
@@ -39,8 +68,8 @@ export default function FooterVariantK({
           </div>
           <div className="flex flex-col items-center">
             <ShieldCheck className="w-5 h-5 text-purple-600 mb-1" />
-            <span className="text-xs font-bold uppercase tracking-wider text-stone-900">100% Authentic Gemstones</span>
-            <span className="text-[10px] text-stone-500">Certified natural healing crystals</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-900">100% Authentic Quality</span>
+            <span className="text-[10px] text-stone-500">Certified premium materials</span>
           </div>
           <div className="flex flex-col items-center">
             <RefreshCw className="w-5 h-5 text-purple-600 mb-1" />
@@ -59,7 +88,7 @@ export default function FooterVariantK({
               {businessName}
             </h2>
             <p className="text-xs text-stone-500 leading-relaxed max-w-sm mb-4">
-              {tagline}. Handpicked, energetically cleansed, and crafted with love.
+              {tagline}. Crafted with care and quality.
             </p>
             <div className="text-xs text-stone-600 space-y-1">
               <div>📍 {address}</div>
@@ -70,14 +99,12 @@ export default function FooterVariantK({
 
           <div>
             <h4 className="text-xs font-bold tracking-widest uppercase text-stone-900 mb-3">
-              QUICK LINKS
+              {columnTitle}
             </h4>
             <ul className="space-y-2 text-xs text-stone-500">
-              <li><a href="?pageId=home" className="hover:text-stone-900">All Products</a></li>
-              <li><a href="?pageId=home" className="hover:text-stone-900">Crystal Bracelets</a></li>
-              <li><a href="?pageId=home" className="hover:text-stone-900">Statement Rings</a></li>
-              <li><a href="?pageId=home" className="hover:text-stone-900">Gemstone Trees</a></li>
-              <li><a href="?pageId=home" className="hover:text-stone-900">Zodiac Collection</a></li>
+              {quickLinks.map((link, idx) => (
+                <li key={idx}><a href="?pageId=home" className="hover:text-stone-900">{link}</a></li>
+              ))}
             </ul>
           </div>
 

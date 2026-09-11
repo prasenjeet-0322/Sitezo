@@ -62,22 +62,22 @@ export default function CtaVariantD({ data, themeColor }) {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
-              className="relative w-full rounded-[2rem] overflow-hidden bg-[#14281D] h-[280px] md:h-[220px] flex items-center pl-8 md:pl-12 pr-4 shadow-2xl"
+              className="relative w-full rounded-[2rem] overflow-hidden bg-[#14281D] min-h-[250px] md:min-h-[260px] flex items-center p-8 sm:p-10 md:p-10 lg:p-10 shadow-2xl"
             >
-              <div className="relative z-10 w-full md:w-[75%] flex flex-col items-start gap-6">
-                <h2 className="text-xl md:text-2xl lg:text-3xl font-serif text-white leading-snug" style={{ fontFamily: 'Playfair Display, serif' }}>
+              <div className="relative z-10 w-full sm:max-w-[75%] lg:max-w-[75%] flex flex-col items-start justify-center gap-5">
+                <h2 className="text-xl md:text-2xl font-serif text-white leading-snug tracking-normal" style={{ fontFamily: 'Playfair Display, serif' }}>
                   {data.heading || 'LUXURY PACKAGING PERFECT FOR GIFTING'}
                 </h2>
                 <button 
                   onClick={() => showNotification("Redirecting to shop...")}
-                  className="px-6 py-3 font-bold text-xs tracking-widest uppercase text-[#14281D] bg-white transition-all hover:bg-white/90"
+                  className="px-6 py-3 font-bold text-xs tracking-widest uppercase text-[#14281D] bg-white transition-all hover:bg-white/90 shadow-md"
                 >
                   {data.button_text || 'SHOP NOW'}
                 </button>
               </div>
 
               {/* Decorative Right Image */}
-              <div className="absolute right-0 bottom-0 top-0 w-1/2 md:w-3/5 z-0 flex justify-end">
+              <div className="absolute right-0 bottom-0 top-0 w-1/2 md:w-3/5 z-0 flex justify-end pointer-events-none">
                 <div className="absolute inset-0 bg-gradient-to-r from-[#14281D] via-[#14281D]/80 to-transparent z-10 hidden sm:block"></div>
                 <img 
                   src={data.image || 'https://images.unsplash.com/photo-1599643478514-4a4e030238e8?auto=format&fit=crop&w=800&q=80'} 

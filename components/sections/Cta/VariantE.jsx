@@ -6,7 +6,7 @@ import { Globe, ShieldCheck, Gift, ArrowRight, Sparkles } from 'lucide-react';
 export default function CtaVariantE({ data = {}, themeColor }) {
   const primaryColor = themeColor || '#20B2AA'; // Teal
 
-  const pressLogos = [
+  const defaultPressLogos = [
     { name: "VOGUE", style: "font-serif font-black tracking-widest text-lg sm:text-2xl" },
     { name: "ELLE", style: "font-serif italic font-bold tracking-widest text-lg sm:text-2xl" },
     { name: "GRAZIA", style: "font-sans font-black tracking-widest text-base sm:text-xl" },
@@ -15,7 +15,7 @@ export default function CtaVariantE({ data = {}, themeColor }) {
     { name: "FEMINA", style: "font-serif tracking-widest font-black text-sm sm:text-lg" },
   ];
 
-  const trustPillars = [
+  const defaultTrustPillars = [
     {
       icon: Globe,
       title: "WORLDWIDE EXPRESS SHIPPING",
@@ -32,6 +32,9 @@ export default function CtaVariantE({ data = {}, themeColor }) {
       desc: "Every jewel arrives in our bespoke turquoise velvet box with a certificate of authenticity.",
     },
   ];
+
+  const pressLogos = (data.pressLogos && Array.isArray(data.pressLogos) && data.pressLogos.length > 0) ? data.pressLogos : defaultPressLogos;
+  const trustPillars = (data.trustPillars && Array.isArray(data.trustPillars) && data.trustPillars.length > 0) ? data.trustPillars : defaultTrustPillars;
 
   return (
     <div className="w-full bg-white">

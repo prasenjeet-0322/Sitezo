@@ -55,14 +55,14 @@ export default function TemplatePreviewPage({ params }) {
 
       {/* Preview Area */}
       <div className={`pt-[80px] pb-12 flex-grow flex justify-center transition-all duration-500`}>
-        <div className={`bg-white shadow-2xl transition-all duration-500 overflow-hidden relative ${isMobile ? 'w-[390px] rounded-[40px] border-[12px] border-slate-800 h-[844px]' : 'w-full min-h-screen'}`}>
-          <div className={`w-full h-full ${isMobile ? 'overflow-y-auto overflow-x-hidden custom-scrollbar' : ''}`}>
-            <iframe 
-              src={`/template-preview/${template.id}/iframe`} 
-              className="w-full h-full border-none bg-white"
-              title={`${template.name} Preview`}
-            />
-          </div>
+        <div className={`bg-white shadow-2xl transition-all duration-500 relative ${isMobile ? 'w-[390px] rounded-[40px] border-[12px] border-slate-800 h-[844px] overflow-hidden' : 'w-full min-h-screen overflow-hidden'}`}>
+          <iframe 
+            src={`/template-preview/${template.id}/iframe`} 
+            className={`w-full border-none bg-white block ${isMobile ? 'h-full' : 'h-full min-h-screen'}`}
+            style={isMobile ? { height: '844px' } : {}}
+            scrolling="yes"
+            title={`${template.name} Preview`}
+          />
         </div>
       </div>
     </div>

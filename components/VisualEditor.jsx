@@ -71,6 +71,182 @@ const IframePreview = ({ children, themeColor, className, onNavigate }) => {
   );
 };
 
+// Dynamic helper to extract store product categories from data
+export const getStoreCategories = (data) => {
+  let categories = [];
+  if (data?.pages && Array.isArray(data.pages)) {
+    data.pages.forEach(p => {
+      p.sections?.forEach(s => {
+        const typeStr = (s.type || '').toLowerCase();
+        if ((typeStr === 'products' || typeStr === 'shop' || typeStr === 'featured_products' || typeStr === 'gallery') && s.data) {
+          if (Array.isArray(s.data.categories) && s.data.categories.length > 0) {
+            const list = s.data.categories
+              .filter(c => c && c.id !== 'all' && (c.name || typeof c === 'string'))
+              .map(c => typeof c === 'string' ? c : c.name)
+              .filter(Boolean);
+            if (list.length > 0) categories = list;
+          } else if (Array.isArray(s.data.products) && s.data.products.length > 0) {
+            const set = new Set(s.data.products.map(pr => pr.category).filter(Boolean));
+            if (set.size > 0) categories = Array.from(set);
+          }
+        }
+      });
+    });
+  }
+  if (categories.length === 0 && Array.isArray(data?.nav_categories) && data.nav_categories.length > 0) {
+    categories = data.nav_categories;
+  }
+  return categories;
+};
+
+// Social Link Editor with dedicated Delete Button
+const SocialLinkField = ({ label, placeholder, value, onChange }) => {
+  const hasValue = Boolean(value && value.trim() !== '');
+
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between">
+        <label className="text-[10px] text-slate-600 font-bold block">{label}</label>
+        {hasValue && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            className="text-[10px] text-red-500 hover:text-red-700 hover:underline flex items-center gap-1 font-medium transition-colors"
+            title={`Delete ${label}`}
+          >
+            <Trash2 size={11} />
+            <span>Remove</span>
+          </button>
+        )}
+      </div>
+      <div className="flex items-center gap-1.5">
+        <input 
+          type="url" 
+          placeholder={placeholder} 
+          value={value || ''} 
+          onChange={e => onChange(e.target.value)} 
+          className="flex-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none font-mono" 
+        />
+        {hasValue && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 border border-slate-200 rounded-lg transition-colors"
+            title={`Delete ${label}`}
+          >
+            <Trash2 size={14} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Interactive Tag/Link Manager with (X) Delete Buttons
+const TagListManager = ({ label, links = [], onUpdate, placeholder = "Add link...", defaultSuggestions = [] }) => {
+  const [inputValue, setInputValue] = useState('');
+  
+  const items = Array.isArray(links) 
+    ? links 
+    : (typeof links === 'string' && links.trim() !== '' ? links.split(',').map(s => s.trim()).filter(Boolean) : []);
+
+  const handleDelete = (index) => {
+    const next = items.filter((_, i) => i !== index);
+    onUpdate(next);
+  };
+
+  const handleAdd = () => {
+    const val = inputValue.trim();
+    if (!val) return;
+    const splitItems = val.split(',').map(s => s.trim()).filter(Boolean);
+    onUpdate([...items, ...splitItems]);
+    setInputValue('');
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAdd();
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="text-[10px] text-slate-600 font-bold block">{label}</label>
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onUpdate([])}
+            className="text-[9px] text-red-500 hover:text-red-700 hover:underline flex items-center gap-0.5 font-medium"
+            title="Clear all links"
+          >
+            <Trash2 size={10} />
+            <span>Clear All</span>
+          </button>
+        )}
+      </div>
+
+      {/* Pill Chips with (X) Delete Button */}
+      <div className="flex flex-wrap gap-1.5 p-2 bg-white rounded-lg border border-slate-200 min-h-[38px] items-center">
+        {items.length === 0 ? (
+          <span className="text-[11px] text-slate-400 italic">No links added yet.</span>
+        ) : (
+          items.map((item, idx) => (
+            <span
+              key={idx}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 rounded-md text-xs font-medium border border-slate-200 hover:border-red-200 transition-colors"
+            >
+              <span>{item}</span>
+              <button
+                type="button"
+                onClick={() => handleDelete(idx)}
+                className="text-slate-400 hover:text-red-600 focus:outline-none p-0.5 rounded transition-colors"
+                title={`Delete "${item}"`}
+              >
+                <X size={12} />
+              </button>
+            </span>
+          ))
+        )}
+      </div>
+
+      {/* Add input */}
+      <div className="flex gap-1.5">
+        <input
+          type="text"
+          placeholder={placeholder}
+          value={inputValue}
+          onChange={e => setInputValue(e.target.value)}
+          onKeyDown={handleKeyDown}
+          className="flex-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none"
+        />
+        <button
+          type="button"
+          onClick={handleAdd}
+          disabled={!inputValue.trim()}
+          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-lg text-xs font-medium flex items-center gap-1 transition-colors"
+        >
+          <Plus size={13} />
+          <span>Add</span>
+        </button>
+      </div>
+
+      {defaultSuggestions.length > 0 && (
+        <div className="flex items-center justify-between pt-0.5">
+          <button
+            type="button"
+            onClick={() => onUpdate(defaultSuggestions)}
+            className="text-[10px] text-blue-600 hover:underline font-medium"
+          >
+            ⚡ Sync with active store categories ({defaultSuggestions.slice(0, 3).join(', ')}...)
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const defaultJewelryProducts = [
   {
     id: 1,
@@ -772,6 +948,37 @@ export default function VisualEditor({ initialData }) {
         { name: 'Ananya Verma', quote: 'Ordered for my wedding and received endless compliments. Highly recommended.' }
       ];
     }
+    if (type === 'cta') {
+      if (arrayField === 'features') {
+        return [
+          { name: 'EASY RETURNS', description: '30-day hassle free returns' },
+          { name: 'FREE SHIPPING', description: 'On orders over ₹1,999' },
+          { name: 'SECURE PAYMENT', description: '100% secure & encrypted' },
+          { name: 'LIFETIME WARRANTY', description: 'We stand behind our jewelry' },
+        ];
+      }
+      if (arrayField === 'pressLogos' || arrayField === 'tags') {
+        return [
+          { name: 'VOGUE' },
+          { name: 'ELLE' },
+          { name: 'GRAZIA' },
+          { name: 'BAZAAR' },
+          { name: 'COSMOPOLITAN' },
+          { name: 'FEMINA' },
+        ];
+      }
+    }
+    if (type === 'footer') {
+      if (arrayField === 'col1_links' || arrayField === 'shop_links') {
+        return ['All Jewelry', 'Rings', 'Necklaces', 'Earrings', 'Bracelets', 'Watches', 'Gift Cards'];
+      }
+      if (arrayField === 'col2_links' || arrayField === 'collections_links') {
+        return ['New Arrivals', 'Best Sellers', 'Diamond Collection', 'Gold Collection', 'Luxury Collection', 'Bridal Collection'];
+      }
+      if (arrayField === 'col3_links' || arrayField === 'customer_care_links') {
+        return ['About Us', 'FAQs', 'Shipping & Delivery', 'Returns & Exchanges', 'Size Guide', 'Contact Us'];
+      }
+    }
     return [];
   };
 
@@ -1016,34 +1223,269 @@ export default function VisualEditor({ initialData }) {
     if (editingSectionIndex === null) return null;
 
     if (editingSectionIndex === 'footer') {
+      const updateFooterField = (field, val) => {
+        setData(prev => ({
+          ...prev,
+          [field]: val,
+          footerData: { ...(prev.footerData || {}), [field]: val }
+        }));
+      };
+
+      const footerData = data.footerData || data || {};
+      const storeCats = getStoreCategories(data);
+      const defaultCol1 = storeCats.length > 0 ? storeCats : ['All Products', 'New Arrivals', 'Best Sellers', 'Featured'];
+
       return (
-        <div className="space-y-6">
-          <div>
-            <label className="text-[10px] uppercase font-bold text-slate-500">Footer Style</label>
-            <select value={data.footerVariant || 'A'} onChange={e => setData({...data, footerVariant: e.target.value})} className="w-full mt-1 p-2 bg-slate-900 text-white rounded text-sm border border-slate-700">
-              <option value="A">Standard 3-Column</option>
-              <option value="D">Luxury Minimal</option>
-              <option value="E">Modern Dark Bento</option>
-            </select>
+        <div className="space-y-5">
+          {/* Brand & Identity */}
+          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+            <span className="text-xs font-bold text-slate-800 uppercase block">Brand & Story</span>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">Brand / Business Name</label>
+              <input 
+                type="text" 
+                placeholder="e.g. LUMINA STORE" 
+                value={footerData.business_name || data.business_name || ''} 
+                onChange={e => updateFooterField('business_name', e.target.value)} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none" 
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">Tagline</label>
+              <input 
+                type="text" 
+                placeholder="e.g. FINE CRAFTSMANSHIP & PREMIUM QUALITY" 
+                value={footerData.tagline || data.tagline || ''} 
+                onChange={e => updateFooterField('tagline', e.target.value)} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none" 
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">Brand Description / About Paragraph</label>
+              <textarea 
+                placeholder="Quality crafted with passion and precision. Made to shine, made to last." 
+                value={footerData.description || footerData.footer_description || ''} 
+                onChange={e => updateFooterField('description', e.target.value)} 
+                rows={3} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none" 
+              />
+            </div>
           </div>
-          <div>
-            <label className="text-[10px] uppercase font-bold text-slate-500 flex items-center justify-between">
-              <span>WhatsApp Order Number</span>
-              <span className="text-emerald-600 font-bold text-[9px]">for product checkouts</span>
-            </label>
-            <input placeholder="e.g. 9876543210 (10-digit WhatsApp number)" value={data.whatsapp_number || data.whatsapp || ''} onChange={e => setData({...data, whatsapp_number: e.target.value, whatsapp: e.target.value})} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-emerald-600 outline-none" />
+
+          {/* Social Media Links with Delete Buttons */}
+          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+            <span className="text-xs font-bold text-blue-700 uppercase block">Social Media Links</span>
+            <p className="text-[10px] text-slate-500">Add full profile URLs or delete any link you don't need</p>
+            <SocialLinkField 
+              label="Instagram URL" 
+              placeholder="https://instagram.com/yourbrand" 
+              value={footerData.instagram || ''} 
+              onChange={val => updateFooterField('instagram', val)} 
+            />
+            <SocialLinkField 
+              label="Facebook URL" 
+              placeholder="https://facebook.com/yourbrand" 
+              value={footerData.facebook || ''} 
+              onChange={val => updateFooterField('facebook', val)} 
+            />
+            <SocialLinkField 
+              label="Twitter / X URL" 
+              placeholder="https://x.com/yourbrand" 
+              value={footerData.twitter || ''} 
+              onChange={val => updateFooterField('twitter', val)} 
+            />
+            <SocialLinkField 
+              label="YouTube Channel URL" 
+              placeholder="https://youtube.com/@yourbrand" 
+              value={footerData.youtube || ''} 
+              onChange={val => updateFooterField('youtube', val)} 
+            />
           </div>
-          <div>
-            <label className="text-[10px] uppercase font-bold text-slate-500">Phone</label>
-            <input placeholder="e.g. +1 (555) 123-4567" value={data.global_phone || ''} onChange={e => setData({...data, global_phone: e.target.value})} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+
+          {/* Navigation Columns with Interactive Tag Delete Buttons */}
+          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
+            <span className="text-xs font-bold text-emerald-700 uppercase block">Footer Navigation Columns</span>
+            <p className="text-[10px] text-slate-500">Manage links with delete buttons or sync with active store categories</p>
+            
+            {/* Column 1 */}
+            <div className="space-y-2">
+              <div>
+                <label className="text-[10px] text-slate-600 font-bold block mb-1">Column 1 Title</label>
+                <input 
+                  type="text" 
+                  placeholder="Shop" 
+                  value={footerData.col1_title !== undefined ? footerData.col1_title : 'Shop'} 
+                  onChange={e => updateFooterField('col1_title', e.target.value)} 
+                  className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs font-bold" 
+                />
+              </div>
+              <TagListManager
+                label="Column 1 Links / Categories"
+                links={footerData.col1_links !== undefined ? footerData.col1_links : defaultCol1}
+                onUpdate={newLinks => updateFooterField('col1_links', newLinks)}
+                placeholder="e.g. Action Figures, Plushies, Puzzles..."
+                defaultSuggestions={storeCats}
+              />
+            </div>
+
+            {/* Column 2 */}
+            <div className="pt-3 border-t border-slate-200 space-y-2">
+              <div>
+                <label className="text-[10px] text-slate-600 font-bold block mb-1">Column 2 Title</label>
+                <input 
+                  type="text" 
+                  placeholder="Collections" 
+                  value={footerData.col2_title !== undefined ? footerData.col2_title : 'Collections'} 
+                  onChange={e => updateFooterField('col2_title', e.target.value)} 
+                  className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs font-bold" 
+                />
+              </div>
+              <TagListManager
+                label="Column 2 Links"
+                links={footerData.col2_links !== undefined ? footerData.col2_links : ['New Arrivals', 'Best Sellers', 'Trending', 'Special Editions']}
+                onUpdate={newLinks => updateFooterField('col2_links', newLinks)}
+                placeholder="e.g. New Arrivals, Best Sellers..."
+              />
+            </div>
+
+            {/* Column 3 */}
+            <div className="pt-3 border-t border-slate-200 space-y-2">
+              <div>
+                <label className="text-[10px] text-slate-600 font-bold block mb-1">Column 3 Title</label>
+                <input 
+                  type="text" 
+                  placeholder="Customer Care" 
+                  value={footerData.col3_title !== undefined ? footerData.col3_title : 'Customer Care'} 
+                  onChange={e => updateFooterField('col3_title', e.target.value)} 
+                  className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs font-bold" 
+                />
+              </div>
+              <TagListManager
+                label="Column 3 Links"
+                links={footerData.col3_links !== undefined ? footerData.col3_links : ['About Us', 'FAQs', 'Shipping & Delivery', 'Returns & Exchanges', 'Contact Us']}
+                onUpdate={newLinks => updateFooterField('col3_links', newLinks)}
+                placeholder="e.g. About Us, FAQs..."
+              />
+            </div>
           </div>
-          <div>
-            <label className="text-[10px] uppercase font-bold text-slate-500">Email</label>
-            <input placeholder="e.g. contact@example.com" value={data.global_email || ''} onChange={e => setData({...data, global_email: e.target.value})} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+
+          {/* Newsletter Settings */}
+          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+            <span className="text-xs font-bold text-slate-800 uppercase block">Newsletter Section</span>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">Newsletter Title</label>
+              <input 
+                type="text" 
+                placeholder="Newsletter / JOIN THE ROYAL CIRCLE" 
+                value={footerData.newsletter_heading || ''} 
+                onChange={e => updateFooterField('newsletter_heading', e.target.value)} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">Newsletter Description</label>
+              <input 
+                type="text" 
+                placeholder="Join our newsletter for exclusive offers and updates." 
+                value={footerData.newsletter_desc || ''} 
+                onChange={e => updateFooterField('newsletter_desc', e.target.value)} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">Input Placeholder Text</label>
+              <input 
+                type="text" 
+                placeholder="Enter your email" 
+                value={footerData.newsletter_placeholder || ''} 
+                onChange={e => updateFooterField('newsletter_placeholder', e.target.value)} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+              />
+            </div>
           </div>
-          <div>
-            <label className="text-[10px] uppercase font-bold text-slate-500">Address</label>
-            <textarea placeholder="e.g. 123 Business Ave" value={data.global_address || ''} onChange={e => setData({...data, global_address: e.target.value})} rows={2} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" />
+
+          {/* Contact Info */}
+          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+            <span className="text-xs font-bold text-slate-800 uppercase block">Contact Details</span>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">WhatsApp Concierge Number</label>
+              <input 
+                type="text" 
+                placeholder="e.g. 919876543210" 
+                value={data.whatsapp_number || data.whatsapp || ''} 
+                onChange={e => {
+                  setData(prev => ({ ...prev, whatsapp_number: e.target.value, whatsapp: e.target.value }));
+                }} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">Contact Phone</label>
+              <input 
+                type="text" 
+                placeholder="e.g. +91 98765 43210" 
+                value={data.global_phone || ''} 
+                onChange={e => setData(prev => ({ ...prev, global_phone: e.target.value }))} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">Contact Email</label>
+              <input 
+                type="email" 
+                placeholder="e.g. contact@lumina.com" 
+                value={data.global_email || ''} 
+                onChange={e => setData(prev => ({ ...prev, global_email: e.target.value }))} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">Showroom / Store Address</label>
+              <textarea 
+                placeholder="123 Luxury Avenue, Design District" 
+                value={data.global_address || ''} 
+                onChange={e => setData(prev => ({ ...prev, global_address: e.target.value }))} 
+                rows={2} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+              />
+            </div>
+          </div>
+
+          {/* Legal & Copyright */}
+          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+            <span className="text-xs font-bold text-slate-800 uppercase block">Copyright & Legal Links</span>
+            <div>
+              <label className="text-[10px] text-slate-600 font-bold block mb-1">Copyright Line</label>
+              <input 
+                type="text" 
+                placeholder="© 2026 LUMINA. All Rights Reserved." 
+                value={footerData.copyright || ''} 
+                onChange={e => updateFooterField('copyright', e.target.value)} 
+                className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[10px] text-slate-600 font-bold block mb-1">Privacy Policy URL</label>
+                <input 
+                  type="text" 
+                  placeholder="# / ?pageId=privacy" 
+                  value={footerData.privacy_url || ''} 
+                  onChange={e => updateFooterField('privacy_url', e.target.value)} 
+                  className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                />
+              </div>
+              <div>
+                <label className="text-[10px] text-slate-600 font-bold block mb-1">Terms & Conditions URL</label>
+                <input 
+                  type="text" 
+                  placeholder="# / ?pageId=terms" 
+                  value={footerData.terms_url || ''} 
+                  onChange={e => updateFooterField('terms_url', e.target.value)} 
+                  className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                />
+              </div>
+            </div>
           </div>
         </div>
       );
@@ -1598,16 +2040,342 @@ export default function VisualEditor({ initialData }) {
           </div>
         )}
 
-        {/* 10. CTA */}
-        {type === 'cta' && (
-          <div className="space-y-4">
-            <div><label className="text-xs font-bold text-slate-700 uppercase">Heading</label><input type="text" value={sd.heading || sd.text || ''} onChange={e => updateSectionData('heading', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
-            <div><label className="text-xs font-bold text-slate-700 uppercase">Button Text</label><input type="text" value={sd.button_text || ''} onChange={e => updateSectionData('button_text', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
-            <div><label className="text-xs font-bold text-slate-700 uppercase flex items-center gap-2">WhatsApp Number <span className="text-emerald-600 normal-case text-[10px]">(Redirects button)</span></label><input type="text" placeholder="e.g. 919876543210" value={sd.whatsapp || sd.whatsapp_number || ''} onChange={e => updateSectionData('whatsapp', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>
-          </div>
-        )}
+        {/* 10. CTA (Trust Badges Only) */}
+        {type === 'cta' && (() => {
+          const currentFeatures = (sd.features && Array.isArray(sd.features) && sd.features.length > 0)
+            ? sd.features
+            : [
+                { name: 'EASY RETURNS', description: '30-day hassle free returns' },
+                { name: 'FREE SHIPPING', description: 'On orders over ₹1,999' },
+                { name: 'SECURE PAYMENT', description: '100% secure & encrypted' },
+                { name: 'LIFETIME WARRANTY', description: 'We stand behind our jewelry' },
+              ];
 
-        {/* 11. CART / WISHLIST */}
+          return (
+            <div className="space-y-4">
+              {/* Features & Trust Badges Editor Only */}
+              <div className="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+                <div className="flex justify-between items-center mb-3">
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 uppercase block">Trust Badges ({currentFeatures.length})</label>
+                    <span className="text-[10px] text-slate-500">Edit titles, descriptions, or delete badges</span>
+                  </div>
+                  <button 
+                    type="button" 
+                    onClick={() => addArrayItem('features', { name: 'NEW GUARANTEE', description: 'Certified authenticity & quality' })} 
+                    className="text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg flex items-center gap-1 hover:bg-blue-200 transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5"/> Add Badge
+                  </button>
+                </div>
+
+                <div className="space-y-2.5 max-h-[400px] overflow-y-auto custom-scrollbar pr-1">
+                  {currentFeatures.map((feat, i) => (
+                    <div key={i} className="p-2.5 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-2 relative">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-slate-800">Badge #{i + 1}: {feat.name || 'Feature'}</span>
+                        <button 
+                          type="button" 
+                          onClick={() => removeArrayItem('features', i)} 
+                          className="text-slate-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition-colors" 
+                          title="Delete Badge"
+                        >
+                          <Trash2 className="w-3.5 h-3.5"/>
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-[10px] text-slate-500 font-bold block mb-0.5">Badge Title</label>
+                          <input 
+                            type="text" 
+                            placeholder="e.g. EASY RETURNS" 
+                            value={feat.name || ''} 
+                            onChange={e => updateArrayData('features', i, 'name', e.target.value)} 
+                            className="w-full p-1.5 bg-white text-slate-900 rounded border border-slate-300 text-xs font-bold" 
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-slate-500 font-bold block mb-0.5">Description</label>
+                          <input 
+                            type="text" 
+                            placeholder="e.g. 30-day hassle free returns" 
+                            value={feat.description || ''} 
+                            onChange={e => updateArrayData('features', i, 'description', e.target.value)} 
+                            className="w-full p-1.5 bg-white text-slate-900 rounded border border-slate-300 text-xs" 
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* 11. FOOTER (When present in page sections) */}
+        {type === 'footer' && (() => {
+          const updateFooterField = (field, val) => updateSectionData(field, val);
+
+          return (
+            <div className="space-y-5">
+              {/* Brand & Identity */}
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <span className="text-xs font-bold text-slate-800 uppercase block">Brand & Story</span>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">Brand / Business Name</label>
+                  <input 
+                    type="text" 
+                    placeholder="e.g. LUMINA STORE" 
+                    value={sd.business_name || data.business_name || ''} 
+                    onChange={e => updateFooterField('business_name', e.target.value)} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none" 
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">Tagline</label>
+                  <input 
+                    type="text" 
+                    placeholder="e.g. FINE CRAFTSMANSHIP & PREMIUM QUALITY" 
+                    value={sd.tagline || data.tagline || ''} 
+                    onChange={e => updateFooterField('tagline', e.target.value)} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none" 
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">Brand Description / About Paragraph</label>
+                  <textarea 
+                    placeholder="Quality crafted with passion and precision. Made to shine, made to last." 
+                    value={sd.description || sd.footer_description || ''} 
+                    onChange={e => updateFooterField('description', e.target.value)} 
+                    rows={3} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs focus:border-blue-600 outline-none" 
+                  />
+                </div>
+              </div>
+
+              {/* Social Media Links with Delete Buttons */}
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <span className="text-xs font-bold text-blue-700 uppercase block">Social Media Links</span>
+                <p className="text-[10px] text-slate-500">Add full profile URLs or delete any link you don't need</p>
+                <SocialLinkField 
+                  label="Instagram URL" 
+                  placeholder="https://instagram.com/yourbrand" 
+                  value={sd.instagram || ''} 
+                  onChange={val => updateFooterField('instagram', val)} 
+                />
+                <SocialLinkField 
+                  label="Facebook URL" 
+                  placeholder="https://facebook.com/yourbrand" 
+                  value={sd.facebook || ''} 
+                  onChange={val => updateFooterField('facebook', val)} 
+                />
+                <SocialLinkField 
+                  label="Twitter / X URL" 
+                  placeholder="https://x.com/yourbrand" 
+                  value={sd.twitter || ''} 
+                  onChange={val => updateFooterField('twitter', val)} 
+                />
+                <SocialLinkField 
+                  label="YouTube Channel URL" 
+                  placeholder="https://youtube.com/@yourbrand" 
+                  value={sd.youtube || ''} 
+                  onChange={val => updateFooterField('youtube', val)} 
+                />
+              </div>
+
+              {/* Navigation Columns with Interactive Tag Delete Buttons */}
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
+                <span className="text-xs font-bold text-emerald-700 uppercase block">Footer Navigation Columns</span>
+                <p className="text-[10px] text-slate-500">Manage links with delete buttons or sync with active store categories</p>
+                
+                {/* Column 1 */}
+                <div className="space-y-2">
+                  <div>
+                    <label className="text-[10px] text-slate-600 font-bold block mb-1">Column 1 Title</label>
+                    <input 
+                      type="text" 
+                      placeholder="Shop" 
+                      value={sd.col1_title !== undefined ? sd.col1_title : 'Shop'} 
+                      onChange={e => updateFooterField('col1_title', e.target.value)} 
+                      className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs font-bold" 
+                    />
+                  </div>
+                  <TagListManager
+                    label="Column 1 Links / Categories"
+                    links={sd.col1_links !== undefined ? sd.col1_links : (getStoreCategories(data).length > 0 ? getStoreCategories(data) : ['All Products', 'New Arrivals', 'Best Sellers', 'Featured'])}
+                    onUpdate={newLinks => updateFooterField('col1_links', newLinks)}
+                    placeholder="e.g. Action Figures, Plushies, Puzzles..."
+                    defaultSuggestions={getStoreCategories(data)}
+                  />
+                </div>
+
+                {/* Column 2 */}
+                <div className="pt-3 border-t border-slate-200 space-y-2">
+                  <div>
+                    <label className="text-[10px] text-slate-600 font-bold block mb-1">Column 2 Title</label>
+                    <input 
+                      type="text" 
+                      placeholder="Collections" 
+                      value={sd.col2_title !== undefined ? sd.col2_title : 'Collections'} 
+                      onChange={e => updateFooterField('col2_title', e.target.value)} 
+                      className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs font-bold" 
+                    />
+                  </div>
+                  <TagListManager
+                    label="Column 2 Links"
+                    links={sd.col2_links !== undefined ? sd.col2_links : ['New Arrivals', 'Best Sellers', 'Trending', 'Special Editions']}
+                    onUpdate={newLinks => updateFooterField('col2_links', newLinks)}
+                    placeholder="e.g. New Arrivals, Best Sellers..."
+                  />
+                </div>
+
+                {/* Column 3 */}
+                <div className="pt-3 border-t border-slate-200 space-y-2">
+                  <div>
+                    <label className="text-[10px] text-slate-600 font-bold block mb-1">Column 3 Title</label>
+                    <input 
+                      type="text" 
+                      placeholder="Customer Care" 
+                      value={sd.col3_title !== undefined ? sd.col3_title : 'Customer Care'} 
+                      onChange={e => updateFooterField('col3_title', e.target.value)} 
+                      className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs font-bold" 
+                    />
+                  </div>
+                  <TagListManager
+                    label="Column 3 Links"
+                    links={sd.col3_links !== undefined ? sd.col3_links : ['About Us', 'FAQs', 'Shipping & Delivery', 'Returns & Exchanges', 'Contact Us']}
+                    onUpdate={newLinks => updateFooterField('col3_links', newLinks)}
+                    placeholder="e.g. About Us, FAQs..."
+                  />
+                </div>
+              </div>
+
+              {/* Newsletter Settings */}
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <span className="text-xs font-bold text-slate-800 uppercase block">Newsletter Section</span>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">Newsletter Title</label>
+                  <input 
+                    type="text" 
+                    placeholder="Newsletter / JOIN THE ROYAL CIRCLE" 
+                    value={sd.newsletter_heading || ''} 
+                    onChange={e => updateFooterField('newsletter_heading', e.target.value)} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">Newsletter Description</label>
+                  <input 
+                    type="text" 
+                    placeholder="Join our newsletter for exclusive offers and updates." 
+                    value={sd.newsletter_desc || ''} 
+                    onChange={e => updateFooterField('newsletter_desc', e.target.value)} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">Input Placeholder Text</label>
+                  <input 
+                    type="text" 
+                    placeholder="Enter your email" 
+                    value={sd.newsletter_placeholder || ''} 
+                    onChange={e => updateFooterField('newsletter_placeholder', e.target.value)} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                  />
+                </div>
+              </div>
+
+              {/* Contact Info */}
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <span className="text-xs font-bold text-slate-800 uppercase block">Contact Details</span>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">WhatsApp Concierge Number</label>
+                  <input 
+                    type="text" 
+                    placeholder="e.g. 919876543210" 
+                    value={sd.whatsapp_number || sd.whatsapp || data.whatsapp_number || ''} 
+                    onChange={e => {
+                      updateFooterField('whatsapp_number', e.target.value);
+                      updateFooterField('whatsapp', e.target.value);
+                    }} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">Contact Phone</label>
+                  <input 
+                    type="text" 
+                    placeholder="e.g. +91 98765 43210" 
+                    value={sd.phone || data.global_phone || ''} 
+                    onChange={e => updateFooterField('phone', e.target.value)} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">Contact Email</label>
+                  <input 
+                    type="email" 
+                    placeholder="e.g. contact@lumina.com" 
+                    value={sd.email || data.global_email || ''} 
+                    onChange={e => updateFooterField('email', e.target.value)} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">Showroom / Store Address</label>
+                  <textarea 
+                    placeholder="123 Luxury Avenue, Design District" 
+                    value={sd.address || data.global_address || ''} 
+                    onChange={e => updateFooterField('address', e.target.value)} 
+                    rows={2} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                  />
+                </div>
+              </div>
+
+              {/* Legal & Copyright */}
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <span className="text-xs font-bold text-slate-800 uppercase block">Copyright & Legal Links</span>
+                <div>
+                  <label className="text-[10px] text-slate-600 font-bold block mb-1">Copyright Line</label>
+                  <input 
+                    type="text" 
+                    placeholder="© 2026 LUMINA. All Rights Reserved." 
+                    value={sd.copyright || ''} 
+                    onChange={e => updateFooterField('copyright', e.target.value)} 
+                    className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] text-slate-600 font-bold block mb-1">Privacy Policy URL</label>
+                    <input 
+                      type="text" 
+                      placeholder="# / ?pageId=privacy" 
+                      value={sd.privacy_url || ''} 
+                      onChange={e => updateFooterField('privacy_url', e.target.value)} 
+                      className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-600 font-bold block mb-1">Terms & Conditions URL</label>
+                    <input 
+                      type="text" 
+                      placeholder="# / ?pageId=terms" 
+                      value={sd.terms_url || ''} 
+                      onChange={e => updateFooterField('terms_url', e.target.value)} 
+                      className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-xs" 
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* 12. CART / WISHLIST */}
         {(type === 'cart' || type === 'wishlist') && (
           <div className="space-y-4">
             <div><label className="text-xs font-bold text-slate-700 uppercase">WhatsApp Checkout Number</label><input type="text" placeholder="e.g. 919876543210" value={sd.whatsapp_number || ''} onChange={e => updateSectionData('whatsapp_number', e.target.value)} className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" /></div>

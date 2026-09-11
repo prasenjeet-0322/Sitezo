@@ -243,16 +243,18 @@ export default function TemplateExplorerModal({
                 </span>
               </div>
 
-              {/* Flexible Category Pro-Tip Banner */}
-              <div className="mb-3 p-2 sm:p-2.5 rounded-xl bg-gradient-to-r from-amber-50/90 via-orange-50/60 to-indigo-50/70 border border-amber-200/80 shadow-2xs flex items-start gap-2 text-slate-700 shrink-0">
-                <span className="text-xs sm:text-sm shrink-0 mt-0.5">💡</span>
-                <div className="text-[10px] leading-relaxed">
-                  <span className="font-extrabold text-amber-900">Universal Templates: </span>
-                  <span className="text-slate-700">
-                    You can use <strong>ANY template for ANY category!</strong> (e.g. Love a jewellery template design but run a toy store, bakery, or fashion brand? Simply select it — our AI will automatically tailor the layout, text, colors, and products to your business).
-                  </span>
+              {/* Universal Catalog Special Note (displayed only for Universal Catalog) */}
+              {selectedCategory === 'universal-catalog' && (
+                <div className="mb-3 p-2 sm:p-2.5 rounded-xl bg-gradient-to-r from-purple-50/90 via-indigo-50/70 to-amber-50/80 border border-purple-200/80 shadow-2xs flex items-start gap-2 text-slate-700 shrink-0">
+                  <span className="text-xs sm:text-sm shrink-0 mt-0.5">💡</span>
+                  <div className="text-[10px] leading-relaxed">
+                    <span className="font-extrabold text-purple-900">Universal Catalog: </span>
+                    <span className="text-slate-700">
+                      You can use this storefront template for <strong>ANY product category or business niche</strong> (e.g. Toys, Books, Jewellery, Electronics, Fashion, Bakery, Home Decor, etc.). Simply select it — our AI and visual editor will automatically adapt all circular categories, product items, and store links to your preferences!
+                    </span>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Templates Grid Content */}
               {filteredTemplates.length === 0 ? (
