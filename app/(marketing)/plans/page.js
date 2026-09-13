@@ -112,7 +112,9 @@ export default function PlansPage() {
               </h3>
               
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                Don't want to set it up yourself? Our team can design, build, and configure your website for you personally with a <strong className="text-white font-bold">one-time investment starting at ₹2,999</strong> (paired with your hosting plan).
+                Don't want to set it up yourself? Our team can design, build, and configure your website for you personally with a <strong className="text-white font-bold">one-time investment starting at ₹2,999*</strong> (paired with your hosting plan).
+                <br />
+                <span className="text-xs text-slate-400 mt-1 inline-block">* Prices may increase based on custom requirements.</span>
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">

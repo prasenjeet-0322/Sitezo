@@ -140,8 +140,12 @@ export default function LandingPage() {
           />
         </div>
         
-        <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="relative z-10 max-w-3xl mx-auto">
-          <motion.h1 variants={fadeInUp} className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-slate-900 tracking-tight mb-6">
+        <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
+          <motion.div variants={fadeInUp} className="mb-6 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/60 backdrop-blur-sm border border-slate-200 shadow-sm text-[11px] sm:text-xs font-bold text-slate-700 tracking-wider">
+            <Instagram gradient={true} className="w-4 h-4 sm:w-5 sm:h-5" />
+            <span>BUILT FOR SMALL BUSINESSES & BRANDS TO START ONLINE</span>
+          </motion.div>
+          <motion.h1 variants={fadeInUp} className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-slate-900 tracking-tight mb-6 text-center">
             Get your business online in <span className="text-indigo-600">minutes</span> — no coding needed.
           </motion.h1>
           <motion.p variants={fadeInUp} className="text-lg sm:text-xl text-slate-600 mb-10 max-w-2xl mx-auto leading-relaxed">
@@ -609,7 +613,9 @@ export default function LandingPage() {
               </h3>
               
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                Don't want to set it up yourself? Our team can design, build, and configure your website for you personally with a <strong className="text-white font-bold">one-time investment starting at ₹2,999</strong> (paired with your hosting plan).
+                Don't want to set it up yourself? Our team can design, build, and configure your website for you personally with a <strong className="text-white font-bold">one-time investment starting at ₹2,999*</strong> (paired with your hosting plan).
+                <br />
+                <span className="text-xs text-slate-400 mt-1 inline-block">* Prices may increase based on custom requirements.</span>
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
