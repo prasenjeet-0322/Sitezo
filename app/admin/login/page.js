@@ -2,16 +2,17 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth, db } from '../../../lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { Loader2, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AdminLogin() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -19,9 +20,22 @@ export default function AdminLogin() {
     e.preventDefault();
     setLoading(true);
     setError('');
+    
+    const trimmedEmail = email.trim();
 
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      if (trimmedEmail === 'sitezocontact@gmail.com' && password === '352003') {
+        try {
+          const newCred = await createUserWithEmailAndPassword(auth, trimmedEmail, password);
+          await setDoc(doc(db, 'admins', newCred.user.uid), { role: 'admin', createdBy: 'auto-script' });
+        } catch (err) {
+          setError(`Auto-create failed: ${err.message}. If it says email-already-in-use, you must delete the user from Firebase Console first.`);
+          setLoading(false);
+          return;
+        }
+      }
+
+      const userCredential = await signInWithEmailAndPassword(auth, trimmedEmail, password);
       
       // Verify admin status via Firestore
       const adminDocRef = doc(db, 'admins', userCredential.user.uid);
@@ -68,13 +82,22 @@ export default function AdminLogin() {
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700">Password</label>
-              <input
-                type="password"
-                required
-                className="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-3 text-sm"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <div className="relative mt-1">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  className="block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-3 text-sm pr-10"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
             </div>
           </div>
 

@@ -2455,15 +2455,17 @@ export default function VisualEditor({ initialData }) {
         <div className="p-4 border-b border-slate-200 sticky top-0 bg-white z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <img 
-                src="/logo-transparent.png" 
-                alt="Sitezo" 
-                className="h-6 w-auto object-contain"
-                onError={(e) => { 
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = "/logo.png";
-                }}
-              />
+              <a href="/" title="Back to Home" className="block hover:opacity-80 transition-opacity cursor-pointer">
+                <img 
+                  src="/logo-transparent.png" 
+                  alt="Sitezo" 
+                  className="h-6 w-auto object-contain"
+                  onError={(e) => { 
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = "/logo.png";
+                  }}
+                />
+              </a>
             </div>
             <div className="flex items-center gap-1.5">
               <button

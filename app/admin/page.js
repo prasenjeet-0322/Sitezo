@@ -73,6 +73,41 @@ export default function AdminDashboard() {
     (c.ownerEmail || '').toLowerCase().includes(search.toLowerCase())
   );
 
+  const [selectedIds, setSelectedIds] = useState([]);
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    if (confirm(`Are you sure you want to delete ${selectedIds.length} selected clients? This cannot be undone.`)) {
+      try {
+        setLoading(true);
+        await Promise.all(selectedIds.map(id => deleteDoc(doc(db, 'clients', id))));
+        setClients(clients.filter(c => !selectedIds.includes(c.id)));
+        setSelectedIds([]);
+      } catch (error) {
+        console.error("Error deleting clients:", error);
+        alert("Failed to delete some clients.");
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      setSelectedIds(filteredClients.map(c => c.id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  const handleSelectOne = (e, id) => {
+    if (e.target.checked) {
+      setSelectedIds(prev => [...prev, id]);
+    } else {
+      setSelectedIds(prev => prev.filter(selectedId => selectedId !== id));
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
@@ -124,7 +159,17 @@ export default function AdminDashboard() {
         {/* Clients Table */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-50">
-            <h2 className="text-xl font-bold">Client Directory</h2>
+            <div className="flex items-center gap-4">
+              <h2 className="text-xl font-bold">Client Directory</h2>
+              {selectedIds.length > 0 && (
+                <button 
+                  onClick={handleBulkDelete}
+                  className="flex items-center gap-2 text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors border border-red-200"
+                >
+                  <Trash2 className="w-4 h-4" /> Delete ({selectedIds.length})
+                </button>
+              )}
+            </div>
             <div className="relative w-full sm:w-72">
               <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input 
@@ -141,6 +186,14 @@ export default function AdminDashboard() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-white border-b border-slate-200 text-sm font-semibold tracking-wide text-slate-500 uppercase">
+                  <th className="px-6 py-4 w-12 text-center">
+                    <input 
+                      type="checkbox" 
+                      className="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                      onChange={handleSelectAll}
+                      checked={filteredClients.length > 0 && selectedIds.length === filteredClients.length}
+                    />
+                  </th>
                   <th className="px-6 py-4">Business</th>
                   <th className="px-6 py-4">Template</th>
                   <th className="px-6 py-4">Plan</th>
@@ -150,7 +203,7 @@ export default function AdminDashboard() {
               <tbody className="divide-y divide-slate-100">
                 {filteredClients.length === 0 ? (
                   <tr>
-                    <td colSpan="4" className="px-6 py-8 text-center text-slate-500">
+                    <td colSpan="5" className="px-6 py-8 text-center text-slate-500">
                       No clients found matching "{search}"
                     </td>
                   </tr>
@@ -162,6 +215,14 @@ export default function AdminDashboard() {
                     return (
                       <Fragment key={client.id}>
                         <tr className={`hover:bg-slate-50 transition-colors cursor-pointer ${isExpanded ? 'bg-slate-50' : 'bg-white'}`} onClick={() => setExpandedId(isExpanded ? null : client.id)}>
+                          <td className="px-6 py-4 text-center" onClick={(e) => e.stopPropagation()}>
+                            <input 
+                              type="checkbox" 
+                              className="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                              checked={selectedIds.includes(client.id)}
+                              onChange={(e) => handleSelectOne(e, client.id)}
+                            />
+                          </td>
                           <td className="px-6 py-4">
                             <div className="font-bold text-slate-900 text-lg">{client.business_name}</div>
                             <div className="text-sm text-slate-500">{client.ownerEmail}</div>
@@ -203,7 +264,7 @@ export default function AdminDashboard() {
                         </tr>
                         {isExpanded && (
                           <tr className="bg-slate-50 border-b-4 border-slate-200">
-                            <td colSpan="4" className="px-6 py-6 border-t border-slate-200">
+                            <td colSpan="5" className="px-6 py-6 border-t border-slate-200">
                               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                                 {/* Details Column */}
                                 <div className="space-y-4">
