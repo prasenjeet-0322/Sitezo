@@ -15,22 +15,23 @@ const IframePreview = ({ children, themeColor, className, onNavigate }) => {
   const [contentRef, setContentRef] = useState(null);
   const mountNode = contentRef?.contentWindow?.document?.body;
 
+  // Inject CSS and handle clicks once when contentRef is ready
   useEffect(() => {
     if (contentRef && contentRef.contentWindow) {
       const doc = contentRef.contentWindow.document;
-      doc.head.innerHTML = '';
-      Array.from(document.head.querySelectorAll('style, link[rel="stylesheet"]')).forEach(node => {
-        doc.head.appendChild(node.cloneNode(true));
-      });
-      doc.body.style.margin = '0';
-      doc.body.style.padding = '0';
-      doc.body.style.backgroundColor = 'transparent';
       
-      const parentStyle = window.getComputedStyle(document.body);
-      doc.body.style.fontFamily = parentStyle.fontFamily;
-
-      if (themeColor) {
-        doc.documentElement.style.setProperty('--theme-color', themeColor);
+      if (!doc.head.dataset.stylesInjected) {
+        doc.head.innerHTML = '';
+        Array.from(document.head.querySelectorAll('style, link[rel="stylesheet"]')).forEach(node => {
+          doc.head.appendChild(node.cloneNode(true));
+        });
+        doc.body.style.margin = '0';
+        doc.body.style.padding = '0';
+        doc.body.style.backgroundColor = 'transparent';
+        
+        const parentStyle = window.getComputedStyle(document.body);
+        doc.body.style.fontFamily = parentStyle.fontFamily;
+        doc.head.dataset.stylesInjected = "true";
       }
 
       const handleClick = (e) => {
@@ -57,7 +58,14 @@ const IframePreview = ({ children, themeColor, className, onNavigate }) => {
         doc.body.removeEventListener('click', handleClick);
       };
     }
-  }, [contentRef, themeColor, onNavigate]);
+  }, [contentRef, onNavigate]);
+
+  // Update theme color independently to avoid CSS remount flash
+  useEffect(() => {
+    if (contentRef && contentRef.contentWindow && themeColor) {
+      contentRef.contentWindow.document.documentElement.style.setProperty('--theme-color', themeColor);
+    }
+  }, [contentRef, themeColor]);
 
   return (
     <iframe
@@ -1578,6 +1586,30 @@ export default function VisualEditor({ initialData }) {
               />
             </div>
             
+            <div className="border-t border-slate-200 pt-4 pb-4">
+              <label className="text-xs font-bold text-slate-700 uppercase block mb-3">Top Announcement Banner</label>
+              
+              <label className="flex items-center gap-2 mb-3 cursor-pointer">
+                <input 
+                  type="checkbox" 
+                  checked={sd.hide_announcement !== true}
+                  onChange={e => updateSectionData('hide_announcement', !e.target.checked)}
+                  className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                />
+                <span className="text-sm font-semibold text-slate-700">Show Top Banner</span>
+              </label>
+
+              {sd.hide_announcement !== true && (
+                <input 
+                  type="text" 
+                  placeholder="e.g. FREE SHIPPING ON ALL ORDERS OVER $100" 
+                  value={sd.announcement !== undefined ? sd.announcement : 'FREE SHIPPING ON ALL ORDERS OVER $100'} 
+                  onChange={e => updateSectionData('announcement', e.target.value)} 
+                  className="w-full p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" 
+                />
+              )}
+            </div>
+
             <div className="border-t border-slate-200 pt-4">
               <label className="text-xs font-bold text-slate-700 uppercase block mb-3">Side Navbar Links (Categories)</label>
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 max-h-48 overflow-y-auto">
@@ -2626,20 +2658,7 @@ export default function VisualEditor({ initialData }) {
           )}
         </div>
 
-        <div className="p-4 border-t border-slate-200 sticky bottom-0 bg-white flex gap-3 shadow-sm">
-          <button 
-            onClick={() => window.open(`/site/${data.slug || publishSlug}`, '_blank')}
-            className="flex-1 bg-slate-100 border border-slate-300 hover:bg-slate-200 text-slate-700 font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
-          >
-            <ExternalLink className="w-4 h-4" /> Preview
-          </button>
-          <button 
-            onClick={handlePublishClick}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-2 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm shadow-sm"
-          >
-            <Rocket className="w-4 h-4" /> Publish Site
-          </button>
-        </div>
+
       </div>
 
       {/* LIVE PREVIEW CANVAS */}
@@ -2676,10 +2695,22 @@ export default function VisualEditor({ initialData }) {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="text-[11px] font-medium text-slate-500 hidden sm:flex items-center gap-2 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200">
+            <div className="text-[11px] font-medium text-slate-500 hidden sm:flex items-center gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>{viewportMode === 'mobile' ? 'Mobile Viewport (390px Realistic Preview)' : 'Desktop Viewport (Full Width Preview)'}</span>
             </div>
+            <button 
+              onClick={() => window.open(`/site/${data.slug || publishSlug}`, '_blank')}
+              className="bg-slate-100 border border-slate-300 hover:bg-slate-200 text-slate-700 font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5 text-xs"
+            >
+              <ExternalLink className="w-3.5 h-3.5" /> Preview
+            </button>
+            <button 
+              onClick={handlePublishClick}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5 text-xs shadow-sm"
+            >
+              <Rocket className="w-3.5 h-3.5" /> Publish Site
+            </button>
           </div>
         </div>
 
@@ -2919,7 +2950,7 @@ export default function VisualEditor({ initialData }) {
       
       {/* Plan Selection Modal */}
       {showPlanModal && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-sans">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4 font-sans">
           <div className="bg-white rounded-3xl w-full max-w-5xl p-6 md:p-10 relative max-h-[90vh] overflow-y-auto">
             <button onClick={() => setShowPlanModal(false)} className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-900 bg-slate-100 rounded-full transition-colors">
               <X className="w-5 h-5" />
@@ -2980,7 +3011,7 @@ export default function VisualEditor({ initialData }) {
 
       {/* Warning Modal */}
       {showWarningModal && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[60] flex items-center justify-center p-4 font-sans">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4 font-sans">
           <div className="bg-white rounded-3xl w-full max-w-md p-6 sm:p-8 shadow-2xl relative">
             <div className="flex justify-center mb-6">
               <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center">

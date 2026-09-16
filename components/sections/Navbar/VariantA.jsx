@@ -41,14 +41,16 @@ export default function NavbarVariantA({ data = {}, themeColor }) {
   return (
     <div className="w-full relative z-50">
       {/* Top Banner */}
-      <div 
-        className="w-full py-2 px-4 flex items-center justify-center gap-2 text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-bold text-white relative z-50"
-        style={{ backgroundColor: topBarColor }}
-      >
-        <Sparkles className="w-3 h-3 md:w-4 md:h-4" style={{ color: primaryColor }} />
-        <span>{data.announcement || "FREE SHIPPING ON ALL ORDERS OVER $100"}</span>
-        <Sparkles className="w-3 h-3 md:w-4 md:h-4 hidden sm:inline" style={{ color: primaryColor }} />
-      </div>
+      {data.hide_announcement !== true && (
+        <div 
+          className="w-full py-2 px-4 flex items-center justify-center gap-2 text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-bold text-white relative z-50"
+          style={{ backgroundColor: topBarColor }}
+        >
+          <Sparkles className="w-3 h-3 md:w-4 md:h-4" style={{ color: primaryColor }} />
+          <span>{data.announcement !== undefined ? data.announcement : "FREE SHIPPING ON ALL ORDERS OVER $100"}</span>
+          <Sparkles className="w-3 h-3 md:w-4 md:h-4 hidden sm:inline" style={{ color: primaryColor }} />
+        </div>
+      )}
 
       {/* Main Navbar */}
       <nav 
