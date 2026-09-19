@@ -13,15 +13,15 @@ export default function ServicesVariantE({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 bg-slate-950 text-white overflow-hidden">
+    <section className="py-16 md:py-24 bg-slate-950 text-white overflow-hidden">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div className="mb-16 md:mb-24 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div className="mb-12 md:mb-24 flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-8">
           <div className="max-w-2xl">
-            <h2 className="text-5xl md:text-5xl font-black tracking-tighter leading-none mb-6">
+            <h2 className="text-4xl md:text-5xl font-black tracking-tighter leading-none mb-4 md:mb-6">
               Our <span style={{ color: themeColor }}>Capabilities.</span>
             </h2>
-            <p className="text-xl text-slate-400 font-light max-w-lg">
+            <p className="text-lg md:text-xl text-slate-400 font-light max-w-lg">
               We bring expertise, precision, and innovation to every project we touch.
             </p>
           </div>
@@ -35,13 +35,13 @@ export default function ServicesVariantE({ data, themeColor }) {
               <div key={index} className="border-b border-slate-800">
                 <button 
                   onClick={() => setActiveIndex(isActive ? null : index)}
-                  className="w-full py-8 md:py-12 flex items-center justify-between text-left group transition-colors hover:bg-slate-900/50 px-4 md:px-8 -mx-4 md:-mx-8 rounded-2xl"
+                  className="w-full py-6 md:py-12 flex items-center justify-between text-left group transition-colors hover:bg-slate-900/50 px-2 sm:px-4 md:px-8 rounded-2xl"
                 >
-                  <div className="flex items-center gap-6 md:gap-12">
-                    <span className="text-xl md:text-2xl font-mono text-slate-600 group-hover:text-slate-400 transition-colors">
+                  <div className="flex items-center gap-4 md:gap-12">
+                    <span className="text-base md:text-2xl font-mono text-slate-600 group-hover:text-slate-400 transition-colors flex-shrink-0">
                       0{index + 1}
                     </span>
-                    <h3 className={`text-3xl md:text-5xl font-bold tracking-tight transition-colors ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
+                    <h3 className={`text-2xl md:text-5xl font-bold tracking-tight transition-colors ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
                       {service.name}
                     </h3>
                   </div>
@@ -63,7 +63,7 @@ export default function ServicesVariantE({ data, themeColor }) {
                       transition={{ duration: 0.4, ease: "easeInOut" }}
                       className="overflow-hidden"
                     >
-                      <div className="pb-12 px-4 md:px-8 -mx-4 md:-mx-8 pt-4 flex flex-col md:flex-row md:items-start gap-8 md:gap-16">
+                      <div className="pb-8 md:pb-12 px-2 sm:px-4 md:px-8 pt-2 md:pt-4 flex flex-col md:flex-row md:items-start gap-6 md:gap-16">
                         <p className="text-xl text-slate-300 font-light leading-relaxed flex-1">
                           {service.description}
                         </p>

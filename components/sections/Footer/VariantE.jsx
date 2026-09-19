@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export default function FooterVariantE({ businessName, tagline, phone, email, address, themeColor, data, currentSlug }) {
   return (
-    <footer className="bg-[#0a0a0a] text-white pt-24 pb-8 border-t border-slate-900 relative overflow-hidden">
+    <footer className="bg-[#0a0a0a] text-white pt-16 sm:pt-24 pb-8 border-t border-slate-900 relative overflow-hidden">
       {/* Subtle background glow */}
       <div 
         className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[800px] h-[400px] blur-[120px] rounded-full opacity-20 pointer-events-none"
@@ -14,7 +14,7 @@ export default function FooterVariantE({ businessName, tagline, phone, email, ad
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 mb-16">
           
           {/* Main Brand Box */}
-          <div className="lg:col-span-5 bg-slate-900/50 border border-slate-800 rounded-3xl p-10 flex flex-col justify-between backdrop-blur-md">
+          <div className="lg:col-span-5 bg-slate-900/50 border border-slate-800 rounded-3xl p-6 sm:p-10 flex flex-col justify-between backdrop-blur-md">
             <div>
               <h3 className="text-3xl font-black tracking-tight mb-4">{businessName}</h3>
               <p className="text-slate-400 font-light leading-relaxed mb-8">{tagline}</p>

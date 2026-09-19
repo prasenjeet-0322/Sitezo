@@ -6,7 +6,7 @@ export default function ContactVariantC({ data, themeColor }) {
   const email = data.contactEmail || 'hello@example.com';
 
   return (
-    <section id="contact" className="py-24 md:py-16 bg-[#fafafa] relative overflow-hidden text-slate-900 border-t border-slate-200">
+    <section id="contact" className="py-16 md:py-24 bg-[#fafafa] relative overflow-hidden text-slate-900 border-t border-slate-200">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20">

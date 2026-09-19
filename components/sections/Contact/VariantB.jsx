@@ -6,7 +6,7 @@ export default function ContactVariantB({ data, themeColor }) {
   const phone = data.contactPhone || '+1 (555) 000-0000';
 
   return (
-    <section id="contact" className="py-24 md:py-16 bg-[#050505] relative overflow-hidden">
+    <section id="contact" className="py-16 md:py-24 bg-[#050505] relative overflow-hidden">
       
       {/* Dark Tech Background */}
       <div 

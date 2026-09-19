@@ -21,7 +21,7 @@ export default function ProductsVariantB({ data = {}, themeColor }) {
   };
 
   return (
-    <section className="py-24 md:py-16 bg-[#050505] relative overflow-hidden">
+    <section className="py-16 md:py-24 bg-[#050505] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         <motion.div 

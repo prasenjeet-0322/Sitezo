@@ -10,7 +10,7 @@ export default function ServicesVariantC({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-16 bg-[#fafafa] relative overflow-hidden text-slate-900">
+    <section className="py-16 md:py-24 bg-[#fafafa] relative overflow-hidden text-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="text-center mb-24">

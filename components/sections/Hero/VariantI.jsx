@@ -37,14 +37,14 @@ export default function HeroVariantI({ data, themeColor }) {
       <div className="relative z-10 max-w-4xl mx-auto px-4 text-center mt-20">
         
         {/* Orbiting Icons */}
-        <div className="flex justify-center items-center gap-4 md:gap-8 mb-12 h-16">
+        <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-4 md:gap-8 mb-10 md:mb-12">
           {orbitIcons.map((icon, idx) => (
             <motion.div
               key={idx}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 + (idx * 0.1) }}
-              className={`w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-white shadow-xl shadow-slate-200/50 flex items-center justify-center p-3 border border-slate-100 ${idx === 3 ? 'scale-125 z-20 border-blue-200' : 'z-10'}`}
+              className={`w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 rounded-2xl bg-white shadow-xl shadow-slate-200/50 flex items-center justify-center p-2 sm:p-3 border border-slate-100 ${idx === 3 ? 'scale-125 z-20 border-blue-200' : 'z-10'}`}
               style={idx === 3 ? { borderColor: themeColor || '#3B82F6', boxShadow: `0 20px 25px -5px ${(themeColor || '#3B82F6')}40` } : {}}
             >
               <img src={icon} alt="tech icon" className="w-full h-full object-contain" />
@@ -63,7 +63,7 @@ export default function HeroVariantI({ data, themeColor }) {
             {data.business_name || 'The Tech Partner'}
           </div>
 
-          <h1 className="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.1] mb-8">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.1] mb-6 md:mb-8">
             Built For <br className="hidden md:block"/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-500">
               Growing Companies

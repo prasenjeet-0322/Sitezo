@@ -10,7 +10,7 @@ export default function AboutVariantE({ data, themeColor }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Top Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-12 mb-24">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 md:gap-12 mb-12 md:mb-24">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -44,7 +44,7 @@ export default function AboutVariantE({ data, themeColor }) {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 1, ease: "easeOut" }}
-          className="w-full h-[50vh] md:h-[70vh] rounded-[2rem] md:rounded-[4rem] overflow-hidden relative mb-24"
+          className="w-full h-[40vh] sm:h-[50vh] md:h-[70vh] rounded-[2rem] md:rounded-[4rem] overflow-hidden relative mb-12 md:mb-24"
         >
           <div className="absolute inset-0 bg-slate-900/20 mix-blend-multiply z-10" />
           <img 

@@ -10,7 +10,7 @@ export default function TestimonialsVariantA({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-16 bg-slate-50 relative overflow-hidden text-slate-900">
+    <section className="py-16 md:py-24 bg-slate-50 relative overflow-hidden text-slate-900">
       
       {/* Decorative Background blur */}
       <div 
@@ -25,7 +25,7 @@ export default function TestimonialsVariantA({ data, themeColor }) {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-5xl font-black tracking-tight mb-4"
+            className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight mb-4"
           >
             Client <span style={{ color: themeColor }}>Stories.</span>
           </motion.h2>
@@ -40,7 +40,7 @@ export default function TestimonialsVariantA({ data, themeColor }) {
           </motion.p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
           {testimonials.slice(0, 3).map((t, idx) => (
             <motion.div 
               key={idx}
@@ -49,7 +49,7 @@ export default function TestimonialsVariantA({ data, themeColor }) {
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.6, delay: idx * 0.15 }}
               whileHover={{ y: -10 }}
-              className="bg-white/80 backdrop-blur-xl rounded-[2rem] p-10 shadow-sm border border-white hover:shadow-2xl transition-all duration-500 relative"
+              className="bg-white/80 backdrop-blur-xl rounded-[2rem] p-6 sm:p-10 shadow-sm border border-white hover:shadow-2xl transition-all duration-500 relative"
             >
               <div 
                 className="w-12 h-12 rounded-full flex items-center justify-center mb-8"

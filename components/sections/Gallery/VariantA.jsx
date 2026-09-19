@@ -18,7 +18,7 @@ export default function GalleryVariantA({ data, themeColor }) {
   const images = rawImages.map(img => typeof img === 'string' ? img : (img?.url || img?.image || ''));
 
   return (
-    <section className="py-24 md:py-16 bg-white relative overflow-hidden">
+    <section className="py-16 md:py-24 bg-white relative overflow-hidden">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">

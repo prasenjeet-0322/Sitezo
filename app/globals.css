@@ -10,9 +10,23 @@
   --color-foreground: var(--foreground);
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  min-width: 0;
 }
 
 @keyframes marquee {

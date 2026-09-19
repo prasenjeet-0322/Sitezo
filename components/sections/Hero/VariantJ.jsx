@@ -36,7 +36,7 @@ export default function HeroVariantJ({ data, themeColor }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-5xl md:text-6xl lg:text-[70px] font-serif leading-[1.1] tracking-tight mb-6"
+            className="text-3xl sm:text-5xl md:text-6xl lg:text-[70px] font-serif leading-[1.1] tracking-tight mb-6"
             style={{ color: textColor, fontFamily: 'Playfair Display, serif' }}
           >
             {heading} <br className="hidden md:block" />

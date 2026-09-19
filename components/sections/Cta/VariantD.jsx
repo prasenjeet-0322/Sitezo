@@ -25,7 +25,7 @@ export default function CtaVariantD({ data, themeColor }) {
 
   return (
     <section className="py-16 md:py-20 relative overflow-hidden" style={{ backgroundColor: bgColor }}>
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12">
         <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-8">
           
           {/* Left Features Area */}

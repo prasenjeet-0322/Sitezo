@@ -33,7 +33,7 @@ export default function HeroVariantG({ data, themeColor }) {
             </span>
             
             {/* Elegant Headline */}
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-serif text-slate-900 tracking-tight leading-[1.1] mb-6">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif text-slate-900 tracking-tight leading-[1.1] mb-5 md:mb-6">
               Crafted to Shine, <br/>
               <span className="italic font-light text-slate-600">Made for You.</span>
             </h1>
@@ -97,22 +97,22 @@ export default function HeroVariantG({ data, themeColor }) {
 
       {/* Built-in Trust Bar */}
       <div className="w-full border-t border-b border-slate-200 bg-white relative z-20">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 divide-x divide-slate-100">
+        <div className="max-w-7xl mx-auto px-4 py-5 md:py-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
             {trustItems.map((item, idx) => (
               <motion.div 
                 key={idx}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.4 + (idx * 0.1) }}
-                className={`flex items-center gap-4 ${idx !== 0 ? 'pl-6' : ''}`}
+                className="flex items-center gap-3 md:gap-4 py-2"
               >
                 <div className="flex-shrink-0" style={{ color: themeColor }}>
                   {item.icon}
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900">{item.title}</h4>
-                  <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">{item.desc}</p>
+                  <h4 className="text-xs md:text-sm font-bold text-slate-900">{item.title}</h4>
+                  <p className="text-[9px] md:text-[10px] text-slate-500 font-medium uppercase tracking-wider">{item.desc}</p>
                 </div>
               </motion.div>
             ))}

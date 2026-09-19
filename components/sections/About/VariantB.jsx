@@ -10,7 +10,7 @@ export default function AboutVariantB({ data, themeColor }) {
   ];
 
   return (
-    <section className="py-24 md:py-16 bg-[#050505] text-white overflow-hidden relative">
+    <section className="py-16 md:py-24 bg-[#050505] text-white overflow-hidden relative">
       
       {/* Background Grid Accent */}
       <div className="absolute inset-0 z-0 opacity-10 pointer-events-none" 
@@ -53,7 +53,7 @@ export default function AboutVariantB({ data, themeColor }) {
         </div>
 
         {/* Dynamic Masonry-ish Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 h-[800px] md:h-[600px]">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:h-[600px]">
           
           {/* Main Large Image */}
           <motion.div 
@@ -61,7 +61,7 @@ export default function AboutVariantB({ data, themeColor }) {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="md:col-span-7 relative rounded-[2rem] overflow-hidden group h-full"
+            className="md:col-span-7 relative rounded-[2rem] overflow-hidden group h-[250px] sm:h-[350px] md:h-full"
           >
             <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-500 z-10" />
             <img src={images[0]} alt="Team" className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-700" />
@@ -76,14 +76,14 @@ export default function AboutVariantB({ data, themeColor }) {
             </div>
           </motion.div>
 
-          <div className="md:col-span-5 flex flex-col gap-6 h-full">
+          <div className="md:col-span-5 flex flex-col gap-6 md:h-full">
             {/* Top Right Image */}
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="relative rounded-[2rem] overflow-hidden h-1/2 group"
+              className="relative rounded-[2rem] overflow-hidden h-[200px] sm:h-[250px] md:h-1/2 group"
             >
               <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors duration-500 z-10" />
               <img src={images[1] || images[0]} alt="Workspace" className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-700 grayscale group-hover:grayscale-0" />
@@ -95,11 +95,11 @@ export default function AboutVariantB({ data, themeColor }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="rounded-[2rem] h-1/2 bg-slate-900 border border-slate-800 p-8 flex flex-col justify-center relative overflow-hidden"
+              className="rounded-[2rem] md:h-1/2 bg-slate-900 border border-slate-800 p-6 md:p-8 flex flex-col justify-center relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 w-32 h-32 blur-[60px] opacity-20" style={{ backgroundColor: themeColor }} />
               <h3 className="text-4xl lg:text-5xl font-black text-white mb-2">99%</h3>
-              <p className="text-slate-400 font-medium uppercase tracking-widest text-sm mb-6">Client Satisfaction</p>
+              <p className="text-slate-400 font-medium uppercase tracking-widest text-sm mb-4 md:mb-6">Client Satisfaction</p>
               <p className="text-sm text-slate-500 leading-relaxed font-light">
                 Our relentless pursuit of perfection ensures every deliverable exceeds expectations.
               </p>

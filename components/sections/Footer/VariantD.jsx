@@ -3,12 +3,12 @@ import Link from 'next/link';
 
 export default function FooterVariantD({ businessName, tagline, phone, email, address, themeColor, data, currentSlug }) {
   return (
-    <footer className="bg-white text-slate-900 pt-24 pb-12 border-t border-slate-200">
+    <footer className="bg-white text-slate-900 pt-16 sm:pt-24 pb-12 border-t border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Massive Brand Name */}
-        <div className="text-center mb-16">
-          <h2 className="text-5xl md:text-5xl font-black tracking-tighter mb-6" style={{ color: themeColor }}>
+        <div className="text-center mb-12 md:mb-16">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tighter mb-4 md:mb-6 break-words" style={{ color: themeColor }}>
             {businessName}
           </h2>
           <p className="text-xl text-slate-500 font-light max-w-2xl mx-auto italic">

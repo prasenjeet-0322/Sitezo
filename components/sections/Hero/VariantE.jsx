@@ -22,7 +22,7 @@ export default function HeroVariantE({ data, themeColor }) {
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6 }}
-          className="w-full lg:w-[45%] bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-10 lg:p-8 shadow-2xl relative z-20 lg:-mr-12"
+          className="w-full lg:w-[45%] bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 lg:p-8 shadow-2xl relative z-20 lg:-mr-12"
         >
           {/* Headline */}
           <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight leading-[1.1] mb-6">

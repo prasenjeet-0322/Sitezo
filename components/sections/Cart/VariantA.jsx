@@ -84,13 +84,13 @@ export default function CartVariantA({ data = {}, themeColor }) {
         </div>
 
         {items.length === 0 ? (
-          <div className="bg-white p-12 sm:p-20 text-center rounded-sm border border-stone-200 shadow-sm max-w-xl mx-auto">
-            <ShoppingBag className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-            <h3 className="font-serif text-2xl font-bold text-stone-900 mb-2">Your Shopping Bag is Empty</h3>
+          <div className="bg-white p-8 sm:p-12 md:p-20 text-center rounded-sm border border-stone-200 shadow-sm max-w-xl mx-auto">
+            <ShoppingBag className="w-10 h-10 sm:w-12 sm:h-12 text-stone-300 mx-auto mb-4" />
+            <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 mb-2">Your Shopping Bag is Empty</h3>
             <p className="text-xs text-stone-500 mb-6">Discover our royal handcrafted collections to add your dream pieces.</p>
             <a
               href="?pageId=shop"
-              className="inline-block px-8 py-3.5 bg-stone-900 text-white font-bold text-xs tracking-widest uppercase rounded-sm hover:bg-stone-800 transition-colors"
+              className="inline-block px-6 sm:px-8 py-3.5 bg-stone-900 text-white font-bold text-xs tracking-widest uppercase rounded-sm hover:bg-stone-800 transition-colors"
             >
               EXPLORE COLLECTIONS
             </a>

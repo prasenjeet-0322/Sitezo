@@ -15,7 +15,7 @@ export default function AboutVariantD({ data, themeColor }) {
         <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-16">
           
           {/* Creative Collage Left */}
-          <div className="w-full lg:w-1/2 relative min-h-[600px]">
+          <div className="w-full lg:w-1/2 relative min-h-[320px] sm:min-h-[450px] lg:min-h-[600px]">
             {/* Background Blob */}
             <motion.div 
               initial={{ scale: 0.8, opacity: 0 }}
@@ -32,7 +32,7 @@ export default function AboutVariantD({ data, themeColor }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="absolute top-0 left-0 w-3/4 h-[400px] rounded-3xl overflow-hidden shadow-2xl z-20"
+              className="absolute top-0 left-0 w-3/4 h-[200px] sm:h-[280px] lg:h-[400px] rounded-3xl overflow-hidden shadow-2xl z-20"
             >
               <img src={images[0]} alt="About Us 1" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
             </motion.div>
@@ -43,7 +43,7 @@ export default function AboutVariantD({ data, themeColor }) {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="absolute bottom-0 right-0 w-2/3 h-[300px] rounded-3xl overflow-hidden shadow-2xl z-30 border-8 border-white"
+              className="absolute bottom-0 right-0 w-2/3 h-[160px] sm:h-[220px] lg:h-[300px] rounded-3xl overflow-hidden shadow-2xl z-30 border-8 border-white"
             >
               <img src={images[1] || images[0]} alt="About Us 2" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
             </motion.div>

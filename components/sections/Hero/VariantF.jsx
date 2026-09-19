@@ -44,7 +44,7 @@ export default function HeroVariantF({ data, themeColor }) {
               </span>
               
               {/* Fake Glitch Typography */}
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white uppercase tracking-tighter leading-[0.9] drop-shadow-[0_0_15px_rgba(255,0,0,0.3)]">
+              <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white uppercase tracking-tighter leading-[0.9] drop-shadow-[0_0_15px_rgba(255,0,0,0.3)]">
                 <AnimatedText text={data.business_name || 'DOMINATE'} effect={data.textEffect} />
                 <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-500">THE ARENA</span>

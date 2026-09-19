@@ -43,7 +43,7 @@ export default function HeroVariantH({ data, themeColor }) {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.1] mb-6"
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.1] mb-6"
             >
               Unlock Your <br className="hidden md:block" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-500">
@@ -138,7 +138,7 @@ export default function HeroVariantH({ data, themeColor }) {
                 initial={{ opacity: 0, x: -50, y: 20 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.6 }}
-                className="absolute top-[20%] -left-8 md:-left-16 bg-white/80 backdrop-blur-xl border border-white shadow-xl rounded-2xl p-4 flex flex-col gap-2 max-w-[200px]"
+                className="absolute top-[20%] -left-2 sm:-left-8 md:-left-16 bg-white/80 backdrop-blur-xl border border-white shadow-xl rounded-2xl p-3 sm:p-4 flex flex-col gap-2 max-w-[160px] sm:max-w-[200px] hidden xs:flex"
               >
                 <div className="flex items-center gap-2 mb-1">
                   <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
@@ -160,7 +160,7 @@ export default function HeroVariantH({ data, themeColor }) {
                 initial={{ opacity: 0, x: 50, y: -20 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.8 }}
-                className="absolute bottom-[20%] -right-4 md:-right-12 bg-white/80 backdrop-blur-xl border border-white shadow-xl rounded-2xl p-5 max-w-[220px]"
+                className="absolute bottom-[20%] -right-2 sm:-right-4 md:-right-12 bg-white/80 backdrop-blur-xl border border-white shadow-xl rounded-2xl p-3 sm:p-5 max-w-[180px] sm:max-w-[220px]"
               >
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-sm font-bold text-slate-900">Visitors</span>

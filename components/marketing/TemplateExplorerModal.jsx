@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { X, Search, Sparkles, Eye, ArrowRight, Wand2 } from 'lucide-react';
+import { X, Search, Sparkles, Eye, ArrowRight, Wand2, ArrowLeft } from 'lucide-react';
 import SectionRenderer from '../SectionRenderer';
 
 export default function TemplateExplorerModal({
@@ -15,12 +15,14 @@ export default function TemplateExplorerModal({
 }) {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory || 'all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [mobileView, setMobileView] = useState('categories'); // 'categories' or 'templates'
 
   // Sync initialCategory when modal opens
   useEffect(() => {
     if (isOpen) {
       setSelectedCategory(initialCategory || 'all');
       setSearchQuery('');
+      setMobileView('categories');
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
@@ -113,7 +115,7 @@ export default function TemplateExplorerModal({
           <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
             
             {/* COMPACT LEFT SIDEBAR */}
-            <aside className="w-full md:w-48 lg:w-52 border-b md:border-b-0 md:border-r border-slate-100 bg-slate-50/70 p-2.5 flex flex-col justify-between shrink-0 overflow-y-auto">
+            <aside className={`w-full md:w-48 lg:w-52 border-b md:border-b-0 md:border-r border-slate-100 bg-slate-50/70 p-2.5 flex-col justify-between shrink-0 overflow-y-auto ${mobileView === 'categories' ? 'flex' : 'hidden md:flex'}`}>
               <div>
                 {/* Search Box */}
                 <div className="relative mb-3">
@@ -145,7 +147,10 @@ export default function TemplateExplorerModal({
                 <nav className="space-y-0.5">
                   {/* All Templates Tab */}
                   <button
-                    onClick={() => setSelectedCategory('all')}
+                    onClick={() => {
+                      setSelectedCategory('all');
+                      setMobileView('templates');
+                    }}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center justify-between cursor-pointer ${
                       selectedCategory === 'all'
                         ? 'bg-indigo-600 text-white shadow-2xs scale-[1.01]'
@@ -175,7 +180,10 @@ export default function TemplateExplorerModal({
                     return (
                       <button
                         key={cat.id}
-                        onClick={() => setSelectedCategory(cat.id)}
+                        onClick={() => {
+                          setSelectedCategory(cat.id);
+                          setMobileView('templates');
+                        }}
                         className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center justify-between cursor-pointer ${
                           isActive
                             ? 'bg-indigo-600 text-white shadow-2xs scale-[1.01]'
@@ -223,19 +231,28 @@ export default function TemplateExplorerModal({
             </aside>
 
             {/* RIGHT MAIN AREA (Compact Small Templates Grid) */}
-            <main className="flex-1 p-3 sm:p-4 overflow-y-auto bg-white flex flex-col">
+            <main className={`flex-1 p-3 sm:p-4 overflow-y-auto bg-white flex-col ${mobileView === 'templates' ? 'flex' : 'hidden md:flex'}`}>
               
               {/* Category Header in Right Area */}
               <div className="mb-2.5 flex items-center justify-between gap-2 pb-2 border-b border-slate-100 shrink-0">
-                <div>
-                  <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight flex items-center gap-1">
-                    <span>{selectedCategory === 'all' ? '✨ All Templates' : `${activeCategoryObj?.icon || ''} ${activeCategoryObj?.name || 'Templates'}`}</span>
-                  </h3>
-                  <p className="text-[10px] text-slate-500 font-medium mt-0.2 line-clamp-1">
-                    {selectedCategory === 'all'
-                      ? `Showing all ${filteredTemplates.length} designer templates`
-                      : activeCategoryObj?.tagline || activeCategoryObj?.description}
-                  </p>
+                <div className="flex items-center gap-2">
+                  <button 
+                    onClick={() => setMobileView('categories')} 
+                    className="md:hidden p-1.5 rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer shrink-0"
+                    aria-label="Back to categories"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight flex items-center gap-1">
+                      <span>{selectedCategory === 'all' ? '✨ All Templates' : `${activeCategoryObj?.icon || ''} ${activeCategoryObj?.name || 'Templates'}`}</span>
+                    </h3>
+                    <p className="text-[10px] text-slate-500 font-medium mt-0.2 line-clamp-1">
+                      {selectedCategory === 'all'
+                        ? `Showing all ${filteredTemplates.length} designer templates`
+                        : activeCategoryObj?.tagline || activeCategoryObj?.description}
+                    </p>
+                  </div>
                 </div>
 
                 <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
