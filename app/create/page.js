@@ -482,33 +482,41 @@ Extra Instructions: ${extraInstructions}
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
-                {/* AI Option */}
+                {/* AI Option (Disabled for Launch) */}
                 <button 
-                  onClick={() => setCreationMode('ai')}
-                  className={`group relative overflow-hidden text-left p-5 rounded-3xl border-2 transition-all hover:-translate-y-1 hover:shadow-xl ${creationMode === 'ai' ? 'border-indigo-600 bg-indigo-50/30 ring-4 ring-indigo-50' : 'border-slate-100 bg-gradient-to-br from-indigo-50/50 to-white hover:border-indigo-200'}`}
+                  disabled={true}
+                  className="group relative overflow-hidden text-left p-5 rounded-3xl border-2 border-slate-100 bg-slate-50 opacity-80 cursor-not-allowed transition-all"
                 >
-                  <div className="flex flex-col h-full">
-                    <h3 className="text-lg font-bold text-slate-900 mb-1.5">Generate with AI</h3>
-                    <p className="text-slate-500 text-[13px] leading-relaxed mb-5 pr-2">
+                  <div className="absolute top-0 right-0 bg-indigo-100 text-indigo-700 text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-bl-xl border-b border-l border-indigo-200 shadow-sm z-10">
+                    Coming in Next Update
+                  </div>
+                  <div className="flex flex-col h-full grayscale-[50%]">
+                    <h3 className="text-lg font-bold text-slate-900 mb-1.5 flex items-center gap-2">
+                      Generate with AI
+                    </h3>
+                    <p className="text-slate-500 text-[13px] leading-relaxed mb-2 pr-2">
                       Answer a few questions and let AI build your perfect website in seconds.
+                    </p>
+                    <p className="text-indigo-600 font-bold text-[11px] mb-4">
+                      ✨ Will be included for free in your current plan.
                     </p>
                     
                     {/* Abstract Graphic representation */}
-                    <div className="relative h-20 w-full bg-white rounded-xl shadow-sm border border-indigo-50/50 overflow-hidden mb-5 group-hover:scale-105 transition-transform duration-500">
+                    <div className="relative h-20 w-full bg-white/50 rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-5">
                       <div className="absolute top-3 left-3 flex gap-1">
-                        <div className="w-2 h-2 rounded-full bg-slate-200"></div>
-                        <div className="w-2 h-2 rounded-full bg-slate-200"></div>
+                        <div className="w-2 h-2 rounded-full bg-slate-300"></div>
+                        <div className="w-2 h-2 rounded-full bg-slate-300"></div>
                       </div>
-                      <div className="absolute top-10 left-4 w-32 h-2 bg-slate-100 rounded-full"></div>
-                      <div className="absolute top-16 left-4 w-24 h-2 bg-slate-100 rounded-full"></div>
-                      <div className="absolute bottom-4 right-4 w-12 h-8 bg-indigo-100 rounded flex items-center justify-center">
-                         <div className="w-4 h-0.5 bg-indigo-300 rounded"></div>
+                      <div className="absolute top-10 left-4 w-32 h-2 bg-slate-200 rounded-full"></div>
+                      <div className="absolute top-16 left-4 w-24 h-2 bg-slate-200 rounded-full"></div>
+                      <div className="absolute bottom-4 right-4 w-12 h-8 bg-slate-200 rounded flex items-center justify-center">
+                         <div className="w-4 h-0.5 bg-slate-300 rounded"></div>
                       </div>
-                      <Wand2 className="absolute bottom-6 left-12 w-12 h-12 text-indigo-500 rotate-12 drop-shadow-md" />
-                      <Sparkles className="absolute top-8 right-12 w-6 h-6 text-indigo-400" />
+                      <Wand2 className="absolute bottom-6 left-12 w-12 h-12 text-slate-400 rotate-12 drop-shadow-md" />
+                      <Sparkles className="absolute top-8 right-12 w-6 h-6 text-slate-400" />
                     </div>
 
-                    <div className={`mt-auto w-10 h-10 rounded-full flex items-center justify-center transition-colors ${creationMode === 'ai' ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white'}`}>
+                    <div className="mt-auto w-10 h-10 rounded-full flex items-center justify-center bg-slate-200 text-slate-400">
                       <ArrowRight className="w-5 h-5" />
                     </div>
                   </div>

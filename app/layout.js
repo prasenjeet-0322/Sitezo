@@ -4,8 +4,8 @@ import "./globals.css";
 const outfit = Outfit({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "Tenant Platform POC",
-  description: "A multi-tenant website platform proof of concept",
+  title: "Sitezo - Build Your Dream Website",
+  description: "Create stunning, high-converting websites in minutes with Sitezo's premium templates and smart builder.",
 };
 
 export default function RootLayout({ children }) {
