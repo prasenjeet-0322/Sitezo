@@ -613,7 +613,7 @@ export default function LandingPage() {
               </h3>
               
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                Don't want to set it up yourself? Our team can design, build, and configure your website for you personally with a <strong className="text-white font-bold">one-time investment starting at ₹2,999*</strong> (paired with your hosting plan).
+                Don't want to set it up yourself? Our team can design, build, and configure your website for you personally with a <strong className="text-white font-bold">one-time investment starting at ₹4,899*</strong> (paired with your hosting plan).
                 <br />
                 <span className="text-xs text-slate-400 mt-1 inline-block">* Prices may increase based on custom requirements.</span>
               </p>
@@ -621,7 +621,7 @@ export default function LandingPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span><strong>One-Time Investment</strong> (from ₹2,999)</span>
+                  <span><strong>One-Time Investment</strong> (from ₹4,899)</span>
                 </div>
                 <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
                   <Globe className="w-4 h-4 text-blue-400 shrink-0" />
