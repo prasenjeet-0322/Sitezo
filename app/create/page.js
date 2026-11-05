@@ -3,16 +3,21 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { db, auth, googleProvider } from '../../lib/firebase';
-import { doc, setDoc, query, collection, where, getDocs } from 'firebase/firestore';
+import { doc, setDoc, getDoc, query, collection, where, getDocs } from 'firebase/firestore';
 import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword } from 'firebase/auth';
 import { Loader2, CheckCircle2, ChevronRight, Camera, Scissors, Utensils, Briefcase, Store, HelpCircle, Shield, Rocket, Headphones, ArrowRight, Sparkles, LayoutTemplate, Wand2, X, ExternalLink, Lock, Mail, ArrowLeft, Check, User, MessageCircle, Phone, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import { businessTypes, templateCategories, getPlaceholderData } from '../../lib/businessTypes';
 import { formatWhatsAppNumber } from '../../lib/whatsapp';
-import SectionRenderer from '../../components/SectionRenderer';
-import CursorGrid from '../../components/CursorGrid';
-import TemplateExplorerModal from '../../components/marketing/TemplateExplorerModal';
+
+const TemplateExplorerModal = dynamic(() => import('../../components/marketing/TemplateExplorerModal'), {
+  ssr: false,
+});
+const CursorGrid = dynamic(() => import('../../components/CursorGrid'), {
+  ssr: false,
+});
 
 function GoogleIcon({ className = "w-5 h-5" }) {
   return (
@@ -651,7 +656,7 @@ Extra Instructions: ${extraInstructions}
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="text-center max-w-2xl mx-auto">
               <h2 className="text-3xl font-bold text-slate-900">Recommended Pages</h2>
-              <p className="text-slate-500 mt-2 text-lg">We've pre-selected the best pages for a {businessTypes.find(b => b.id === selectedType)?.name}. You can customize this now or later.</p>
+              <p className="text-slate-500 mt-2 text-lg">We&apos;ve pre-selected the best pages for a {businessTypes.find(b => b.id === selectedType)?.name}. You can customize this now or later.</p>
             </div>
             
             <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
