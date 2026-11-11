@@ -56,7 +56,7 @@ export default function NavbarVariantA({ data = {}, themeColor }) {
       <nav 
         className={`w-full transition-all duration-300 ${isScrolled ? "fixed top-0 bg-white/95 backdrop-blur-md shadow-sm" : "relative bg-white border-b border-slate-100"}`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 md:h-24 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[5rem] md:min-h-[6rem] py-2 flex items-center justify-between">
           
           {/* Mobile Burger (Left) */}
           <div className="lg:hidden flex items-center w-1/3">
@@ -71,15 +71,43 @@ export default function NavbarVariantA({ data = {}, themeColor }) {
 
           {/* Logo Area (Center on mobile, Left on desktop) */}
           <div className="flex flex-col items-center justify-center w-1/3 lg:w-auto text-center">
-            <a href="?pageId=home" className="group flex flex-col items-center">
+            <a href="?pageId=home" className="group flex flex-col items-center max-w-full">
               {data.logo_url ? (
-                <img src={data.logo_url} alt={businessName} className="h-10 md:h-14 object-contain" />
+                <div className="flex flex-col items-center">
+                  <img 
+                    src={data.logo_url} 
+                    alt={businessName} 
+                    className={`object-contain transition-all duration-200 ${!data.logo_height ? "h-10 md:h-14" : ""}`}
+                    style={{
+                      height: data.logo_height ? `${data.logo_height}px` : undefined,
+                      maxHeight: data.logo_height ? `${data.logo_height}px` : undefined,
+                      maxWidth: '100%',
+                      width: 'auto'
+                    }}
+                  />
+                  {data.show_logo_text_with_image && (
+                    <span 
+                      className="font-serif font-bold tracking-widest text-slate-900 text-center uppercase mt-1 transition-all"
+                      style={{
+                        fontFamily: "Playfair Display, serif",
+                        fontSize: data.logo_text_size ? `${data.logo_text_size}px` : undefined
+                      }}
+                    >
+                      {businessName}
+                    </span>
+                  )}
+                </div>
               ) : (
-                <>
-                  <h1 className="font-serif text-lg sm:text-2xl md:text-3xl font-black tracking-widest text-slate-900 text-center uppercase" style={{ fontFamily: "Playfair Display, serif" }}>
-                    {businessName}
-                  </h1>
-                </>
+                <h1 
+                  className={`font-serif font-black tracking-widest text-slate-900 text-center uppercase transition-all duration-200 ${!data.logo_text_size ? "text-lg sm:text-2xl md:text-3xl" : ""}`} 
+                  style={{ 
+                    fontFamily: "Playfair Display, serif",
+                    fontSize: data.logo_text_size ? `${data.logo_text_size}px` : undefined,
+                    lineHeight: 1.2
+                  }}
+                >
+                  {businessName}
+                </h1>
               )}
             </a>
           </div>

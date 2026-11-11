@@ -20,7 +20,7 @@ export default function NavbarVariantC({ data = {}, themeColor }) {
     <>
       {/* Sticky Navbar */}
       <div className="w-full bg-white border-b border-stone-100 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[3.5rem] sm:min-h-[4rem] py-1.5 flex items-center justify-between gap-4">
 
           {/* Left: Logo + Business Name */}
           <a href="?pageId=home" className="flex items-center gap-2 sm:gap-3 group flex-shrink-0 min-w-0">
@@ -28,7 +28,13 @@ export default function NavbarVariantC({ data = {}, themeColor }) {
               <img
                 src={data.logo_url}
                 alt={businessName}
-                className="h-7 sm:h-8 max-w-[100px] sm:max-w-[130px] object-contain flex-shrink-0 group-hover:scale-105 transition-transform"
+                className={`object-contain flex-shrink-0 group-hover:scale-105 transition-all duration-200 ${!data.logo_height ? "h-7 sm:h-8 max-w-[100px] sm:max-w-[130px]" : ""}`}
+                style={{
+                  height: data.logo_height ? `${data.logo_height}px` : undefined,
+                  maxHeight: data.logo_height ? `${data.logo_height}px` : undefined,
+                  maxWidth: '100%',
+                  width: 'auto'
+                }}
               />
             ) : (
               <div className="flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -40,8 +46,11 @@ export default function NavbarVariantC({ data = {}, themeColor }) {
               </div>
             )}
             <span
-              className="text-[11px] sm:text-sm font-bold tracking-[0.15em] sm:tracking-[0.2em] text-stone-900 uppercase leading-tight truncate"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+              className={`font-bold tracking-[0.15em] sm:tracking-[0.2em] text-stone-900 uppercase leading-tight truncate transition-all duration-200 ${!data.logo_text_size ? "text-[11px] sm:text-sm" : ""}`}
+              style={{ 
+                fontFamily: "'Playfair Display', Georgia, serif",
+                fontSize: data.logo_text_size ? `${data.logo_text_size}px` : undefined
+              }}
             >
               {businessName}
             </span>

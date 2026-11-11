@@ -72,7 +72,13 @@ export default function NavbarVariantB({ data = {}, themeColor }) {
                 <img 
                   src={data.logo_url} 
                   alt={businessName} 
-                  className="h-8 sm:h-11 max-w-[130px] sm:max-w-[170px] object-contain" 
+                  className={`object-contain transition-all duration-200 ${!data.logo_height ? "h-8 sm:h-11 max-w-[130px] sm:max-w-[170px]" : ""}`}
+                  style={{
+                    height: data.logo_height ? `${data.logo_height}px` : undefined,
+                    maxHeight: data.logo_height ? `${data.logo_height}px` : undefined,
+                    maxWidth: '100%',
+                    width: 'auto'
+                  }}
                 />
               ) : (
                 <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-sm border border-stone-200/80 bg-stone-50/80 group-hover:border-teal-600 transition-all shadow-xs">
@@ -100,8 +106,11 @@ export default function NavbarVariantB({ data = {}, themeColor }) {
             
             <a href="?pageId=home" className="group text-center">
               <h1 
-                className="text-lg sm:text-2xl lg:text-[28px] font-serif font-bold tracking-[0.18em] sm:tracking-[0.25em] text-stone-900 group-hover:text-teal-700 transition-colors uppercase leading-tight"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                className={`font-serif font-bold tracking-[0.18em] sm:tracking-[0.25em] text-stone-900 group-hover:text-teal-700 transition-colors uppercase leading-tight ${!data.logo_text_size ? "text-lg sm:text-2xl lg:text-[28px]" : ""}`}
+                style={{ 
+                  fontFamily: "'Playfair Display', Georgia, serif",
+                  fontSize: data.logo_text_size ? `${data.logo_text_size}px` : undefined
+                }}
               >
                 {businessName}
               </h1>

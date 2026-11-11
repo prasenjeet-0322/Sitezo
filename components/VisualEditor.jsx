@@ -1061,10 +1061,13 @@ export default function VisualEditor({ initialData }) {
     }
   };
 
-  // High-performance client-side image compression to prevent large base64 strings
-  const compressImageFile = (file, maxWidth = 900, maxHeight = 900, quality = 0.82) => {
+  // High-performance client-side image compression to prevent large base64 strings while preserving transparency
+  const compressImageFile = (file, maxWidth = 1000, maxHeight = 1000, quality = 0.85) => {
     return new Promise((resolve, reject) => {
-      if (file.type === 'image/svg+xml' || file.name?.endsWith('.svg')) {
+      if (!file) return reject(new Error("No file selected"));
+
+      // 1. Direct pass-through for SVGs
+      if (file.type === 'image/svg+xml' || file.name?.toLowerCase().endsWith('.svg')) {
         const reader = new FileReader();
         reader.onload = (e) => resolve(e.target.result);
         reader.onerror = reject;
@@ -1072,12 +1075,25 @@ export default function VisualEditor({ initialData }) {
         return;
       }
 
+      // 2. Direct pass-through if file is already compact (under 350 KB)
+      // Preserves 100% original quality, crisp alpha transparency, and avoids any canvas re-encoding bugs
+      if (file.size <= 350 * 1024) {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      // 3. For larger files, scale down using canvas
       const reader = new FileReader();
       reader.onload = (event) => {
+        const dataUrl = event.target.result;
         const img = new window.Image();
+
         img.onload = () => {
-          let width = img.width;
-          let height = img.height;
+          let width = img.width || 1;
+          let height = img.height || 1;
 
           if (width > maxWidth || height > maxHeight) {
             if (width > height) {
@@ -1093,24 +1109,52 @@ export default function VisualEditor({ initialData }) {
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext('2d');
+
+          const isPng = file.type === 'image/png' || file.name?.toLowerCase().endsWith('.png');
+          const isWebp = file.type === 'image/webp' || file.name?.toLowerCase().endsWith('.webp');
+
           ctx.drawImage(img, 0, 0, width, height);
 
+          // For PNGs with transparency: export as PNG so alpha is 100% preserved
+          if (isPng) {
+            try {
+              const pngUrl = canvas.toDataURL('image/png');
+              if (pngUrl && pngUrl.length > 50) {
+                resolve(pngUrl);
+                return;
+              }
+            } catch (err) {}
+          }
+
+          // Try WebP
           try {
             const webpUrl = canvas.toDataURL('image/webp', quality);
-            if (webpUrl && webpUrl.startsWith('data:image/webp')) {
+            if (webpUrl && webpUrl.startsWith('data:image/webp') && webpUrl.length > 100) {
               resolve(webpUrl);
               return;
             }
           } catch (err) {}
-          
+
+          // Fallback to PNG if it might have transparency, or JPEG
+          if (isPng || isWebp) {
+            try {
+              const pngFallback = canvas.toDataURL('image/png');
+              resolve(pngFallback);
+              return;
+            } catch (e) {}
+          }
+
           const jpegUrl = canvas.toDataURL('image/jpeg', quality);
           resolve(jpegUrl);
         };
+
         img.onerror = () => {
-          resolve(event.target.result);
+          resolve(dataUrl);
         };
-        img.src = event.target.result;
+
+        img.src = dataUrl;
       };
+
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
@@ -1120,16 +1164,19 @@ export default function VisualEditor({ initialData }) {
   const ImageUploadField = ({ label, value, onChange, placeholder = "Upload image or paste link..." }) => {
     const [mode, setMode] = useState('upload'); // 'upload' or 'url'
     const [isProcessing, setIsProcessing] = useState(false);
+    const [uploadError, setUploadError] = useState('');
     const fileInputRef = useRef(null);
 
     const processFile = async (file) => {
       if (!file) return;
       setIsProcessing(true);
+      setUploadError('');
       try {
         const compressedDataUrl = await compressImageFile(file);
         onChange(compressedDataUrl);
       } catch (err) {
         console.error("Failed to process image upload", err);
+        setUploadError(err.message || 'Failed to upload image. Please try another file.');
       } finally {
         setIsProcessing(false);
       }
@@ -1158,50 +1205,61 @@ export default function VisualEditor({ initialData }) {
         </div>
 
         {mode === 'upload' ? (
-          <div className="flex gap-2 items-center">
-            <input 
-              type="file" 
-              ref={fileInputRef}
-              accept="image/*,.svg"
-              onChange={e => {
-                if (e.target.files?.[0]) processFile(e.target.files[0]);
-              }}
-              className="hidden"
-            />
-            <button
-              type="button"
-              disabled={isProcessing}
-              onClick={() => fileInputRef.current?.click()}
-              className="flex-1 p-2.5 bg-slate-50 hover:bg-blue-50/50 border border-dashed border-slate-300 hover:border-blue-400 rounded-xl text-xs font-bold text-slate-600 hover:text-blue-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {isProcessing ? (
-                <>
-                  <Loader2 className="w-4 h-4 text-blue-600 animate-spin" />
-                  <span>Compressing & Uploading...</span>
-                </>
-              ) : (
-                <>
-                  <Upload className="w-4 h-4 text-blue-600" />
-                  <span>{value ? 'Replace Uploaded Image' : 'Choose File (SVG / PNG / JPG)'}</span>
-                </>
+          <div className="space-y-1">
+            <div className="flex gap-2 items-center">
+              <input 
+                type="file" 
+                ref={fileInputRef}
+                accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg"
+                onChange={e => {
+                  if (e.target.files?.[0]) processFile(e.target.files[0]);
+                  e.target.value = '';
+                }}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={() => fileInputRef.current?.click()}
+                className="flex-1 p-2.5 bg-slate-50 hover:bg-blue-50/50 border border-dashed border-slate-300 hover:border-blue-400 rounded-xl text-xs font-bold text-slate-600 hover:text-blue-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              >
+                {isProcessing ? (
+                  <>
+                    <Loader2 className="w-4 h-4 text-blue-600 animate-spin" />
+                    <span>Processing & Uploading...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-4 h-4 text-blue-600" />
+                    <span>{value ? 'Replace Uploaded Image' : 'Choose File (SVG / PNG / JPG / WEBP)'}</span>
+                  </>
+                )}
+              </button>
+              {value && !isProcessing && (
+                <div className="relative group shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden p-1 shadow-2xs">
+                    <img 
+                      src={value} 
+                      alt="Logo preview" 
+                      className="w-full h-full object-contain" 
+                      onError={(e) => {
+                        e.currentTarget.style.opacity = '0.3';
+                      }}
+                    />
+                  </div>
+                  <button 
+                    type="button" 
+                    onClick={() => onChange('')} 
+                    className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-0.5 shadow hover:bg-red-600 transition-colors cursor-pointer"
+                    title="Remove image"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
               )}
-            </button>
-            {value && !isProcessing && (
-              <div className="relative group shrink-0">
-                <img 
-                  src={value} 
-                  alt="" 
-                  className="w-10 h-10 rounded-xl object-cover border border-slate-200 shadow-2xs" 
-                />
-                <button 
-                  type="button" 
-                  onClick={() => onChange('')} 
-                  className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-0.5 shadow hover:bg-red-600 transition-colors"
-                  title="Remove image"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </div>
+            </div>
+            {uploadError && (
+              <p className="text-[11px] text-red-500 font-medium">{uploadError}</p>
             )}
           </div>
         ) : (
@@ -1214,11 +1272,13 @@ export default function VisualEditor({ initialData }) {
               placeholder={placeholder}
             />
             {value && (
-              <img 
-                src={value} 
-                alt="" 
-                className="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0" 
-              />
+              <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden p-0.5 shrink-0">
+                <img 
+                  src={value} 
+                  alt="" 
+                  className="w-full h-full object-contain" 
+                />
+              </div>
             )}
           </div>
         )}
@@ -1577,14 +1637,125 @@ export default function VisualEditor({ initialData }) {
                 className="w-full mt-1 p-2 bg-white text-slate-900 rounded-lg border border-slate-300 text-sm focus:border-blue-600 outline-none" 
               />
             </div>
+
+            {/* Logo Text Size Slider */}
+            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-700 uppercase">
+                <span>Logo Text Size</span>
+                <span className="text-blue-600 font-mono text-[11px] font-bold bg-white px-2 py-0.5 rounded border border-slate-200 shadow-2xs">
+                  {sd.logo_text_size || 24}px
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-slate-400 font-bold">14px</span>
+                <input 
+                  type="range" 
+                  min="14" 
+                  max="48" 
+                  step="1"
+                  value={sd.logo_text_size || 24} 
+                  onChange={e => updateSectionData('logo_text_size', parseInt(e.target.value))} 
+                  className="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                />
+                <span className="text-[10px] text-slate-400 font-bold">48px</span>
+              </div>
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex gap-1">
+                  {[18, 24, 30, 36].map(sz => (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => updateSectionData('logo_text_size', sz)}
+                      className={`px-2 py-0.5 text-[10px] font-bold rounded border transition-colors cursor-pointer ${
+                        (sd.logo_text_size || 24) === sz 
+                          ? 'bg-blue-600 text-white border-blue-600' 
+                          : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      {sz === 18 ? 'Small' : sz === 24 ? 'Medium' : sz === 30 ? 'Large' : 'XL'}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => updateSectionData('logo_text_size', 24)}
+                  className="text-[10px] text-slate-400 hover:text-slate-600 font-medium underline cursor-pointer"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
             <div>
               <ImageUploadField 
-                label="Logo Image (SVG / PNG / JPG)" 
+                label="Logo Image (SVG / PNG / JPG / WEBP)" 
                 value={sd.logo_url || ''} 
                 onChange={val => updateSectionData('logo_url', val)} 
                 placeholder="https://.../logo.svg" 
               />
             </div>
+
+            {/* Logo Image Size Slider (shown when logo_url is present) */}
+            {sd.logo_url && (
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2 animate-in fade-in duration-200">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-700 uppercase">
+                  <span>Logo Image Height / Scale</span>
+                  <span className="text-blue-600 font-mono text-[11px] font-bold bg-white px-2 py-0.5 rounded border border-slate-200 shadow-2xs">
+                    {sd.logo_height || 48}px
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-slate-400 font-bold">20px</span>
+                  <input 
+                    type="range" 
+                    min="20" 
+                    max="120" 
+                    step="2"
+                    value={sd.logo_height || 48} 
+                    onChange={e => updateSectionData('logo_height', parseInt(e.target.value))} 
+                    className="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                  />
+                  <span className="text-[10px] text-slate-400 font-bold">120px</span>
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  <div className="flex gap-1">
+                    {[32, 48, 64, 80].map(sz => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => updateSectionData('logo_height', sz)}
+                        className={`px-2 py-0.5 text-[10px] font-bold rounded border transition-colors cursor-pointer ${
+                          (sd.logo_height || 48) === sz 
+                            ? 'bg-blue-600 text-white border-blue-600' 
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        {sz === 32 ? 'Small' : sz === 48 ? 'Medium' : sz === 64 ? 'Large' : 'XL'}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => updateSectionData('logo_height', 48)}
+                    className="text-[10px] text-slate-400 hover:text-slate-600 font-medium underline cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                </div>
+
+                <div className="pt-2 border-t border-slate-200/80">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={sd.show_logo_text_with_image === true} 
+                      onChange={e => updateSectionData('show_logo_text_with_image', e.target.checked)} 
+                      className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500" 
+                    />
+                    <span className="text-xs font-semibold text-slate-700">Display Business Name text with Logo Image</span>
+                  </label>
+                </div>
+              </div>
+            )}
             
             <div className="border-t border-slate-200 pt-4 pb-4">
               <label className="text-xs font-bold text-slate-700 uppercase block mb-3">Top Announcement Banner</label>
