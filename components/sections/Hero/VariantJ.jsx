@@ -72,18 +72,20 @@ export default function HeroVariantJ({ data, themeColor }) {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="flex flex-col sm:flex-row items-center gap-4 mb-16"
           >
-            <button 
-              className="w-full sm:w-auto px-8 py-4 font-bold text-xs tracking-widest uppercase text-white transition-all hover:opacity-90"
+            <a 
+              href="?pageId=shop"
+              className="w-full sm:w-auto px-8 py-4 font-bold text-xs tracking-widest uppercase text-white transition-all hover:opacity-90 text-center"
               style={{ backgroundColor: buttonColor }}
             >
               {data.button_text || 'Shop Collection'}
-            </button>
-            <button 
-              className="w-full sm:w-auto px-8 py-4 font-bold text-xs tracking-widest uppercase transition-all hover:bg-black/5"
+            </a>
+            <a 
+              href="?pageId=contact"
+              className="w-full sm:w-auto px-8 py-4 font-bold text-xs tracking-widest uppercase transition-all hover:bg-black/5 text-center"
               style={{ color: textColor, border: `1px solid ${textColor}30` }}
             >
               Custom Design
-            </button>
+            </a>
           </motion.div>
 
           {/* Trust Badges */}

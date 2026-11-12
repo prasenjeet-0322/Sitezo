@@ -7,11 +7,12 @@ import { doc, updateDoc, collection, query, where, getDocs } from 'firebase/fire
 import { onAuthStateChanged } from 'firebase/auth';
 import SectionRenderer from './SectionRenderer';
 import SiteFooter from './SiteFooter';
+import { resolveSitePage } from '../lib/pageResolver';
 import { useRouter } from 'next/navigation';
 import { Loader2, Monitor, Smartphone, Palette, CheckCircle, LayoutTemplate, X, Edit3, Trash2, Plus, AlertCircle, ChevronDown, Wand2, ExternalLink, CheckCircle2, HelpCircle, MousePointerClick, ArrowRight, ArrowLeft, Sparkles, Heart, MessageCircle, ShoppingBag, Eye, Star, Upload, Globe, Link2, Copy, Rocket, Check, RotateCcw, RotateCw, Undo2, Redo2, Clock } from 'lucide-react';
 import { plans } from '../lib/plans';
 
-const IframePreview = ({ children, themeColor, className, onNavigate }) => {
+const IframePreview = ({ children, themeColor, className, onNavigate, pageKey }) => {
   const [contentRef, setContentRef] = useState(null);
   const mountNode = contentRef?.contentWindow?.document?.body;
 
@@ -35,30 +36,60 @@ const IframePreview = ({ children, themeColor, className, onNavigate }) => {
       }
 
       const handleClick = (e) => {
-        const a = e.target.closest('a');
-        if (a) {
-          const href = a.getAttribute('href');
-          if (href && href.includes('?pageId=')) {
-            e.preventDefault();
-            if (onNavigate) {
-              const url = new URL(href, 'http://localhost');
-              const pageId = url.searchParams.get('pageId');
-              if (pageId) onNavigate(pageId);
-            }
-          } else if (href && !href.startsWith('#')) {
-            // Prevent other links from navigating the iframe away
-            e.preventDefault();
-            window.open(href, '_blank');
+        const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+        const a = targetEl?.closest?.('a');
+        if (!a) return;
+
+        const href = a.getAttribute('href');
+        if (!href) return;
+
+        if (href.includes('?pageId=')) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (onNavigate) {
+            const url = new URL(href, 'http://localhost');
+            const pageId = url.searchParams.get('pageId');
+            if (pageId) onNavigate(pageId);
           }
+        } else if (href.startsWith('/site/')) {
+          e.preventDefault();
+          e.stopPropagation();
+          const url = new URL(href, 'http://localhost');
+          const parts = url.pathname.split('/').filter(Boolean);
+          const targetPageId = parts[2] || 'home';
+          if (onNavigate) onNavigate(targetPageId);
+        } else if (href.startsWith('#')) {
+          e.preventDefault();
+          if (href.length > 1) {
+            const hashId = href.slice(1);
+            const targetSection = doc.getElementById(hashId);
+            if (targetSection) {
+              targetSection.scrollIntoView({ behavior: 'smooth' });
+            } else if (onNavigate) {
+              onNavigate(hashId);
+            }
+          }
+        } else {
+          // Prevent external links from navigating the preview iframe away
+          e.preventDefault();
+          window.open(href, '_blank', 'noopener,noreferrer');
         }
       };
 
-      doc.body.addEventListener('click', handleClick);
+      // Use capture phase on document so navigation links work even inside clickable section wrappers
+      doc.addEventListener('click', handleClick, true);
       return () => {
-        doc.body.removeEventListener('click', handleClick);
+        doc.removeEventListener('click', handleClick, true);
       };
     }
   }, [contentRef, onNavigate]);
+
+  // Reset scroll position inside iframe when switching preview pages
+  useEffect(() => {
+    if (contentRef?.contentWindow) {
+      contentRef.contentWindow.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [contentRef, pageKey]);
 
   // Update theme color independently to avoid CSS remount flash
   useEffect(() => {
@@ -884,12 +915,31 @@ export default function VisualEditor({ initialData }) {
   };
 
 
-  const currentPageIndex = data.pages.findIndex(p => p.id === currentPageId);
-  const currentPage = data.pages[currentPageIndex];
+  const resolvedPageState = resolveSitePage(data.pages, currentPageId);
+  const currentPageIndex = resolvedPageState.pageIndex;
+  const currentPage = resolvedPageState.page;
+
+  const ensureWritablePageIndex = (newPages) => {
+    if (currentPageIndex !== -1) return currentPageIndex;
+    if (!currentPage) return -1;
+    const materializedPage = JSON.parse(JSON.stringify(currentPage));
+    newPages.push(materializedPage);
+    return newPages.length - 1;
+  };
+
+  const handlePreviewNavigate = (nextPageId) => {
+    const resolved = resolveSitePage(data.pages, nextPageId);
+    if (!resolved.page) return;
+    setEditingSectionIndex(null);
+    setAiTargetSection(null);
+    setCurrentPageId(nextPageId);
+  };
 
   const updateVariant = (pageIndex, sectionIndex, newVariant) => {
     const newPages = [...data.pages];
-    newPages[pageIndex].sections[sectionIndex].variant = newVariant;
+    const targetPageIndex = pageIndex !== -1 ? pageIndex : ensureWritablePageIndex(newPages);
+    if (targetPageIndex === -1) return;
+    newPages[targetPageIndex].sections[sectionIndex].variant = newVariant;
     const nextState = { ...data, pages: newPages };
     pushHistory(nextState);
     setData(nextState);
@@ -912,7 +962,9 @@ export default function VisualEditor({ initialData }) {
   const updateSectionData = (field, value) => {
     if (editingSectionIndex === null) return;
     const newPages = [...data.pages];
-    const sectionData = newPages[currentPageIndex].sections[editingSectionIndex].data;
+    const targetPageIndex = ensureWritablePageIndex(newPages);
+    if (targetPageIndex === -1) return;
+    const sectionData = newPages[targetPageIndex].sections[editingSectionIndex].data;
     
     sectionData[field] = value;
     if (sectionData._isPlaceholder) delete sectionData._isPlaceholder; // Remove placeholder flag on edit
@@ -994,7 +1046,9 @@ export default function VisualEditor({ initialData }) {
   const updateArrayData = (arrayField, index, objectField, value) => {
     if (editingSectionIndex === null) return;
     const newPages = [...data.pages];
-    const section = newPages[currentPageIndex].sections[editingSectionIndex];
+    const targetPageIndex = ensureWritablePageIndex(newPages);
+    if (targetPageIndex === -1) return;
+    const section = newPages[targetPageIndex].sections[editingSectionIndex];
     if (!section.data) section.data = {};
     if (!section.data[arrayField] || !Array.isArray(section.data[arrayField]) || section.data[arrayField].length === 0) {
       section.data[arrayField] = getInitialArray(section, arrayField);
@@ -1020,7 +1074,9 @@ export default function VisualEditor({ initialData }) {
   const addArrayItem = (arrayField, emptyObject) => {
     if (editingSectionIndex === null) return;
     const newPages = [...data.pages];
-    const section = newPages[currentPageIndex].sections[editingSectionIndex];
+    const targetPageIndex = ensureWritablePageIndex(newPages);
+    if (targetPageIndex === -1) return;
+    const section = newPages[targetPageIndex].sections[editingSectionIndex];
     if (!section.data) section.data = {};
     if (!section.data[arrayField] || !Array.isArray(section.data[arrayField]) || section.data[arrayField].length === 0) {
       section.data[arrayField] = getInitialArray(section, arrayField);
@@ -1035,7 +1091,9 @@ export default function VisualEditor({ initialData }) {
   const removeArrayItem = (arrayField, index) => {
     if (editingSectionIndex === null) return;
     const newPages = [...data.pages];
-    const section = newPages[currentPageIndex].sections[editingSectionIndex];
+    const targetPageIndex = ensureWritablePageIndex(newPages);
+    if (targetPageIndex === -1) return;
+    const section = newPages[targetPageIndex].sections[editingSectionIndex];
     if (!section.data) section.data = {};
     if (!section.data[arrayField] || !Array.isArray(section.data[arrayField]) || section.data[arrayField].length === 0) {
       section.data[arrayField] = getInitialArray(section, arrayField);
@@ -1050,7 +1108,9 @@ export default function VisualEditor({ initialData }) {
   const deleteSection = (sectionIndex) => {
     if (!window.confirm("Are you sure you want to delete this section?")) return;
     const newPages = [...data.pages];
-    newPages[currentPageIndex].sections.splice(sectionIndex, 1);
+    const targetPageIndex = ensureWritablePageIndex(newPages);
+    if (targetPageIndex === -1) return;
+    newPages[targetPageIndex].sections.splice(sectionIndex, 1);
     const nextState = { ...data, pages: newPages };
     pushHistory(nextState);
     setData(nextState);
@@ -2687,7 +2747,7 @@ export default function VisualEditor({ initialData }) {
             // CONTENT EDITOR MODE
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-6 flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-blue-600"/> Edit {editingSectionIndex === 'footer' ? 'Footer' : currentPage.sections[editingSectionIndex].type}
+                <Edit3 className="w-4 h-4 text-blue-600"/> Edit {editingSectionIndex === 'footer' ? 'Footer' : currentPage?.sections?.[editingSectionIndex]?.type || 'Section'}
               </h3>
               {renderEditForm()}
             </div>
@@ -2966,22 +3026,30 @@ export default function VisualEditor({ initialData }) {
                     >
                       
                       {/* Editing Overlays */}
-                      <div className="absolute top-4 right-4 z-[9999] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2 items-end">
+                      <div className={`absolute z-[9999] opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity flex gap-2 ${
+                        (section.type || '').toLowerCase() === 'navbar'
+                          ? '-bottom-3 right-4 flex-row items-center'
+                          : 'top-4 right-4 flex-col items-end'
+                      }`}>
                         
                         {/* Edit Content Button */}
                         <button 
                           onClick={(e) => { e.stopPropagation(); setEditingSectionIndex(sectionIndex); }}
-                          className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-blue-700 flex items-center gap-2"
+                          className={`bg-blue-600 text-white rounded-lg shadow-xl font-bold hover:bg-blue-700 flex items-center gap-1.5 ${
+                            (section.type || '').toLowerCase() === 'navbar' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
+                          }`}
                         >
-                          <Edit3 className="w-4 h-4" /> Edit Content
+                          <Edit3 className={(section.type || '').toLowerCase() === 'navbar' ? 'w-3.5 h-3.5' : 'w-4 h-4'} /> Edit Content
                         </button>
                         
                         {/* Delete Section Button */}
                         <button 
                           onClick={(e) => { e.stopPropagation(); deleteSection(sectionIndex); }}
-                          className="bg-red-500/90 text-white px-3 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-red-600 flex items-center gap-2 backdrop-blur-md"
+                          className={`bg-red-500/90 text-white rounded-lg shadow-xl font-bold hover:bg-red-600 flex items-center gap-1.5 backdrop-blur-md ${
+                            (section.type || '').toLowerCase() === 'navbar' ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-sm'
+                          }`}
                         >
-                          <Trash2 className="w-4 h-4" /> Delete
+                          <Trash2 className={(section.type || '').toLowerCase() === 'navbar' ? 'w-3.5 h-3.5' : 'w-4 h-4'} /> Delete
                         </button>
                       </div>
 
@@ -3020,7 +3088,7 @@ export default function VisualEditor({ initialData }) {
                     onClick={() => setAiTargetSection('footer')}
                     className={`group relative border-2 transition-all cursor-pointer ${editingSectionIndex === 'footer' ? 'border-blue-500 z-30 shadow-2xl' : aiTargetSection === 'footer' ? 'border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.3)] z-20' : 'border-transparent hover:border-blue-300'}`}
                   >
-                    <div className="absolute top-4 right-4 z-[9999] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2 items-end">
+                    <div className="absolute top-4 right-4 z-[9999] opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity flex flex-col gap-2 items-end">
                       <button 
                         onClick={(e) => { e.stopPropagation(); setEditingSectionIndex('footer'); }}
                         className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-xl font-bold text-sm hover:bg-blue-700 flex items-center gap-2"
@@ -3039,7 +3107,12 @@ export default function VisualEditor({ initialData }) {
             );
 
             return (
-              <IframePreview themeColor={data.theme_color || '#3b82f6'} className="w-full flex-1 bg-white relative z-10 block" onNavigate={setCurrentPageId}>
+              <IframePreview
+                themeColor={data.theme_color || '#3b82f6'}
+                className="w-full flex-1 bg-white relative z-10 block"
+                onNavigate={handlePreviewNavigate}
+                pageKey={currentPageId}
+              >
                 {previewContent}
               </IframePreview>
             );

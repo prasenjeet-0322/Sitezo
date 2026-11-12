@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { businessTypes } from "../../../../lib/businessTypes";
+import { resolveSitePage } from "../../../../lib/pageResolver";
 import SectionRenderer from "../../../../components/SectionRenderer";
 
 export default async function TemplateIframePage({ params, searchParams }) {
@@ -13,7 +14,7 @@ export default async function TemplateIframePage({ params, searchParams }) {
 
   let sectionsToRender = template.defaultSections;
   if (template.defaultPages) {
-    const pageData = template.defaultPages.find(p => p.id === pageId);
+    const { page: pageData } = resolveSitePage(template.defaultPages, pageId);
     if (pageData) {
       sectionsToRender = pageData.sections;
     }

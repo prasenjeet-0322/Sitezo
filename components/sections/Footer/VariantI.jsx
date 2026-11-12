@@ -141,7 +141,7 @@ export default function FooterVariantI({ data = {}, themeColor, businessName, ta
             <ul className="flex flex-col gap-3">
               {col1Links.map((item, idx) => (
                 <li key={idx}>
-                  <a href="#" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{typeof item === 'string' ? item : item.name || item.title}</a>
+                  <a href="?pageId=shop" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{typeof item === 'string' ? item : item.name || item.title}</a>
                 </li>
               ))}
             </ul>
@@ -153,7 +153,7 @@ export default function FooterVariantI({ data = {}, themeColor, businessName, ta
             <ul className="flex flex-col gap-3">
               {col2Links.map((item, idx) => (
                 <li key={idx}>
-                  <a href="#" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{typeof item === 'string' ? item : item.name || item.title}</a>
+                  <a href="?pageId=collections" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{typeof item === 'string' ? item : item.name || item.title}</a>
                 </li>
               ))}
             </ul>
@@ -163,11 +163,16 @@ export default function FooterVariantI({ data = {}, themeColor, businessName, ta
           <div className="lg:col-span-2 flex flex-col">
             <h4 className="text-[10px] font-bold tracking-widest text-slate-900 uppercase mb-6">{col3Title}</h4>
             <ul className="flex flex-col gap-3">
-              {col3Links.map((item, idx) => (
-                <li key={idx}>
-                  <a href="#" className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{typeof item === 'string' ? item : item.name || item.title}</a>
-                </li>
-              ))}
+              {col3Links.map((item, idx) => {
+                const label = typeof item === 'string' ? item : item.name || item.title || '';
+                const lower = label.toLowerCase();
+                const href = lower.includes('about') ? '?pageId=about' : lower.includes('cart') ? '?pageId=cart' : lower.includes('wish') ? '?pageId=wishlist' : '?pageId=contact';
+                return (
+                  <li key={idx}>
+                    <a href={href} className="text-xs text-slate-500 hover:text-slate-900 transition-colors">{label}</a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 

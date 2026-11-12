@@ -250,7 +250,14 @@ export default function NavbarVariantA({ data = {}, themeColor }) {
             exit={{ opacity: 0, y: -20 }}
             className="fixed top-0 inset-x-0 bg-white z-[130] shadow-xl p-4 sm:p-6 border-b border-slate-200"
           >
-            <div className="max-w-3xl mx-auto flex items-center gap-3">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSearchOpen(false);
+                e.currentTarget.querySelector('a')?.click();
+              }}
+              className="max-w-3xl mx-auto flex items-center gap-3"
+            >
               <Search className="w-5 h-5 text-slate-400" />
               <input
                 type="text"
@@ -260,10 +267,17 @@ export default function NavbarVariantA({ data = {}, themeColor }) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full text-sm sm:text-base border-none outline-none text-slate-900 placeholder:text-slate-400"
               />
-              <button onClick={() => setSearchOpen(false)} className="p-2 text-slate-400 hover:text-slate-900">
+              <a
+                href={`?pageId=shop${searchQuery.trim() ? `&search=${encodeURIComponent(searchQuery.trim())}` : ''}`}
+                onClick={() => setSearchOpen(false)}
+                className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider bg-slate-900 text-white rounded-sm hover:bg-slate-800 flex-shrink-0"
+              >
+                Search
+              </a>
+              <button type="button" onClick={() => setSearchOpen(false)} className="p-2 text-slate-400 hover:text-slate-900">
                 <X className="w-5 h-5" />
               </button>
-            </div>
+            </form>
           </motion.div>
         )}
       </AnimatePresence>

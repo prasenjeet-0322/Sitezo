@@ -4,6 +4,7 @@ import { collection, query, where, getDocs, updateDoc, increment } from "firebas
 import Link from "next/link";
 import SectionRenderer from "../../../../components/SectionRenderer";
 import SiteFooter from "../../../../components/SiteFooter";
+import { resolveSitePage } from "../../../../lib/pageResolver";
 
 // Legacy Templates
 import ModernMinimal from "../../../../components/templates/ModernMinimal";
@@ -13,12 +14,14 @@ import ElegantClassic from "../../../../components/templates/ElegantClassic";
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-export default async function DynamicSitePage({ params }) {
-  // Fix for Next.js 15: params is a promise
+export default async function DynamicSitePage({ params, searchParams }) {
+  // Fix for Next.js 15/16: params and searchParams are promises
   const resolvedParams = await params;
+  const resolvedSearchParams = await searchParams;
   const slug = resolvedParams.slug;
   const pageIdArray = resolvedParams.pageId || [];
-  const currentPageId = pageIdArray.length > 0 ? pageIdArray[0] : 'home';
+  const queryPageId = typeof resolvedSearchParams?.pageId === 'string' ? resolvedSearchParams.pageId : '';
+  const currentPageId = queryPageId || (pageIdArray.length > 0 ? pageIdArray[0] : 'home');
   
   if (!slug) {
     notFound();
@@ -96,7 +99,7 @@ export default async function DynamicSitePage({ params }) {
     }
 
     // NEW SYSTEM: Modular Section Builder
-    const currentPage = data.pages.find(p => p.id === currentPageId);
+    const { page: currentPage } = resolveSitePage(data.pages, currentPageId);
 
     if (!currentPage) {
       return <div className="p-8 text-red-500">Error: Page not found in pages array for id: {currentPageId}</div>;

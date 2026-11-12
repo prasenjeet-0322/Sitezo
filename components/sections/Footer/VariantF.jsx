@@ -12,10 +12,10 @@ export default function FooterVariantF({ businessName, tagline, phone, email, ad
           
           {/* Left Links */}
           <div className="flex flex-col gap-4 text-sm font-bold text-slate-500 uppercase tracking-widest mx-auto md:mx-0">
-            <a href="#" className="hover:text-slate-900 transition-colors">About Us</a>
-            <a href="#" className="hover:text-slate-900 transition-colors">Our Services</a>
-            <a href="#" className="hover:text-slate-900 transition-colors">Portfolio</a>
-            <a href="#" className="hover:text-slate-900 transition-colors">Contact</a>
+            <a href="?pageId=about" className="hover:text-slate-900 transition-colors">About Us</a>
+            <a href="?pageId=services" className="hover:text-slate-900 transition-colors">Our Services</a>
+            <a href="?pageId=portfolio" className="hover:text-slate-900 transition-colors">Portfolio</a>
+            <a href="?pageId=contact" className="hover:text-slate-900 transition-colors">Contact</a>
           </div>
 
           {/* Center Brand & Newsletter */}

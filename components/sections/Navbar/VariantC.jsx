@@ -1,12 +1,13 @@
 "use client";
-import React, { useState } from "react";
-import { Search, ShoppingBag, Heart, X, CheckCircle } from "lucide-react";
+import React, { useState, useRef } from "react";
+import { Search, ShoppingBag, Heart, X, CheckCircle, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function NavbarVariantC({ data = {}, themeColor }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [notification, setNotification] = useState(null);
+  const searchNavRef = useRef(null);
 
   const showNotification = (msg) => {
     setNotification(msg);
@@ -119,7 +120,14 @@ export default function NavbarVariantC({ data = {}, themeColor }) {
               className="fixed top-0 inset-x-0 z-[9999] shadow-xl p-4 sm:p-5 border-b border-stone-200"
               style={{ backgroundColor: '#ffffff' }}
             >
-              <div className="max-w-2xl mx-auto flex items-center gap-3">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setSearchOpen(false);
+                  searchNavRef.current?.click();
+                }}
+                className="max-w-2xl mx-auto flex items-center gap-3"
+              >
                 <Search className="w-4 h-4 text-stone-400 flex-shrink-0" />
                 <input
                   type="text"
@@ -129,14 +137,24 @@ export default function NavbarVariantC({ data = {}, themeColor }) {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full text-sm border-none outline-none text-stone-900 placeholder:text-stone-400 bg-transparent"
                 />
+                <a
+                  ref={searchNavRef}
+                  href={`?pageId=shop${searchQuery.trim() ? `&search=${encodeURIComponent(searchQuery.trim())}` : ''}`}
+                  onClick={() => setSearchOpen(false)}
+                  className="p-1.5 text-stone-500 hover:text-stone-900 rounded-full hover:bg-stone-100 flex-shrink-0"
+                  aria-label="Go to search results"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </a>
                 <button
+                  type="button"
                   onClick={() => setSearchOpen(false)}
                   className="p-1.5 text-stone-400 hover:text-stone-900 rounded-full hover:bg-stone-100 flex-shrink-0"
                   aria-label="Close search"
                 >
                   <X className="w-4 h-4" />
                 </button>
-              </div>
+              </form>
             </motion.div>
           </>
         )}

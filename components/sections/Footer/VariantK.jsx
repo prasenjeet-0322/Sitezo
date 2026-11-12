@@ -102,9 +102,24 @@ export default function FooterVariantK({
               {columnTitle}
             </h4>
             <ul className="space-y-2 text-xs text-stone-500">
-              {quickLinks.map((link, idx) => (
-                <li key={idx}><a href="?pageId=home" className="hover:text-stone-900">{link}</a></li>
-              ))}
+              {quickLinks.map((link, idx) => {
+                const label = typeof link === 'string' ? link : link?.name || link?.title || '';
+                const lower = label.toLowerCase();
+                const href = lower.includes('about')
+                  ? '?pageId=about'
+                  : lower.includes('contact')
+                    ? '?pageId=contact'
+                    : lower.includes('cart') || lower.includes('bag')
+                      ? '?pageId=cart'
+                      : lower.includes('wish')
+                        ? '?pageId=wishlist'
+                        : lower.includes('home')
+                          ? '?pageId=home'
+                          : '?pageId=shop';
+                return (
+                  <li key={idx}><a href={href} className="hover:text-stone-900">{label}</a></li>
+                );
+              })}
             </ul>
           </div>
 
